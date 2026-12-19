@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {test} from "node:test";
+import {N as Group} from "../public/assets/three-JO4bes34.js";
+const text=readFileSync(new URL("../src/engine/runtime/01-arena-layout-and-stage-effects.js",import.meta.url),"utf8");
+const start=text.indexOf("    updatePlacards("), end=text.indexOf("    updateFlashes(",start);
+const Crowd=new Function("on","sn",`return class {${text.slice(start,end)}}`)([{pool:"neutral"},{pool:"winner"}],.45);
+const fakeMesh=()=>({count:0,visible:false,instanceMatrix:{needsUpdate:false},indices:[],setMatrixAt(i){this.indices.push(i)}});
+test("crowd signs are compacted by slogan, with no uploads for unused signs",()=>{
+ const c=new Crowd();
+ c.crowdHeights=[0,0,0];
+ c.crowdData=[{x:1,z:0,phase:0},{x:2,z:0,phase:0},{x:-1,z:0,phase:0}];
+ c.holders=[0,1,0].map((cur,ci)=>({ci,cur,flip:0,delay:-1}));
+ c.targetSlogan=a=>a.cur;
+ c.dummy=new Group();
+ c.placardCounts=new Uint16Array(3);
+ c.placardMeshes=[fakeMesh(),fakeMesh(),fakeMesh()];
+ c.placardMesh=i=>c.placardMeshes[i];
+ c.updatePlacards(.1,.016);
+ assert.deepEqual(c.placardMeshes.map(m=>m.count),[2,1,0]);
+ assert.deepEqual(c.placardMeshes.map(m=>m.indices),[[0,1],[0],[]]);
+ assert.deepEqual(c.placardMeshes.map(m=>m.instanceMatrix.needsUpdate),[true,true,false]);
+ assert.deepEqual(c.placardMeshes.map(m=>m.visible),[true,true,false]);
+});
+test("idle fan props submit no draws and reuse their storage when visible",()=>{
+ const c=new Crowd();c.dummy=new Group();c.crowdData=[{x:2,z:0},{x:-2,z:0}];c.crowdHeights=[0,0];
+ c.boredFans=[{ci:0,kind:"selfie",phase:.5},{ci:1,kind:"snack",phase:.3}];
+ c.flashes=[];c.phones=fakeMesh();c.samosas=fakeMesh();
+ c.boredom=0;c.updateBored(1,.016);assert.equal(c.phones.count+c.samosas.count,0);
+ c.boredom=.5;c.updateBored(1,.016);assert.equal(c.phones.count+c.samosas.count,2);
+ c.boredom=0;c.updateBored(2,.016);assert.equal(c.phones.count+c.samosas.count,0);
+ assert.deepEqual([c.phones.indices,c.samosas.indices],[[0],[0]]);
+});

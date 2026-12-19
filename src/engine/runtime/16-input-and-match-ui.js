@@ -903,7 +903,7 @@ var pM = () => {
   bk && (bk.glowDivisor = vl(N, dM.mode, dM.cooled));
 };
 pM(), dM.onChange = () => {
-  fM.textContent = dM.label(), pM(), N && (dM.mode === `saver` && nP > tP ? uP(tP) : dM.mode === `smooth` && nP < eP && uP(eP));
+  fM.textContent = dM.label(), pM(), dM.mode === `saver` && nP > tP ? uP(tP) : dM.mode === `smooth` && (nP < eP && uP(eP), yk && (yk.enabled = !0));
 }, dM.onSample = (e, t) => {
   A(`perf_sustained`, {
     minute: e,

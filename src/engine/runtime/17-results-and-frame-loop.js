@@ -461,13 +461,14 @@ function $N(e) {
   let n = document.hidden || (N && jt());
   if (!n && Ak && (Mk || !N || e - jk > 200) && Pk(), ck.isContextLost()) return;
   RN.update();
-  let r = Math.min(.05, RN.getDelta());
+  const elapsed = RN.getDelta();
+  let r = Math.min(.05, elapsed);
   Rk === `battle` || Rk === `result` && X ? (X ? X.update(r) : UN(r), Mj && Lj(r)) : HN(r), rM.update(r), pP?.update(r);
   let i = Rk === `battle` && !!X && !X.paused && X.phase === `fight`;
-  dM.tick(r, i, !i, !!Z), eM.update(aM(), dk.camera), mk.balance(), bk?.update(r), !n && (bk?.busy ? bk.render(dk.camera, QN) : QN(), ak && ((rk.width !== ik.width || rk.height !== ik.height) && (rk.width = ik.width, rk.height = ik.height), ak.drawImage(ik, 0, 0)), e > GN && (GN = e + 700, Dk()), dP(r));
+  dM.tick(r, i, !i, !!Z), eM.update(aM(), dk.camera), mk.balance(), bk?.update(r), !n && (bk?.busy ? bk.render(dk.camera, QN) : QN(), ak && ((rk.width !== ik.width || rk.height !== ik.height) && (rk.width = ik.width, rk.height = ik.height), ak.drawImage(ik, 0, 0)), e > GN && (GN = e + 700, Dk()), dP(elapsed));
 }
 var eP = Math.min(window.devicePixelRatio, N ? sk : 2),
-  tP = Math.min(1, eP),
+  tP = Math.min(N ? .85 : .75, eP),
   nP = eP,
   rP = 0,
   iP = 0,
@@ -476,16 +477,17 @@ var eP = Math.min(window.devicePixelRatio, N ? sk : 2),
   sP = 0,
   cP = 0,
   lP = !1;
-N && dM.mode === `saver` && (nP = tP, ok.setPixelRatio(nP));
+if (dM.mode === `saver`) { nP = tP; ok.setPixelRatio(nP); vk?.setPixelRatio(nP); }
 function uP(e) {
-  nP = e, cP++, sP = performance.now(), ok.setPixelRatio(e), vk?.setPixelRatio(e), Nk(!0);
+  if (Math.abs(nP-e)<.01) return;
+  nP = e, cP++, sP = performance.now(), ok.setPixelRatio(e), vk?.setPixelRatio(e);
 }
 function dP(e) {
-  if (!N || Rk !== `battle` || X?.paused || X?.phase !== `fight`) {
+  if (Rk !== `battle` || X?.paused || X?.phase !== `fight` || !Number.isFinite(e) || e <= 0) {
     rP = 0, iP = 0;
     return;
   }
-  if (rP += e, iP++, rP < 4) return;
+  if (rP += Math.min(e,.25), iP++, rP < 4) return;
   let t = iP / rP;
   rP = 0, iP = 0;
   let n = performance.now() - sP;
@@ -495,9 +497,9 @@ function dP(e) {
   }
   let r = dM.fightFps(!!Z);
   if (t < r * .75) {
-    if (oP = 0, ++aP < 2 || n < 3e4) return;
-    aP = 0, nP > tP ? uP(Math.max(tP, nP - .25)) : yk && yk.enabled && t < 32 && (yk.enabled = !1);
-  } else aP = 0, oP = t >= r - 2 ? oP + 4 : 0, oP >= 60 && nP < eP && n > 6e4 && !lP && dM.mode !== `saver` && (oP = 0, uP(Math.min(eP, nP + .25)));
+    if (oP = 0, ++aP < 2 || n < 1e4) return;
+    aP = 0, nP > tP ? uP(Math.max(tP, nP - .25)) : yk && yk.enabled && t < 32 && dM.mode !== `smooth` && (yk.enabled = !1);
+  } else aP = 0, oP = t >= r - 2 ? oP + 4 : 0, oP >= 60 && nP < eP && n > 6e4 && !lP && dM.mode !== `saver` && (oP = 0, yk && !yk.enabled ? (yk.enabled = !0, sP = performance.now()) : uP(Math.min(eP, nP + .25)));
 }
 function fP(e) {
   if (!N) return;

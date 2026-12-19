@@ -451,7 +451,7 @@ var on = [{
   sn = .45,
   cn = 5,
   ln = N ? 300 : 420,
-  un = N ? 1 / 30 - .004 : 0;
+  un = 1 / 30 - .004;
 function dn(e, t, n) {
   if (N) return M(e, 1.5, .75);
   let r = new c(e, t, n, 2);
@@ -469,10 +469,7 @@ function fn(e) {
 var pn = class {
     constructor(e, t) {
       k(this, `scene`, void 0), k(this, `renderer`, void 0), k(this, `group`, new x()), k(this, `themeGroups`, {
-        pcce: new x(),
-        sansad: new x(),
-        jantar: new x(),
-        road: new x()
+        pcce: new x()
       }), k(this, `flags`, []), k(this, `crowd`, void 0), k(this, `crowdHeads`, void 0), k(this, `crowdData`, []), k(this, `crowdHeights`, void 0), k(this, `placardMeshes`, []), k(this, `holders`, []), k(this, `boredFans`, []), k(this, `phones`, void 0), k(this, `samosas`, void 0), k(this, `flashes`, []), k(this, `leader`, null), k(this, `trailing`, null), k(this, `leadIntensity`, 0), k(this, `boredom`, 0), k(this, `crowdClock`, 0), k(this, `dummy`, new v()), k(this, `sky`, nn()), k(this, `sunDisc`, void 0), k(this, `groundMat`, new E({
         roughness: 1
       })), k(this, `floorMat`, new E({
@@ -480,7 +477,7 @@ var pn = class {
         metalness: .05
       })), k(this, `platformSideMat`, new E({
         roughness: .8
-      })), k(this, `floorTextures`, void 0), k(this, `sun`, void 0), k(this, `hemi`, void 0), k(this, `excitement`, 0), k(this, `mood`, 0), k(this, `reflectRT`, null), k(this, `look`, null), k(this, `lookK`, 0), k(this, `stage`, `sansad`), this.scene = e, this.renderer = t, e.add(this.group), e.fog = new ee(16777215, 30, 80), this.group.add(this.themeGroups.pcce, this.themeGroups.sansad, this.themeGroups.jantar, this.themeGroups.road), this.group.add(new C(new w(140, 32, 16), this.sky)), this.sunDisc = new C(new ge(4, 32), new h({
+      })), k(this, `floorTextures`, void 0), k(this, `sun`, void 0), k(this, `hemi`, void 0), k(this, `excitement`, 0), k(this, `mood`, 0), k(this, `reflectRT`, null), k(this, `look`, null), k(this, `lookK`, 0), k(this, `stage`, `sansad`), this.scene = e, this.renderer = t, e.add(this.group), e.fog = new ee(16777215, 30, 80), this.group.add(this.themeGroups.pcce), this.group.add(new C(new w(140, 32, 16), this.sky)), this.sunDisc = new C(new ge(4, 32), new h({
         color: 16777215,
         fog: !1
       })), this.group.add(this.sunDisc), this.hemi = new ne(16777215, 4473924, 1), this.group.add(this.hemi), this.sun = new p(16777215, 2.6), this.sun.castShadow = !0;
@@ -492,26 +489,15 @@ var pn = class {
       i.position.set(4, 6, -10), this.group.add(i);
       let a = new C(new ge(130, 48), this.groundMat);
       a.rotation.x = -Math.PI / 2, a.position.y = -.31, a.receiveShadow = !0, this.group.add(a), this.floorTextures = {
-        pcce: pccePaving(),
-        sansad: en(),
-        jantar: tn(),
-        road: zt(Xt)
+        pcce: pccePaving()
       };
       for (let e of Object.values(this.floorTextures)) t?.initTexture(e);
       let o = j * 2 + 2.5,
         s = this.platformSideMat,
         c = new C(new T(o, .3, 8), [s, s, this.floorMat, s, s, s]);
       c.position.y = -.15, c.receiveShadow = !0, this.group.add(c);
-      let l = new _(new w(.07, 8, 6), fn({
-          color: 16747546,
-          roughness: .9
-        }), 240),
-        u = 0;
-      for (let e = 0; e < 120; e++) {
-        let t = -o / 2 + e / 119 * o;
-        for (let n of [4.02, -4.02]) this.dummy.position.set(t, -.08 - Math.abs(Math.sin(e * .5)) * .08, n), this.dummy.updateMatrix(), l.setMatrixAt(u, this.dummy.matrix), l.setColorAt(u, new Xe(e % 3 == 0 ? 16765466 : 16742928)), u++;
-      }
-      this.flowerTrim = l, this.group.add(l), pcceCampus(this.themeGroups.pcce), this.buildSansad(this.themeGroups.sansad), this.buildJantarMantar(this.themeGroups.jantar), Gt(this.themeGroups.road);
+      // This build only exposes PCCE Goa. Don't construct off-roster arenas.
+      pcceCampus(this.themeGroups.pcce);
       let d = ln;
       this.crowd = new _(new Je(.22, .5, 4, 8), fn({
         roughness: .9
@@ -551,29 +537,6 @@ var pn = class {
           life: 0
         });
       }
-      this.flagGroup = new x();
-      this.group.add(this.flagGroup);
-      let g = rn();
-      for (let [e, t] of [[-8, -5], [8, -5], [-5, -8], [5, -8], [-10.5, 3.5], [10.5, 3.5]]) {
-        let n = new C(new D(.05, .06, 6, 8), new E({
-          color: 14540253,
-          metalness: .6,
-          roughness: .3
-        }));
-        n.position.set(e, 2.7, t), n.castShadow = !0, this.flagGroup.add(n);
-        let r = new S(1.8, 1.2, 16, 8);
-        r.translate(.9, 0, 0);
-        let i = new C(r, new E({
-          map: g,
-          side: 2,
-          roughness: .8
-        }));
-        i.position.set(e + .05, 5, t), this.flagGroup.add(i), this.flags.push({
-          mesh: i,
-          base: Float32Array.from(r.attributes.position.array),
-          phase: Math.random() * 6
-        });
-      }
       N && (this.sun.shadow.camera.layers.set(cn), this.group.traverse(e => {
         e.castShadow && e.layers.enable(cn);
       }), t && (t.shadowMap.autoUpdate = !1)), this.setStage("pcce");
@@ -583,7 +546,7 @@ var pn = class {
     }
     setStage() {
       const e = LOCAL_STAGE;
-      this.reflectRT?.dispose(), this.reflectRT = null, this.stage = e, this.flowerTrim.visible = this.flagGroup.visible = e !== "pcce", N && this.renderer && (this.renderer.shadowMap.needsUpdate = !0);
+      this.reflectRT?.dispose(), this.reflectRT = null, this.stage = e, N && this.renderer && (this.renderer.shadowMap.needsUpdate = !0);
       let t = this.theme(e);
       for (let t of Object.keys(this.themeGroups)) this.themeGroups[t].visible = t === e;
       let n = this.scene.fog;
@@ -836,16 +799,10 @@ var pn = class {
     buildPlacards(e, t) {
       let n = [];
       for (let e = 3; e < t; e += 6) n.push(e);
-      let r = new S(.8, .5);
-      r.translate(0, .95, 0);
-      for (let t of on) {
-        let i = new _(r, fn({
-          map: an(t.text, t.bg, t.fg),
-          side: 2,
-          roughness: .8
-        }), n.length);
-        i.frustumCulled = !1, e.add(i), this.placardMeshes.push(i);
-      }
+      this.placardGeometry = new S(.8, .5);
+      this.placardGeometry.translate(0, .95, 0);
+      this.placardCounts = new Uint16Array(on.length);
+      this.placardCapacity = n.length;
       n.forEach((e, t) => {
         let n = t,
           r = this.sloganFor(`neutral`, n);
@@ -859,6 +816,19 @@ var pn = class {
           flip: 0
         });
       });
+    }
+    placardMesh(index) {
+      let mesh = this.placardMeshes[index];
+      if (mesh) return mesh;
+      const label = on[index];
+      mesh = new _(this.placardGeometry, fn({
+        map: an(label.text,label.bg,label.fg), side: 2, roughness: .8
+      }), this.placardCapacity);
+      mesh.frustumCulled = false;
+      mesh.count = 0;
+      this.placardMeshes[index] = mesh;
+      this.group.add(mesh);
+      return mesh;
     }
     sloganFor(e, t) {
       let n = [];
@@ -882,7 +852,7 @@ var pn = class {
         color: 14263361,
         roughness: .7
       }), t);
-      for (let e of [this.phones, this.samosas]) e.frustumCulled = !1, this.group.add(e);
+      for (let e of [this.phones, this.samosas]) e.frustumCulled = !1, e.count = 0, e.visible = false, this.group.add(e);
     }
     setLeader(e, t, n = null) {
       this.leader = e, this.trailing = n, this.leadIntensity = Math.max(0, Math.min(1, t));
@@ -902,8 +872,9 @@ var pn = class {
       return this.leader ? e.u < .2 + .7 * this.leadIntensity ? this.sloganFor(this.leader, e.slot) : e.u > .93 && this.trailing ? this.sloganFor(this.trailing, e.slot) : this.sloganFor(`neutral`, e.slot) : this.sloganFor(`neutral`, e.slot);
     }
     updatePlacards(e, t) {
-      let n = this.crowdHeights,
-        r = new se().makeScale(0, 0, 0);
+      const n = this.crowdHeights;
+      const counts = this.placardCounts;
+      counts.fill(0);
       for (let i = 0; i < this.holders.length; i++) {
         let a = this.holders[i],
           o = this.targetSlogan(a);
@@ -918,28 +889,49 @@ var pn = class {
           l = on[a.cur].pool !== `neutral`,
           u = (l ? .3 : .12) * (1 - this.boredom * .8);
         this.dummy.position.set(c.x, n[a.ci] + .3 + (l ? Math.max(0, Math.sin(e * 7 + c.phase)) * .12 : 0), c.z), this.dummy.rotation.set(0, (c.x < 0 ? 1 : -1) * .9 + Math.sin(e * 3 + c.phase) * .15, Math.sin(e * 4 + c.phase) * u), this.dummy.scale.set(s, 1, 1), this.dummy.updateMatrix();
-        for (let e = 0; e < this.placardMeshes.length; e++) this.placardMeshes[e].setMatrixAt(i, e === a.cur ? this.dummy.matrix : r);
+        this.placardMesh(a.cur).setMatrixAt(counts[a.cur]++,this.dummy.matrix);
       }
-      for (let e of this.placardMeshes) e.instanceMatrix.needsUpdate = !0;
+      for (let i=0; i<this.placardMeshes.length; i++) {
+        const mesh=this.placardMeshes[i];
+        if (!mesh) continue;
+        mesh.count=counts[i];
+        mesh.visible=mesh.count>0;
+        if (mesh.visible) mesh.instanceMatrix.needsUpdate=true;
+      }
       this.dummy.scale.set(1, 1, 1);
     }
     updateBored(e, t) {
-      let n = this.boredom,
-        r = new se().makeScale(0, 0, 0);
-      this.boredFans.forEach((i, a) => {
-        let o = this.crowdData[i.ci],
-          s = this.crowdHeights[i.ci] + .58,
-          c = o.x < 0 ? 1 : -1;
-        if (n <= .02) this.phones.setMatrixAt(a, r), this.samosas.setMatrixAt(a, r);else if (i.kind === `selfie`) {
-          if (this.dummy.position.set(o.x - c * .32, s + .18, o.z), this.dummy.rotation.set(.25, c > 0 ? -Math.PI / 2 : Math.PI / 2, Math.sin(e * 2 + i.phase) * .1), this.dummy.scale.setScalar(n), this.dummy.updateMatrix(), this.phones.setMatrixAt(a, this.dummy.matrix), this.samosas.setMatrixAt(a, r), n > .6 && Math.random() < t * .25) {
-            let e = this.flashes.find(e => e.life <= 0);
-            e && (e.s.position.copy(this.dummy.position), e.life = .12);
+      const n = this.boredom;
+      let phoneCount = 0, foodCount = 0;
+      if (n > .02) for (const fan of this.boredFans) {
+        const person=this.crowdData[fan.ci], y=this.crowdHeights[fan.ci]+.58;
+        const side=person.x<0 ? 1 : -1;
+        if (fan.kind === `selfie`) {
+          this.dummy.position.set(person.x-side*.32,y+.18,person.z);
+          this.dummy.rotation.set(.25,side>0 ? -Math.PI/2 : Math.PI/2,Math.sin(e*2+fan.phase)*.1);
+          this.dummy.scale.setScalar(n);
+          this.dummy.updateMatrix();
+          this.phones.setMatrixAt(phoneCount++,this.dummy.matrix);
+          if(n>.6 && Math.random()<t*.25) {
+            const flash=this.flashes.find(f=>f.life<=0);
+            if(flash) { flash.s.position.copy(this.dummy.position); flash.life=.12; }
           }
         } else {
-          let t = (Math.sin(e * 3 + i.phase) * .5 + .5) * .12;
-          this.dummy.position.set(o.x + c * (.2 - t * .6), s - .12 + t * .5, o.z), this.dummy.rotation.set(Math.PI, 0, .4), this.dummy.scale.setScalar(n), this.dummy.updateMatrix(), this.samosas.setMatrixAt(a, this.dummy.matrix), this.phones.setMatrixAt(a, r);
+          const bite=(Math.sin(e*3+fan.phase)*.5+.5)*.12;
+          this.dummy.position.set(person.x+side*(.2-bite*.6),y-.12+bite*.5,person.z);
+          this.dummy.rotation.set(Math.PI,0,.4);
+          this.dummy.scale.setScalar(n);
+          this.dummy.updateMatrix();
+          this.samosas.setMatrixAt(foodCount++,this.dummy.matrix);
         }
-      }), this.phones.instanceMatrix.needsUpdate = !0, this.samosas.instanceMatrix.needsUpdate = !0, this.dummy.scale.set(1, 1, 1);
+      }
+      this.phones.count=phoneCount;
+      this.samosas.count=foodCount;
+      this.phones.visible=phoneCount>0;
+      this.samosas.visible=foodCount>0;
+      if(phoneCount) this.phones.instanceMatrix.needsUpdate=true;
+      if(foodCount) this.samosas.instanceMatrix.needsUpdate=true;
+      this.dummy.scale.set(1,1,1);
     }
     updateFlashes(e) {
       for (let t of this.flashes) {
@@ -1005,15 +997,7 @@ var pn = class {
         r[t] = n.y + .25 + i, this.dummy.position.set(n.x, r[t], n.z), this.dummy.rotation.set(0, n.rot, Math.sin(e * 2 + n.phase) * .08), this.dummy.scale.set(1, 1, 1), this.dummy.updateMatrix(), this.crowd.setMatrixAt(t, this.dummy.matrix), this.dummy.position.y += .58, this.dummy.updateMatrix(), this.crowdHeads.setMatrixAt(t, this.dummy.matrix);
       }
       this.crowd.instanceMatrix.needsUpdate = !0, this.crowdHeads.instanceMatrix.needsUpdate = !0, this.updatePlacards(e, n), this.updateBored(e, n);
-      for (let t of this.flags) {
-        let n = t.mesh.geometry.attributes.position,
-          r = n.array;
-        for (let n = 0; n < r.length; n += 3) {
-          let i = t.base[n];
-          r[n + 2] = Math.sin(i * 3 - e * 5 + t.phase) * .12 * i, r[n + 1] = t.base[n + 1] - i * .05;
-        }
-        n.needsUpdate = !0, t.mesh.geometry.computeVertexNormals();
-      }
+
     }
   },
   mn = `/assets/modi-G2R9Bp6C.mp3`,

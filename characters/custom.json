@@ -1,0 +1,86 @@
+{
+  "id": "custom",
+  "template": "ravi",
+  "assets": {
+    "model": "characters/custom/custom.glb",
+    "modelMobile": "characters/custom/custom-mobile.glb",
+    "face": "characters/custom/portrait.webp",
+    "voice": "characters/custom/voice.mp3",
+    "sfx": []
+  },
+  "name": "Custom",
+  "fullName": "Custom Fighter",
+  "display": "CUSTOM",
+  "vocative": "Custom ji",
+  "party": "Player One",
+  "accent": "#38bdf8",
+  "stats": {
+    "walkFwd": 2.3,
+    "walkBack": 1.8,
+    "jumpV": 7.6,
+    "jumpVx": 2.5,
+    "damageMul": 1
+  },
+  "modelHeight": null,
+  "fightClips": true,
+  "danceIntro": false,
+  "look": {
+    "skin": 12748377,
+    "skinShade": 10907206,
+    "hair": 1579032,
+    "hairStyle": "curly",
+    "beard": 1579032,
+    "beardStyle": "stubble",
+    "brows": 1579032,
+    "topStyle": "tshirt",
+    "top": 12441845,
+    "jacket": 12441845,
+    "pants": 1120560,
+    "shoes": 15790320,
+    "glasses": true,
+    "shoulders": 1.05,
+    "belly": 1.0,
+    "scale": 1
+  },
+  "moveNames": {
+    "jab": "QUICK JAB!",
+    "cross": "POWER CROSS!",
+    "kick": "SNAP KICK!",
+    "uppercut": "SKY UPPERCUT!",
+    "roundhouse": "SPIN KICK!",
+    "finisher": "FINAL COMBO!",
+    "sweep": "LOW SWEEP!",
+    "special1": "CHAKRA PALM!",
+    "special2": "WHIRLWIND!",
+    "grab": "CLUTCH GRAB!"
+  },
+  "superName": "HYPER STRIKE",
+  "superDesc": "Unleashes an unstoppable multi-hit super combo.",
+  "superReuse": "ravi",
+  "introLine": "Let's settle this in the ring!",
+  "winLine": "Victory is mine!",
+  "banter": {
+    "intro": "Ready when you are!",
+    "win": "Too fast, too clean!"
+  },
+  "news": {
+    "hype": "HYPER STRIKE!",
+    "spin": "Custom Fighter dominates Sansad!",
+    "ticker": "BREAKING: New challenger enters Sansad Showdown"
+  },
+  "headlines": {
+    "big": "CUSTOM FIGHTER SWEEPS THE RING!",
+    "close": "CUSTOM FIGHTER TAKES THE WIN!"
+  },
+  "excuses": [
+    "\"Didn't see that combo coming!\" — Opposition"
+  ],
+  "taunts": [
+    "Is that all you've got?",
+    "Watch the footwork!"
+  ],
+  "dance": {
+    "label": "VICTORY!",
+    "colors": [3718904, 16777215, 16564004]
+  }
+}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      // Runs before anything draws. Browsers keep separate storage for www and the bare domain, so
+      // www visitors move across with their saves (src/progress.ts takes them in), and a returning
+      // player's opening notice stays hidden (src/legal.ts).
+      (function () {
+        var saves = {};
+        try {
+          for (var i = 0; i < localStorage.length; i++) {
+            var key = localStorage.key(i);
+            if (key.indexOf('sansad-showdown:') === 0) saves[key] = localStorage.getItem(key);
+          }
+        } catch (e) {}
+        if (location.hostname === 'www.fightkaro.com') {
+          location.replace(location.protocol + '//' + location.host.slice(4) + location.pathname + location.search + '#carry=' + encodeURIComponent(JSON.stringify(saves)));
+        } else if (saves['sansad-showdown:legal-v1'] === '1') {
+          document.documentElement.className += ' legal-accepted';
+        }
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#120a06" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="PCCE Showdown" />
+    <title>PCCE Showdown | The Campus Clash</title>
+    <meta name="description" content="Pick your fighter and take on the CPU at PCCE Goa in this unofficial 3D campus fighting game." />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="preload" href="/fonts/bebas-neue-latin.woff2?v=1" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/teko-latin.woff2?v=1" as="font" type="font/woff2" crossorigin />
+    <script type="importmap">{"imports":{"/assets/main-_enmwo5C.js?v=2":"/assets/main-_enmwo5C.js?v=hetav-v1413-eclipse2-hair1-kenneth-v1424-tx2-supers5-pose1-abhishek-v1435-creamko-fit2-aryan-v1443-tushar-v1454-pcce-fefe174528-softglow1-dwayne-v1520-fit2-dhruv_singer-v1524-mic2-source-__ENGINE_REV__"}}</script>
+    <meta name="game-engine-entry" content="/assets/main-_enmwo5C.js?v=hetav-v1413-eclipse2-hair1-kenneth-v1424-tx2-supers5-pose1-abhishek-v1435-creamko-fit2-aryan-v1443-tushar-v1454-pcce-fefe174528-softglow1-dwayne-v1520-fit2-dhruv_singer-v1524-mic2-source-__ENGINE_REV__">
+    <link rel="modulepreload" crossorigin href="/assets/main-_enmwo5C.js?v=hetav-v1413-eclipse2-hair1-kenneth-v1424-tx2-supers5-pose1-abhishek-v1435-creamko-fit2-aryan-v1443-tushar-v1454-pcce-fefe174528-softglow1-dwayne-v1520-fit2-dhruv_singer-v1524-mic2-source-__ENGINE_REV__">
+    <script type="module" src="/src/main.jsx"></script>
+    <link rel="modulepreload" crossorigin href="/assets/types-BcWGTVRW.js">
+    <link rel="modulepreload" crossorigin href="/assets/rooms-gTsKdpkn.js">
+    <link rel="modulepreload" crossorigin href="/assets/three-JO4bes34.js">
+    <link rel="stylesheet" crossorigin href="/assets/main-DMmy6fBF.css?v=__ENGINE_REV__">
+    <link rel="preload" href="/models/mobile/deepam_schoolboy.glb?v=20261110c_lean" as="fetch" crossorigin="anonymous" media="(pointer: coarse)">
+    <link rel="preload" href="/models/deepam_schoolboy.glb?v=20261110c_webp" as="fetch" crossorigin="anonymous" media="(pointer: fine)">
+    <link rel="preload" href="/models/mobile/shade.glb?v=eclipse2-hair1" as="fetch" crossorigin="anonymous" media="(pointer: coarse)">
+    <link rel="preload" href="/models/shade.glb?v=eclipse2-hair1" as="fetch" crossorigin="anonymous" media="(pointer: fine)">
+  <style>
+      /* Stage picker is a local test tool: hidden everywhere except local dev/preview hosts. */
+      #select .cs-panel .options .stage-pick { display:none }
+      html.dev-stages #select .cs-panel .options .stage-pick { display:flex; gap:4px; max-width:100% }
+      html.dev-stages #select .cs-panel .options .stage-pick button { white-space:nowrap; padding-inline:6px; letter-spacing:1px }
+      /* Production roster shows only custom fighters (Deepam..Dhruv and later additions). */
+      html:not(.dev-roster) #cs-roster .cs-later { display:none }
+      /* The campus picker hides help, daily challenge, install, and the Styles shop. */
+      #select :is(#cs-help-btn, #daily-btn, #select-install, #coin-chip) { display:none !important }
+      /* Keep the remaining development controls off non-local hosts. */
+      html:not(.dev-roster) #account-btn,
+      html:not(.dev-roster) #title-signin,
+      html:not(.dev-roster) .style-chip { display:none !important }
+      body.online [data-stage="pcce"] { display:none }
+      @media (max-width: 780px), (max-height:520px) {
+        #select .cs-panel .options .stage-pick { gap:3px }
+        #select .cs-panel .options .stage-pick button { padding-inline:4px; letter-spacing:.5px }
+      }
+      @media (max-width: 580px) {
+        #select .cs-panel .options .stage-pick>span { display:none }
+      }
+    </style>
+    <script>
+      // Localhost / LAN dev hosts get the stage picker and the full stock roster; production hides both.
+      (function () {
+        var h = location.hostname;
+        if (h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || /\.local$/.test(h) || /^192\.168\./.test(h) || /^10\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h)) document.documentElement.classList.add('dev-stages', 'dev-roster');
+      })();
+    </script>
+  </head>
+  <body>
+    <p id="game-boot-status" role="status" style="position:fixed;inset:0;display:grid;place-items:center">Loading PCCE Showdown…</p>
+    <div id="game-ui-root" hidden></div>
+    <noscript>Enable JavaScript to play PCCE Showdown.</noscript>
+  </body>
+</html>

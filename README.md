@@ -1,0 +1,36 @@
+# PCCE Showdown
+
+A campus-themed 3D fighting game for the browser. Pick from 12 fighters, each with their own super, and take on the CPU at the PCCE Goa arena.
+
+**[Play PCCE Showdown](https://fightkaro-clone.vercel.app/)**
+
+## Run locally
+
+Install Node.js 22.12 or newer, then run:
+
+```sh
+npm ci
+npm run dev
+```
+
+Use the local URL printed by Vite. On desktop, move with **A/D** or the arrow keys, punch with **J**, kick with **K**, grab with **I**, and use **L** or **Space** for your super when the meter is full. On phones, use the on-screen controls in landscape.
+
+## Build and test
+
+```sh
+npm test
+npm run build
+npm run preview
+```
+
+The production build is a static site in `dist/`. CPU matches don’t require an account or a separate server.
+
+## Project layout
+
+- `src/ui/` and `src/GameShell.jsx`: React screens, character selection, and HUD.
+- `src/engine/runtime/`: combat, animation, CPU behavior, and arena effects.
+- `src/engine/files.json`: engine module order.
+- `characters/` and `public/models/`: fighter models, portraits, and other game assets.
+- `tools/`: build, asset preparation, and regression tests.
+
+Edit the source files rather than generated output. Vite runs the game source build automatically. Fighter models load in the background so the title and character menu can open before all downloads finish.

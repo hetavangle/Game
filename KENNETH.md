@@ -1,0 +1,7 @@
+# Kenneth (local fighter)
+
+Choose **Kenneth**, the sixth tile in Chapter 1 (after Hetav). He carries a modeled handheld transmitter, including during the **Drone Swarm** super. Press L or the on-screen Super control with full Shakti. Five lit toy drones lift off, form up, sweep across, then peel away. The transmitter lights up during the super and returns to standby in his hand when play resumes. All four custom supers run for five seconds unless interrupted, with their usual damage and parry rules.
+
+Source: `C:/Users/shree/Downloads/meshy-model-20261219-1424.glb`. The download is unchanged. Its original textures were preserved and the mesh was simplified, rigged with 22 joints, and retargeted to 26 fighting clips. The portrait was rendered from that model. In combat he uses a controller-ready idle, walk, and guard pose without changing his attack timing. The arena version preserves the original color textures with a less shiny finish.
+
+The local roster installer is `node tools/install-deepam.mjs`; then run `npm run build`. The playable asset is staged under `characters/kenneth/kenneth.glb`. To reproduce, use tools/prepare-hetav.py (Blender background) with the 14:24 download and output `characters/kenneth/static-1424.glb`, followed by tools/rig-hetav.mjs and tools/retarget-hetav.mjs with the corresponding input/output paths, and tools/render-hetav-portrait.py plus FFmpeg WebP export for the portrait. Verify in Chromium with `python tools/smoke-kenneth.py`. No online services were changed.

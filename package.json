@@ -1,0 +1,28 @@
+{
+  "name": "sansad-showdown",
+  "private": true,
+  "version": "1.1.0",
+  "description": "Editable recovered browser game engine with React screens and custom fighters",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run game:sync && vite",
+    "build": "npm run game:sync && node tools/check-mirror.mjs && vite build",
+    "preview": "vite preview",
+    "check": "node tools/compile-runtime.mjs --check && node tools/check-mirror.mjs && tsx tools/build-info-pages.jsx --check",
+    "game:sync": "node tools/compile-runtime.mjs --write && tsx tools/build-info-pages.jsx --write",
+    "pretest": "npm run game:sync",
+    "test": "node --test \"tools/test-*.mjs\""
+  },
+  "devDependencies": {
+    "@babel/generator": "^7.29.21",
+    "@babel/parser": "^7.29.21",
+    "@babel/traverse": "^7.29.20",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "vite": "^8.3.5"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

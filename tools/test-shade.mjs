@@ -5,6 +5,7 @@ import {parse} from '@babel/parser'
 import generator from '@babel/generator'
 import {N as Group,W as Mesh,m as Box,xt as Vec,G as Basic,_t as Torus,b as Circle,r as clone} from '../public/assets/three-JO4bes34.js'
 import {shadeMoves} from './shade-moves.mjs'
+import {readModel} from './read-model.mjs'
 const game=fs.readFileSync(new URL('../public/assets/main-_enmwo5C.js',import.meta.url),'utf8')
 const src=fs.readFileSync(new URL('./shade-eclipse.js',import.meta.url),'utf8')
 const compiled=parse(game,{sourceType:'module'}).program.body;
@@ -21,15 +22,12 @@ const doc={createElement:()=>({getContext:()=>({createRadialGradient:()=>({addCo
 const hooks={k:(o,k,v)=>o[k]=v,xt:.3,x:Group,C:Mesh,T:Box,O:Vec,h:Basic,pe:Torus,ge:Circle,Be:clone,
   Kl:()=>({}),F:(a,b)=>({...a,...b}),et:()=>({}),document:doc,fe:class {dispose(){}},Le:'srgb'}
 for(const mobile of [false,true]){
-  const data=fs.readFileSync(new URL('../public/models/'+(mobile?'mobile/':'')+'shade.glb',import.meta.url))
-  const gltf=JSON.parse(data.subarray(20,20+data.readUInt32LE(12)))
-  assert.equal(gltf.skins[0].joints.length,52)
+  const model=await readModel(new URL('../public/models/'+(mobile?'mobile/':'')+'shade.glb',import.meta.url));
+  assert.equal(model.listSkins()[0].listJoints().length,52);
   for(const {clip,contact} of Object.values(shadeMoves)){
-    const a=gltf.animations.find(a=>a.name===clip)
-    assert.equal(a.channels.length,23)
-    const input=gltf.accessors[a.samplers[0].input]
-    const start=28+data.readUInt32LE(12)+gltf.bufferViews[input.bufferView].byteOffset
-    assert(Array.from({length:input.count},(_,i)=>data.readFloatLE(start+4*i)).some(x=>Math.abs(contact-x)<1e-6))
+    const action=model.listAnimations().find(a=>a.getName()===clip);
+    assert.equal(action.listChannels().length,23);
+    assert(action.listSamplers()[0].getInput().getArray().some(x=>Math.abs(contact-x)<1e-6));
   }
   const Super=new Function(...Object.keys(hooks),'N','let '+base+'\n'+src+'\nreturn ShadeEclipse')( ...Object.values(hooks),mobile)
   for(const dir of [-1,1])for(const kind of ['normal','parry','shield','KO']){

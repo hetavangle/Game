@@ -884,18 +884,18 @@ var bp = `/`,
     nitin: xp(`nitin.glb`),
     mbapu: xp(`mbapu.glb`),
     ravi: xp(`ravi.glb`),
-    ayush: xp(`ayush.glb`).split("?")[0] + "?v=ayush-draco-v1",
-    nikhil: xp(`nikhil.glb`).split("?")[0] + "?v=nikhil-draco-v1",
-    sarthak: xp(`sarthak.glb`).split("?")[0] + "?v=sarthak-draco-v1",
+    ayush: xp(`ayush.glb`).split("?")[0] + "?v=roster-fast-v1",
+    nikhil: xp(`nikhil.glb`).split("?")[0] + "?v=roster-fast-v1",
+    sarthak: xp(`sarthak.glb`).split("?")[0] + "?v=roster-fast-v1",
     dhruv_singer: xp(`dhruv_singer.glb`).split("?")[0] + "?v=dhruv_singer-draco-v1",
-    dwayne: xp(`dwayne.glb`).split("?")[0] + "?v=dwayne-v1520-fit2",
-    tushar: xp(`tushar.glb`).split("?")[0] + "?v=tushar-v1454",
-    aryan: xp(`aryan.glb`).split("?")[0] + "?v=aryan-v1443",
-    abhishek: xp(`abhishek.glb`).split("?")[0] + "?v=abhishek-v1435-fit2",
-    kenneth: xp(`kenneth.glb`).split("?")[0] + "?v=kenneth-v1424-fit2",
-    hetav: xp(`hetav.glb`).split(`?`)[0] + `?v=hetav-v1413`,
-    shade: xp(`shade.glb`).split("?")[0] + "?v=eclipse2-hair1",
-    deepam_schoolboy: xp(`deepam_schoolboy.glb`).split("?")[0] + "?v=deepam-webp-v1",
+    dwayne: xp(`dwayne.glb`).split("?")[0] + "?v=roster-fast-v1",
+    tushar: xp(`tushar.glb`).split("?")[0] + "?v=roster-fast-v1",
+    aryan: xp(`aryan.glb`).split("?")[0] + "?v=roster-fast-v1",
+    abhishek: xp(`abhishek.glb`).split("?")[0] + "?v=roster-fast-v1",
+    kenneth: xp(`kenneth.glb`).split("?")[0] + "?v=roster-fast-v1",
+    hetav: xp(`hetav.glb`).split(`?`)[0] + "?v=roster-fast-v1",
+    shade: xp(`shade.glb`).split("?")[0] + "?v=roster-fast-v1",
+    deepam_schoolboy: up(bp, `deepam_schoolboy.glb`).split("?")[0] + "?v=roster-fast-v1",
     lalu: xp(`lalu.glb`),
     amit: xp(`amit.glb`),
     dhruv: xp(`dhruv.glb`),
@@ -914,18 +914,18 @@ var bp = `/`,
     nitin: up(bp, `nitin.glb`),
     mbapu: up(bp, `mbapu.glb`),
     ravi: up(bp, `ravi.glb`),
-    ayush: xp(`ayush.glb`).split("?")[0] + "?v=ayush-draco-v1",
-    nikhil: xp(`nikhil.glb`).split("?")[0] + "?v=nikhil-draco-v1",
-    sarthak: xp(`sarthak.glb`).split("?")[0] + "?v=sarthak-draco-v1",
+    ayush: xp(`ayush.glb`).split("?")[0] + "?v=roster-fast-v1",
+    nikhil: xp(`nikhil.glb`).split("?")[0] + "?v=roster-fast-v1",
+    sarthak: xp(`sarthak.glb`).split("?")[0] + "?v=roster-fast-v1",
     dhruv_singer: up(bp, `dhruv_singer.glb`).split("?")[0] + "?v=dhruv_singer-draco-v1",
-    dwayne: up(bp, `dwayne.glb`).split("?")[0] + "?v=dwayne-v1520-fit2",
-    tushar: up(bp, `tushar.glb`).split("?")[0] + "?v=tushar-v1454",
-    aryan: up(bp, `aryan.glb`).split("?")[0] + "?v=aryan-v1443",
-    abhishek: up(bp, `abhishek.glb`).split("?")[0] + "?v=abhishek-v1435-fit2",
-    kenneth: up(bp, `kenneth.glb`).split("?")[0] + "?v=kenneth-v1424-fit2",
-    hetav: up(bp, `hetav.glb`).split(`?`)[0] + `?v=hetav-v1413`,
-    shade: up(bp, `shade.glb`).split("?")[0] + "?v=eclipse2-hair1",
-    deepam_schoolboy: up(bp, `deepam_schoolboy.glb`).split("?")[0] + "?v=deepam-webp-v1",
+    dwayne: up(bp, `dwayne.glb`).split("?")[0] + "?v=roster-fast-v1",
+    tushar: up(bp, `tushar.glb`).split("?")[0] + "?v=roster-fast-v1",
+    aryan: up(bp, `aryan.glb`).split("?")[0] + "?v=roster-fast-v1",
+    abhishek: up(bp, `abhishek.glb`).split("?")[0] + "?v=roster-fast-v1",
+    kenneth: up(bp, `kenneth.glb`).split("?")[0] + "?v=roster-fast-v1",
+    hetav: up(bp, `hetav.glb`).split(`?`)[0] + "?v=roster-fast-v1",
+    shade: up(bp, `shade.glb`).split("?")[0] + "?v=roster-fast-v1",
+    deepam_schoolboy: up(bp, `deepam_schoolboy.glb`).split("?")[0] + "?v=roster-fast-v1",
     lalu: up(bp, `lalu.glb`),
     amit: up(bp, `amit.glb`),
     dhruv: up(bp, `dhruv.glb`),
@@ -1053,15 +1053,11 @@ async function Kp(e, t) {
 function qp(e) {
   return !!Tp(e);
 }
-var Jp = new Set();
-function Yp(e) {
-  if (Tp(e)) return;
-  let t = Sp[wp(e) ?? e];
-  t && !fighterDownloads.has(wp(e) ?? e) && !Jp.has(t) && (Jp.add(t), fetch(t, {
-    priority: `low`
-  }).then(e => e.arrayBuffer()).catch(() => Jp.delete(t)));
+function Yp(id) {
+  if (Tp(id) || fighterDownloads.has(wp(id) ?? id)) return;
+  void Xp(id,ok,null,`low`).catch(error => console.warn(`[models] prewarm failed`,error));
 }
-async function Xp(e, t, n) {
+async function Xp(e, t, n, priority = `high`) {
   const key = wp(e) ?? e;
   if (Bp[key]) return n?.(100), true;
   let work = fighterDownloads.get(key);
@@ -1071,12 +1067,12 @@ async function Xp(e, t, n) {
     work.promise = runFighterDownload(key,t,progress => {
       work.progress=progress;
       for (const notify of work.listeners) notify(progress);
-    }).finally(() => fighterDownloads.delete(key));
+    },priority).finally(() => fighterDownloads.delete(key));
   }
   if (n) { work.listeners.add(n); n(work.progress); }
   try { return await work.promise; } finally { if(n) work.listeners.delete(n); }
 }
-async function runFighterDownload(e, t, n) {
+async function runFighterDownload(e, t, n, priority) {
   let r = wp(e);
   if (r) return Xp(r, t, n);
   if (Bp[e]) return n?.(100), !0;
@@ -1093,6 +1089,7 @@ async function runFighterDownload(e, t, n) {
   try {
     u();
     let t = await fetch(s, {
+      priority,
       signal: c.signal
     });
     if (!t.ok) throw Error(`HTTP ${t.status}`);

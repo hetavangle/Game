@@ -192,10 +192,22 @@ function zA(e) {
   if (t.type = `button`, t.dataset.tile = e, e === `random`) t.style.setProperty(`--accent`, `#ffe3a0`), t.append(RA(`span`, `cs-tile-q`, `?`), RA(`span`, `cs-tile-name`, `RANDOM`));else {
     let n = fighterProfiles[e];
     t.style.setProperty(`--accent`, n.accent);
-    let r = RA(`img`);
-    r.dataset.portrait = e, r.src = fighterPortraits[e], r.alt = n.name, r.draggable = !1;
-    let i = RA(`span`, `cs-face`);
-    i.append(r), t.append(i, RA(`span`, `cs-tile-name`, n.name)), Ta(e) && t.append(RA(`span`, `cs-lock`, `🔒`), RA(`span`, `cs-badge`)), e === `mbapu` && t.append(RA(`span`, `cs-badge on`, `BOSS`));
+    const i = RA(`span`, `cs-face`);
+    const index = r.indexOf(e);
+    if (index >= 0) {
+      const thumb = RA(`span`, `cs-roster-thumb`);
+      thumb.style.backgroundPosition = `${index % 6 * 20}% ${index >= 6 ? 100 : 0}%`;
+      thumb.setAttribute(`aria-hidden`, `true`);
+      i.append(thumb);
+    } else {
+      const img = RA(`img`);
+      img.dataset.portrait = e;
+      img.src = fighterPortraits[e];
+      img.alt = n.name;
+      img.draggable = false;
+      i.append(img);
+    }
+     t.append(i, RA(`span`, `cs-tile-name`, n.name)), Ta(e) && t.append(RA(`span`, `cs-lock`, `🔒`), RA(`span`, `cs-badge`)), e === `mbapu` && t.append(RA(`span`, `cs-badge on`, `BOSS`));
   }
   return t.append(RA(`i`, `cs-cur p1`, `1P`), RA(`i`, `cs-cur p2`, `CPU`)), t.addEventListener(`click`, () => ZA(e, t)), t.addEventListener(`dblclick`, () => {
     t.classList.contains(`locked`) || ij();

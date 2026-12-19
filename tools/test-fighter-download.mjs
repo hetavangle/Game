@@ -15,7 +15,10 @@ test("menu previews and selection share a pending fighter download",async()=>{
   assert.deepEqual(await Promise.all([first,second]),[true,true]);
   assert.deepEqual(progress,[0,38]); assert.equal(loading.size,0);
 });
-for(const [file,limit] of Object.entries({"deepam_schoolboy":6e6,"mobile/deepam_schoolboy":6e6,"dhruv_singer":3.1e6,"mobile/dhruv_singer":3.1e6,"ayush":5.9e6,"nikhil":4.5e6,"sarthak":5.2e6})){
+const roster=["deepam_schoolboy","shade","hetav","kenneth","abhishek","aryan","tushar","dwayne","dhruv_singer","sarthak","nikhil","ayush"];
+const assets=[...roster,...roster.slice(0,9).map(id=>"mobile/"+id)];
+for(const file of assets){
+  const limit=3.2e6;
   test(file+" model fits its download budget with original rig and WebP maps",()=>{
     const path=new URL("public/models/"+file+".glb",root), fd=openSync(path,"r");
     try{
@@ -27,12 +30,20 @@ for(const [file,limit] of Object.entries({"deepam_schoolboy":6e6,"mobile/deepam_
       const meta=JSON.parse(data.toString());
       assert.ok(meta.skins[0].joints.length>0 && meta.animations.length>0);
       assert.ok(meta.extensionsRequired.includes("EXT_texture_webp") || meta.extensionsUsed.includes("EXT_texture_webp"));
-      if (!file.includes("deepam")) {
+      {
         assert.ok(meta.extensionsRequired.includes("KHR_draco_mesh_compression"));
-        assert.equal(meta.animations.length,26);
-        assert.equal(meta.skins[0].joints.length,22);
+        assert.ok(meta.animations.length >= (file.endsWith("shade") ? 13 : 26));
+        assert.ok(meta.skins[0].joints.length >= 22);
       }
       for(const tex of meta.textures)assert.equal(meta.images[tex.extensions.EXT_texture_webp.source].mimeType,"image/webp");
     }finally{closeSync(fd)}
   });
 }
+
+test("default preloads match selection and all roster portraits fit in one small request",()=>{
+  const html=readFileSync(new URL("src/engine/document.html",root),"utf8");
+  assert.match(html,/models\/deepam_schoolboy\.glb\?v=roster-fast-v1/);
+  assert.doesNotMatch(html,/deepam_schoolboy\.glb\?v=2026/);
+  assert.match(html,/roster-thumbs\.webp\?v=roster-fast-v1/);
+  assert.ok(statSync(new URL("public/faces/roster-thumbs.webp",root)).size<40_000);
+});

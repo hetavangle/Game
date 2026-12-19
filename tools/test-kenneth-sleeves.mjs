@@ -1,24 +1,20 @@
-import fs from 'node:fs';
+import {readModel} from './read-model.mjs';
 import assert from 'node:assert/strict';
 
-function probe(file){
-  const b=fs.readFileSync(new URL(file,import.meta.url)), bytes=b.readUInt32LE(12);
-  const g=JSON.parse(b.subarray(20,20+bytes)),bin=b.subarray(bytes+28);
-  const m=g.meshes[0].primitives[0];
-  const read=id=>{
-    const a=g.accessors[id], v=g.bufferViews[a.bufferView];
-    const size={5121:1,5123:2,5125:4,5126:4}[a.componentType], n={SCALAR:1,VEC3:3,VEC4:4}[a.type];
-    const offset=(a.byteOffset||0)+(v.byteOffset||0), stride=v.byteStride||size*n;
-    const method={5121:'readUInt8',5123:'readUInt16LE',5125:'readUInt32LE',5126:'readFloatLE'}[a.componentType];
-    return {length:a.count,at:(i,k=0)=>bin[method](offset+i*stride+k*size)};
+async function probe(file){
+  const g=await readModel(new URL(file,import.meta.url));
+  const m=g.listMeshes()[0].listPrimitives()[0];
+  const read=a=>{
+    const n=a.getElementSize(),data=a.getArray();
+    return {length:a.getCount(),at:(i,k=0)=>data[i*n+k]};
   };
-  const pos=read(m.attributes.POSITION), ids=read(m.attributes.JOINTS_0), weights=read(m.attributes.WEIGHTS_0),index=read(m.indices);
+  const pos=read(m.getAttribute('POSITION')), ids=read(m.getAttribute('JOINTS_0')), weights=read(m.getAttribute('WEIGHTS_0')), index=read(m.getIndices());
+  const names=g.listSkins()[0].listJoints().map(j=>j.getName());
   const base=Array.from({length:pos.length},(_,i)=>[0,1,2].map(j=>pos.at(i,j)));
   let spill=0, maxSpill=0, checked=0;
   const posed=base.map(([x,y,z],i)=>{
     if(Math.abs(x)<.32)return [x,y,z];
     checked++;
-    const names=g.skins[0].joints.map(j=>g.nodes[j].name);
     let dx=0,dy=0,pull=0;
     for(let k=0;k<4;k++){
       const w=weights.at(i,k); if(!w)continue;
@@ -43,10 +39,11 @@ function probe(file){
     }
   }
   distortion.sort((a,b)=>a-b);
-  return {vertices:pos.length,clips:g.animations.length,checked,spill,maxSpill,p99:distortion[Math.floor(distortion.length*.99)]};
+  return {vertices:pos.length,clips:g.listAnimations().length,checked,spill,maxSpill,p99:distortion[Math.floor(distortion.length*.99)]};
 }
-const prior=probe('../characters/kenneth/kenneth.glb'), latest=probe('../public/models/kenneth.glb');
-assert.equal(latest.vertices,prior.vertices);
+const prior=await probe('../characters/kenneth/kenneth.glb'), latest=await probe('../public/models/kenneth.glb');
+// Draco may split an otherwise identical vertex at an attribute seam.
+assert(Math.abs(latest.vertices-prior.vertices)<=Math.max(2,prior.vertices*.001));
 assert.equal(latest.clips,26);
 assert(prior.spill>100 && latest.checked>1000);
 assert.equal(latest.spill,0);
@@ -54,8 +51,9 @@ assert(latest.maxSpill<1e-6&&latest.p99<prior.p99*.9);
 console.log(JSON.stringify({character:'Kenneth',prior,latest}));
 
 {
-const prior=probe('../characters/abhishek/abhishek.glb'), latest=probe('../public/models/abhishek.glb');
-assert.equal(latest.vertices,prior.vertices);
+const prior=await probe('../characters/abhishek/abhishek.glb'), latest=await probe('../public/models/abhishek.glb');
+// Draco may split an otherwise identical vertex at an attribute seam.
+assert(Math.abs(latest.vertices-prior.vertices)<=Math.max(2,prior.vertices*.001));
 assert.equal(latest.clips,26);
 assert(prior.spill>100 && latest.checked>1000);
 assert.equal(latest.spill,0);

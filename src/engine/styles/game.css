@@ -5061,7 +5061,12 @@ html.touch #touch .actions button.super2.active {
   right: 0;
   overflow: hidden;
 }
-.cs-tile img {
+.cs-roster-thumb {
+  background-image: url("/faces/roster-thumbs.webp?v=roster-fast-v1");
+  background-size: 600% 200%;
+  background-repeat: no-repeat;
+}
+.cs-tile img, .cs-roster-thumb {
   object-fit: cover;
   object-position: center 30%;
   width: 100%;

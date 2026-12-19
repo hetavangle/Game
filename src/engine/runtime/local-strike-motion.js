@@ -1,0 +1,107 @@
+/* Presentation only: never changes the combat timeline, hitbox, movement,
+   startup frames, damage, block state, or cost of any attack. */
+const localStrikeStyles = Object.freeze({
+  // load, follow, dip, turn, guard, pace
+  deepam_schoolboy: [.27,.13,.034,.12,.12,.23], // compact, quick recoil
+  hetav:            [.19,.13,.024,.11,.07,.15], // short gadget swings
+  kenneth:          [.29,.23,.050,.19,.16,.21], // braced and deliberate
+  abhishek:         [.20,.28,.043,.22,.10,.17], // sweeping shoulder finish
+  aryan:            [.31,.11,.026,.15,.14,.24], // sharp release and reset
+  tushar:           [.16,.25,.039,.20,.09,.14], // loose shoulder snap
+  dwayne:           [.25,.20,.048,.22,.11,.20], // lower, diagonal entry
+  dhruv_singer:     [.23,.28,.038,.18,.12,.18], // rolling weight transfer
+  sarthak:          [.30,.26,.051,.20,.17,.23], // planted heavy strikes
+  nikhil:           [.17,.12,.023,.12,.16,.16], // upright and economical
+  ayush:            [.30,.17,.036,.15,.10,.26]  // late commitment
+});
+const localStrikeLeg = /kick|sweep|roundhouse|stomp|special2|finisher/i;
+const localStrikeLow = /low|sweep|stomp/i;
+const localStrikeAir = /^air/i;
+const localStrikeClamp = n => Math.max(0,Math.min(1,n));
+const localStrikeEase = n => {
+  const x=localStrikeClamp(n);
+  return x*x*(3-2*x);
+};
+function localStrikeCue(id, attack, clip) {
+  const profile=localStrikeStyles[id];
+  const def=attack?.def;
+  if(!profile || !def || def.grab || def.id==="grab" || def.id==="landing") return null;
+  const frame=Math.max(0,attack.frame);
+  const begin=def.startup, active=def.active, recovery=def.recovery;
+  if(!Number.isFinite(frame) || ![begin,active,recovery].every(n=>Number.isFinite(n)&&n>=0) ||
+     ![clip.start,clip.hit,clip.end].every(Number.isFinite)) return null;
+  const [load,follow,dip,turn,guard,pace]=profile;
+  const leg=localStrikeLeg.test(def.id),low=localStrikeLow.test(def.id),air=localStrikeAir.test(def.id);
+  const heavy=leg || def.id==="uppercut" || def.id==="cross" || def.id==="special1";
+  const stride=heavy?1:.70;
+  const tail=Math.max(0,clip.end-clip.hit);
+  // Contact still samples the authored contact key. Move only a few
+  // milliseconds off that key near the end of the active window.
+  const holdAdvance=Math.min(.045,tail*.09);
+  let sample=clip.hit, coil=0, coast=0;
+  if(frame<begin && begin>0) {
+    const u=localStrikeClamp(frame/begin);
+    const timing=u-pace*Math.sin(Math.PI*u);
+    sample=clip.start+(clip.hit-clip.start)*timing;
+    coil=localStrikeEase(u/.48)*(1-localStrikeEase((u-.49)/.36));
+  } else if(frame<begin+active) {
+    sample=clip.hit+holdAdvance*localStrikeEase((frame-begin-1)/Math.max(1,active-1));
+  } else {
+    const u=localStrikeClamp((frame-begin-active)/Math.max(.0001,recovery));
+    const easing=u+pace*Math.sin(Math.PI*u)*.5;
+    sample=clip.hit+holdAdvance+(tail-holdAdvance)*easing;
+    coast=localStrikeEase(u/.23)*(1-localStrikeEase((u-.26)/.68));
+  }
+  // Leave bones exactly at their contact key; accents only bookend it.
+  const pitch=(coil*load-coast*follow)*stride;
+  const yaw=(-coil*turn+coast*turn*.72)*(leg?1.12:1);
+  return {
+    sample,
+    fade: heavy?.066:.042,
+    hipsY:air?0:-dip*(coil+(low?.55:.20)*coast),
+    hipsPitch:pitch*.35,
+    hipsYaw:yaw*.56,
+    torsoPitch:pitch*.52,
+    torsoYaw:yaw*.65,
+    torsoRoll:(coil*.045-coast*.052)*(leg?1.5:1),
+    headPitch:-(pitch*.34),
+    guard:(coil-coast*.47)*guard*(leg?1.16:1)
+  };
+}
+function restoreLocalStrikeRig(rig) {
+  const state=rig.localStrikeRig;
+  if(!state?.active)return;
+  state.active=false;
+  for(const part of state.parts)part.bone.quaternion.copy(part.rotation);
+  if(state.hips)state.hips.position.y=state.hipsY;
+}
+function poseLocalStrikeRig(rig,cue) {
+  if(!cue)return;
+  let state=rig.localStrikeRig;
+  if(!state){
+    const parts=[];
+    for(const key of ["Hips","Spine","Spine1","Head","LeftArm","RightArm"]){
+      const bone=rig.j?.[key]?.bone;
+      if(bone)parts.push({key,bone,rotation:bone.quaternion.clone()});
+    }
+    state=rig.localStrikeRig={active:false,parts,hips:rig.j?.Hips?.bone,hipsY:0};
+  }
+  state.active=true;
+  if(state.hips){
+    state.hipsY=state.hips.position.y;
+    state.hips.position.y += cue.hipsY / Math.max(.01,rig.scale);
+  }
+  for(const p of state.parts){
+    p.rotation.copy(p.bone.quaternion);
+    let x=0,y=0,z=0;
+    switch(p.key){
+      case "Hips": x=cue.hipsPitch;y=cue.hipsYaw;break;
+      case "Spine":
+      case "Spine1": x=cue.torsoPitch*.5;y=cue.torsoYaw*.5;z=cue.torsoRoll*.5;break;
+      case "Head": x=cue.headPitch;break;
+      case "LeftArm": x=cue.guard*.24;z=cue.guard*.42;break;
+      case "RightArm": x=cue.guard*.14;z=-cue.guard*.25;break;
+    }
+    if(x||y||z)p.bone.quaternion.multiply(rig.fromEuler(x,y,z));
+  }
+}

@@ -1125,7 +1125,7 @@ var VD = [`easy`, `normal`, `hard`],
       if (this.phase === `grapple` && this.grapple && e === this.grappleSide && this.grapple.attClip) return this.grapple.attClip;
       let r = n.attackPhase,
         i = (r === `startup` || r === `active`) && Math.abs(n.x - t.x) < 2.4;
-      return ch(t, this.time, i);
+      return ch(t, this.time, i, this.phase);
     }
     poseFor(e) {
       let t = this.fighters[e],

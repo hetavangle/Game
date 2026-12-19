@@ -1372,6 +1372,7 @@ var lm = new Ve(),
       return lm.setFromEuler(fm.set(e * r, t * r, n * r, `XYZ`));
     }
     applyPose(e) {
+      restoreLocalStrikeRig(this);
       let t = this.j,
         n = this.scale,
         r = Math.sin(this.breathT * 2.1) * .018;
@@ -1442,6 +1443,7 @@ var lm = new Ve(),
       });
     }
     playClip(e, t) {
+      restoreLocalStrikeRig(this);
       let n = this.clipActions.get(e.name);
       if (!n || !this.mixer) return !1;
       this.danceAction?.isRunning() && this.danceAction.stop(), n !== this.activeClip && (this.activeClip && this.fading.set(this.activeClip, 1), this.fading.delete(n), this.activeClip = n, n.enabled = !0, n.paused = !0, n.play());
@@ -1454,18 +1456,20 @@ var lm = new Ve(),
       }
       n.setEffectiveWeight(Math.max(0, 1 - a));
       let o = n.getClip().duration;
-      return n.time = e.loop ? e.time % o : Math.min(e.time, o), this.mixer.update(0), this.applyHand(this.fingers.l, this.fingers.lThumb, e.open ?? 0, -1), this.applyHand(this.fingers.r, this.fingers.rThumb, e.open ?? 0, 1), !0;
+      return n.time = e.loop ? e.time % o : Math.min(e.time, o), this.mixer.update(0), this.applyHand(this.fingers.l, this.fingers.lThumb, e.open ?? 0, -1), this.applyHand(this.fingers.r, this.fingers.rThumb, e.open ?? 0, 1), poseLocalStrikeRig(this,e.attackMotion), !0;
     }
     setMirror(e) {
       this.body.scale.x = Math.abs(this.body.scale.x) * (e ? -1 : 1);
     }
     stopClip() {
+      restoreLocalStrikeRig(this);
       if (this.activeClip) {
         for (let e of this.fading.keys()) e.stop();
         this.fading.clear(), this.activeClip.stop(), this.activeClip = null, this.restoreBones(), this.applyPose(this.current);
       }
     }
     playDance(e) {
+      restoreLocalStrikeRig(this);
       let t = this.danceAction;
       if (!t || !this.mixer) return !1;
       if (!t.isRunning()) {

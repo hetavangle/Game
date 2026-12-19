@@ -8,6 +8,7 @@
     "runtime/04-local-profile-and-fighter-assets.js",
     "runtime/05-fighter-rendering.js",
     "runtime/06-move-clips-and-hit-timing.js",
+    "runtime/local-strike-motion.js",
     "runtime/07-commentary-and-effects.js",
     "runtime/08-core-super-moves.js",
     "runtime/09-core-super-moves-continued.js",

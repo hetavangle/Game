@@ -39,7 +39,7 @@ function ah(e) {
 }
 var oh = 1.5,
   sh = .8;
-function ch(e, t, n) {
+function ch(e, t, n, phase) {
   let r = e.stateFrames * st,
     i = rh(e.char.id);
   switch (e.state) {
@@ -67,11 +67,13 @@ function ch(e, t, n) {
     case `attack`:
       {
         let t = e.attack && i.strikes[e.attack.def.id];
+        const motion = t && phase === `fight` ? localStrikeCue(e.char.id,e.attack,t) : null;
         return e.attack && t ? {
           name: t.clip,
-          time: ih(t, e.attack.def, e.attack.frame),
-          fade: .06,
-          open: t.open
+          time: motion?.sample ?? ih(t, e.attack.def, e.attack.frame),
+          fade: motion?.fade ?? .06,
+          open: t.open,
+          ...(motion ? {attackMotion:motion} : {})
         } : {
           name: `jump`,
           time: .55 + Math.min(1.1, r * 1.1)

@@ -2433,7 +2433,7 @@ var ro = class {
         "uppercut": "GLITCH RISE!"
       },
       "superName": "HACK ATTACK",
-      "superDesc": "Dwayne opens a fictional terminal and launches three green glitch pulses.",
+      "superDesc": "Dwayne types at his desk. A simulated $1,000 debit alert rattles his opponent.",
       "introLine": "Poori duniya ko hack kar dunga!",
       "winLine": "Round complete.",
       "facePhoto": "faces/dwayne.webp?v=dwayne-v1520-fit2",

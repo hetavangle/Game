@@ -17,6 +17,7 @@
     "runtime/ayush-deadline.js",
     "runtime/supers-campus-polish.js",
     "runtime/supers-showcase-polish.js",
+    "runtime/dwayne-arcade-debit.js",
     "runtime/12-game-dialogs-and-settings.js",
     "runtime/13-combat-movement-and-scene.js",
     "runtime/14-combat-loop-and-cpu.js",

@@ -47,3 +47,10 @@ test("default preloads match selection and all roster portraits fit in one small
   assert.match(html,/roster-thumbs\.webp\?v=roster-fast-v1/);
   assert.ok(statSync(new URL("public/faces/roster-thumbs.webp",root)).size<40_000);
 });
+
+test("fighters with one model use the same valid path on desktop and mobile",()=>{
+  for (const fighter of ["deepam_schoolboy","sarthak","nikhil","ayush"]){
+    assert.ok(source.includes(fighter+": up(bp, "+String.fromCharCode(96)+fighter+".glb"));
+    assert.ok(!source.includes(fighter+": xp("));
+  }
+});

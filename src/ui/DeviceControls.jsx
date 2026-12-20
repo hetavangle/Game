@@ -9,14 +9,17 @@ export function DeviceControls() {
           <div className="knob" />
         </div>
         <div className="actions">
-          <button data-touch="grab" className="grab">GRAB</button>
-          <button data-touch="super" className="super">SUPER</button>
+          <button data-touch="grab" className="grab" type="button">GRAB</button>
+          <button data-touch="super" className="super" type="button" aria-label="Super">
+            <span className="super-txt">SUPER</span>
+            <small className="super-sub" aria-hidden="true" />
+          </button>
           <button data-touch="super2" className="super super2" type="button" hidden aria-label="Super 2">
-            {"SUPER 2"}
+            <span className="super-txt">SUPER 2</span>
             <small />
           </button>
-          <button data-touch="punch" className="punch">PUNCH</button>
-          <button data-touch="kick" className="kick">KICK</button>
+          <button data-touch="punch" className="punch" type="button">PUNCH</button>
+          <button data-touch="kick" className="kick" type="button">KICK</button>
           <button id="touch-budget" className="touch-budget" type="button" hidden aria-label="Use the budget">
             {"📕"}
             <small>BUDGET</small>

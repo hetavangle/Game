@@ -1293,13 +1293,14 @@ var VD = [`easy`, `normal`, `hard`],
       k(this, `el`, ZD(`#hud`)), k(this, `timer`, ZD(`#timer`)), k(this, `announce`, ZD(`#announce`)), k(this, `flashEl`, ZD(`#flash`)), k(this, `flashTimer`, 0), k(this, `banner`, ZD(`#super-banner`)), k(this, `bannerTimer`, null), k(this, `popups`, ZD(`#popups`)), k(this, `vignette`, ZD(`#vignette`)), k(this, `cinemaEl`, ZD(`#cinema`)), k(this, `cineCaption`, ZD(`#cine-caption`)), k(this, `cineTitle`, ZD(`#cine-title`)), k(this, `cineFade`, ZD(`#cine-fade`)), k(this, `cineStamps`, ZD(`#cine-stamps`)), k(this, `budgetEl`, ZD(`#budget-meter`)), k(this, `budgetFill`, ZD(`#budget-meter i`)), k(this, `budgetBtn`, document.querySelector(`#touch-budget`)), k(this, `sides`, void 0), k(this, `trail`, [100, 100]), k(this, `announceTimer`, null), k(this, `comboTimers`, [0, 0]), k(this, `youSide`, 0), k(this, `flip`, !1), k(this, `names`, () => ({
         you: null,
         other: null
-      })), k(this, `touchSuper`, document.querySelector(`#touch [data-touch="super"]`)), k(this, `touchStyle`, document.querySelector(`#touch [data-touch="super2"]`)), k(this, `styleName`, null), k(this, `stylePlaced`, !1), k(this, `placeTick`, 0), k(this, `superView`, !1), k(this, `saying`, new Map());
+      })), k(this, `touchSuper`, document.querySelector(`#touch [data-touch="super"]`)), k(this, `touchSuperSub`, document.querySelector(`#touch [data-touch="super"] .super-sub`)), k(this, `touchStyle`, document.querySelector(`#touch [data-touch="super2"]`)), k(this, `styleName`, null), k(this, `stylePlaced`, !1), k(this, `placeTick`, 0), k(this, `superView`, !1), k(this, `saying`, new Map());
       let e = e => {
         let t = ZD(`.side.${e}`, this.el);
         return {
           root: t,
           fill: ZD(`.hp-fill`, t),
           trail: ZD(`.hp-trail`, t),
+          meterBox: ZD(`.meter.${e}`, this.el),
           meter: ZD(`.meter.${e} .meter-fill`, this.el),
           meterLabel: ZD(`.meter.${e} .meter-label`, this.el),
           wins: Array.from(t.querySelectorAll(`.win`)),
@@ -1343,6 +1344,9 @@ var VD = [`easy`, `normal`, `hard`],
         let t = i.getBoundingClientRect();
         a = t.left - 6 - e.offsetWidth / 2, o = t.top + t.height / 2;
       } else a = r.left + r.width / 2, o = r.top - 6 - e.offsetHeight / 2;
+      let hw = e.offsetWidth / 2,
+        hh = e.offsetHeight / 2;
+      a = Math.min(window.innerWidth - hw - 8, Math.max(hw + 8, a)), o = Math.min(window.innerHeight - hh - 8, Math.max(hh + 64, o));
       let s = e.getBoundingClientRect(),
         cs = getComputedStyle(e),
         dx = a - (s.left + s.width / 2),
@@ -1364,6 +1368,8 @@ var VD = [`easy`, `normal`, `hard`],
           s = this.names(),
           c = document.createElement(`span`);
         c.className = `who`, c.textContent = a === i ? `FINAL BOSS` : a === n ? s.you ?? `YOU` : s.other ?? r, o.name.textContent = `${e[a].name} `, o.name.append(c), o.portrait.src = t[a], o.root.style.setProperty(`--accent`, e[a].accent), this.trail[a] = 100;
+        let isYou = a === n;
+        o.meterBox && (o.meterBox.classList.toggle(`you`, isYou), o.meterBox.dataset.side = String(a), isYou ? (o.meterBox.setAttribute(`role`, `button`), o.meterBox.setAttribute(`tabindex`, `0`)) : (o.meterBox.removeAttribute(`role`), o.meterBox.removeAttribute(`tabindex`), o.meterBox.removeAttribute(`aria-disabled`)));
       }
       this.setWins([0, 0]);
     }
@@ -1382,12 +1388,28 @@ var VD = [`easy`, `normal`, `hard`],
           s = Math.max(0, i.hp);
         this.trail[t] > s ? this.trail[t] = Math.max(s, this.trail[t] - n * 30) : this.trail[t] = s, setHudPercent(a.fill, s / o * 100), a.fill.classList.toggle(`danger`, s < o * .3), setHudPercent(a.trail, this.trail[t] / o * 100);
         let c = i.meter / 100;
-        setHudPercent(a.meter,c*100);
-        let l = i.meter >= 100,
-          u = l && r[t];
-        a.meter.parentElement.classList.toggle(`ready`, l);
-        let d = u && t === this.youSide && this.styleName && !document.documentElement.classList.contains(`touch`);
-        setHudText(a.meterLabel, d ? `READY! L super · O ✨ style` : u ? `SUPER CHARGE READY!` : l ? `SUPER CHARGE FULL · WAIT` : `SUPER CHARGE`), t === this.youSide && (this.styleName && (!this.stylePlaced || ++this.placeTick % 30 == 0) && this.placeStyleButton(), this.touchSuper?.classList.toggle(`ready`, u), this.touchStyle?.classList.toggle(`ready`, u && !!this.styleName), setHudAttribute(this.touchSuper,`aria-disabled`,String(!u)), setHudAttribute(this.touchStyle,`aria-disabled`,String(!(u && this.styleName))));
+        setHudPercent(a.meter, c * 100);
+        let pct = Math.max(0, Math.min(100, Math.round(c * 100))),
+          l = i.meter >= 100,
+          u = l && r[t],
+          q = l && (i.superBuffer > 0 || i.superWindup > 0 || i.superFire),
+          sState = q ? `queued` : u ? `ready` : l ? `wait` : `charging`,
+          isTouch = document.documentElement.classList.contains(`touch`);
+        a.meterBox?.classList.toggle(`ready`, l), a.meterBox?.classList.toggle(`wait`, l && !u && !q), a.meterBox?.classList.toggle(`queued`, q);
+        let d = u && t === this.youSide && this.styleName && !isTouch;
+        if (setHudText(a.meterLabel, q ? `SUPER FIRING…` : d ? `READY! Click / L super · O ✨ style` : u && t === this.youSide && !isTouch ? `READY! Click or press L` : u ? `SUPER CHARGE READY!` : l ? `SUPER CHARGE FULL · WAIT` : `SUPER CHARGE`), t === this.youSide) {
+          this.styleName && (!this.stylePlaced || ++this.placeTick % 30 == 0) && this.placeStyleButton();
+          let chargeVal = `${pct}%`;
+          if (a.meterBox && (setHudAttribute(a.meterBox, `aria-disabled`, String(!u && !q)), setHudAttribute(a.meterBox, `aria-label`, q ? `Super queued` : u ? `Use Super` : l ? `Super full, waiting` : `Super charge ${pct}%`)), this.touchSuper) {
+            this.touchSuper.style.getPropertyValue(`--charge`) !== chargeVal && this.touchSuper.style.setProperty(`--charge`, chargeVal);
+            setHudAttribute(this.touchSuper, `data-super-state`, sState), this.touchSuper.classList.toggle(`ready`, u), this.touchSuper.classList.toggle(`wait`, l && !u && !q), this.touchSuper.classList.toggle(`queued`, q), setHudAttribute(this.touchSuper, `aria-disabled`, String(!u && !q));
+            this.touchSuperSub && setHudText(this.touchSuperSub, q ? `GO!` : u ? `` : l ? `WAIT` : chargeVal);
+          }
+          if (this.touchStyle) {
+            this.touchStyle.style.getPropertyValue(`--charge`) !== chargeVal && this.touchStyle.style.setProperty(`--charge`, chargeVal);
+            setHudAttribute(this.touchStyle, `data-super-state`, this.styleName ? sState : `charging`), this.touchStyle.classList.toggle(`ready`, u && !!this.styleName), this.touchStyle.classList.toggle(`wait`, l && !u && !q && !!this.styleName), this.touchStyle.classList.toggle(`queued`, q && !!this.styleName), setHudAttribute(this.touchStyle, `aria-disabled`, String(!(u || q) || !this.styleName));
+          }
+        }
         let f = this.panel(t);
         this.comboTimers[f] -= n, this.comboTimers[f] <= 0 && a.combo.classList.remove(`show`);
       }
@@ -1435,7 +1457,8 @@ var VD = [`easy`, `normal`, `hard`],
       this.cineTitle.querySelector(`h1`).textContent = e, this.cineTitle.querySelector(`small`).textContent = t, this.cineTitle.className = `show`;
     }
     setBudget(e, t) {
-      this.budgetEl.classList.toggle(`show`, t), this.budgetEl.classList.toggle(`ready`, t && e >= 1), this.budgetBtn && (this.budgetBtn.hidden = !t, this.budgetBtn.classList.toggle(`ready`, t && e >= 1), this.budgetBtn.style.setProperty(`--k`, String(Math.min(1, e)))), this.budgetFill.style.transform = `scaleX(${Math.min(1, e)})`;
+      let nextHidden = !t;
+      this.budgetEl.classList.toggle(`show`, t), this.budgetEl.classList.toggle(`ready`, t && e >= 1), this.budgetBtn && (this.budgetBtn.hidden !== nextHidden && (this.budgetBtn.hidden = nextHidden, this.stylePlaced = !1), this.budgetBtn.classList.toggle(`ready`, t && e >= 1), this.budgetBtn.style.setProperty(`--k`, String(Math.min(1, e)))), this.budgetFill.style.transform = `scaleX(${Math.min(1, e)})`;
     }
     setSuperView(e) {
       e !== this.superView && (this.superView = e, document.documentElement.classList.toggle(`super-view`, e), e && (this.touchSuper?.classList.remove(`active`), this.touchStyle?.classList.remove(`active`)));

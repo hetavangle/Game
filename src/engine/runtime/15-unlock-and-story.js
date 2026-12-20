@@ -808,18 +808,57 @@ var MO = jO,
       });
     }
     bindTouch(e) {
+      if (!e) return;
       this.touchRoot = e;
       let t = e.querySelector(`.stick`);
-      t && this.bindStick(t), e.querySelectorAll(`[data-touch]`).forEach(e => {
-        let t = e.dataset.touch,
-          n = n => {
-            n.preventDefault(), this.touchHeld.add(t), this.touchPressed.add(t), e.classList.add(`active`), Lt(8);
+      t && this.bindStick(t), e.querySelectorAll(`[data-touch]`).forEach(el => {
+        let key = el.dataset.touch,
+          isSuper = key === `super` || key === `super2`,
+          activeId = null,
+          lastPointerAt = 0,
+          pulseTimer = 0,
+          nudge = cls => {
+            el.classList.remove(cls), el.offsetWidth, el.classList.add(cls), window.clearTimeout(pulseTimer), pulseTimer = window.setTimeout(() => el.classList.remove(cls), 240);
           },
-          r = n => {
-            n.preventDefault(), this.touchHeld.delete(t), e.classList.remove(`active`);
+          press = () => {
+            if (isSuper && el.dataset.superState === `charging`) {
+              nudge(`not-ready`);
+              return !1;
+            }
+            return this.touchHeld.add(key), this.touchPressed.add(key), el.classList.add(`active`), Lt(8), !0;
+          },
+          release = (ev, force = !1) => {
+            if (!force && activeId !== null && ev?.pointerId !== void 0 && ev.pointerId !== activeId) return;
+            if (ev?.pointerId !== void 0 && el.hasPointerCapture?.(ev.pointerId)) try {
+              el.releasePointerCapture(ev.pointerId);
+            } catch {}
+            activeId = null, this.touchHeld.delete(key), el.classList.remove(`active`);
           };
-        e.addEventListener(`pointerdown`, n), e.addEventListener(`pointerup`, r), e.addEventListener(`pointercancel`, r), e.addEventListener(`pointerleave`, r);
+        el.addEventListener(`pointerdown`, ev => {
+          if (ev.pointerType === `mouse` && ev.button !== 0) return;
+          if (ev.preventDefault(), lastPointerAt = performance.now(), activeId !== null && activeId !== ev.pointerId) return;
+          activeId = ev.pointerId ?? null;
+          if (press() && activeId !== null && el.setPointerCapture) try {
+            el.setPointerCapture(activeId);
+          } catch {}
+        }), el.addEventListener(`pointerup`, ev => {
+          ev.preventDefault(), release(ev);
+        }), el.addEventListener(`pointercancel`, ev => {
+          release(ev);
+        }), el.addEventListener(`lostpointercapture`, ev => {
+          release(ev);
+        }), el.addEventListener(`pointerleave`, ev => {
+          activeId !== null && el.hasPointerCapture?.(activeId) || release(ev);
+        }), el.addEventListener(`click`, ev => {
+          if (ev.preventDefault(), ev.detail !== 0 && performance.now() - lastPointerAt < 450) return;
+          if (!press()) return;
+          window.setTimeout(() => release(null, !0), 90);
+        }), el.addEventListener(`contextmenu`, ev => ev.preventDefault());
       });
+    }
+    queueSuper(styled = !1) {
+      let key = styled && this.styleSuperOn ? `super2` : `super`;
+      this.touchPressed.add(key), Lt(8);
     }
     bindStick(e) {
       let t = e.querySelector(`.knob`),
@@ -885,7 +924,7 @@ var MO = jO,
     }
   },
   GO = 12,
-  KO = `sansad-showdown:legal-v1`;
+  KO = `sansad-showdown:disclaimer-v1`;
 function qO() {
   try {
     return localStorage.getItem(KO) === `1`;
@@ -896,6 +935,7 @@ function qO() {
 function JO() {
   try {
     localStorage.setItem(KO, `1`);
+    document.documentElement.classList.add(`legal-accepted`);
   } catch {}
 }
 function YO() {

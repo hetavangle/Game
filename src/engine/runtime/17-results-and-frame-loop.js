@@ -409,7 +409,7 @@ async function LN() {
     else setTimeout(onIdle,600);
   }
 }
-LN();
+IN.then(() => LN());
 if (`serviceWorker` in navigator) {
   const register = () => { navigator.serviceWorker.register(`${Xk}sw.js?b=20261217a-deepam-1-books-shade-1-eclipse2-hair1-hetav-v1413-kenneth-v1424-tx2-supers5-pose1-abhishek-v1435-creamko-fit2-aryan-v1443-tushar-v1454-pcce-fefe174528-softglow1-dwayne-v1520-fit2-dhruv_singer-v1524-mic2-source-__ENGINE_REV__`).catch(e => console.warn(`[sw]`, e)); };
   // The React entry imports the engine dynamically; load may already have fired.

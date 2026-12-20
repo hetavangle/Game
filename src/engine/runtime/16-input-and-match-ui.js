@@ -784,6 +784,17 @@ q(`#plate-p1`).addEventListener(`click`, () => {
 for (let e of [`#budget-meter`, `#touch-budget`]) document.querySelector(e).addEventListener(`click`, e => {
   e.stopPropagation(), X?.callBudget();
 });
+document.querySelectorAll(`#hud .meter`).forEach(el => {
+  let fire = ev => {
+    if (!el.classList.contains(`you`) || !X || X.phase !== `fight`) return;
+    let f = X.fighters?.[X.playerSide];
+    if (!f || f.meter < 100) return;
+    ev.stopPropagation(), gk.queueSuper(!1);
+  };
+  el.addEventListener(`click`, fire), el.addEventListener(`keydown`, ev => {
+    (ev.code === `Enter` || ev.code === `Space`) && (ev.preventDefault(), fire(ev));
+  });
+});
 document.querySelector(`#rematch-btn`).addEventListener(`click`, () => Q ? $M(!0) : Z ? LM() : ij()), document.querySelector(`#select-btn`).addEventListener(`click`, Zj), document.querySelector(`#resume-btn`).addEventListener(`click`, Xj), document.querySelector(`#quit-btn`).addEventListener(`click`, Zj), document.querySelector(`#pause-btn`).addEventListener(`click`, Xj), eA.title.addEventListener(`click`, e => {
   e.target.closest(`#online-btn, .site-links`) || (J.unlock(), J.uiConfirm(), J.setTrack(`background`), Pt(), TA(`select`), WA());
 });

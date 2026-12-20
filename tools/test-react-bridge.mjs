@@ -14,10 +14,12 @@ test('React chooses the same engine module as the original lazy import alias', (
   assert.throws(() => getEngineEntry({ querySelector: () => ({ content: 'https://example.com/' }) }));
 });
 
-test('startup skips the notice without recording acceptance', () => {
-  for (const path of ['GameShell.jsx', 'main.jsx', 'engine-bridge.mjs']) {
+test('startup mounts the one-time disclaimer without recording acceptance early', () => {
+  const shell = readFileSync(new URL('../src/GameShell.jsx', import.meta.url), 'utf8');
+  assert.match(shell, /<LegalNotice\s*\/>/);
+  for (const path of ['main.jsx', 'engine-bridge.mjs']) {
     const source = readFileSync(new URL('../src/' + path, import.meta.url), 'utf8');
-    assert.doesNotMatch(source, /LegalNotice|legal-ok|legal-v1/);
+    assert.doesNotMatch(source, /LegalNotice|legal-ok|legal-v1|disclaimer-v1/);
   }
 });
 

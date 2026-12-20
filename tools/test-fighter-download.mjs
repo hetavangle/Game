@@ -46,7 +46,7 @@ test("default preloads match selection and all roster portraits fit in one small
   assert.match(html,/models\/hetav\.glb\?v=rig-fix-v1/);
   assert.match(html,/models\/kenneth\.glb\?v=rig-fix-v1/);
   assert.doesNotMatch(html,/hetav\.glb\?v=2026/);
-  assert.match(html,/roster-thumbs\.webp\?v=roster-fast-v1/);
+  assert.match(html,/roster-thumbs\.webp\?v=roster-fast-v2/);
   assert.ok(statSync(new URL("public/faces/roster-thumbs.webp",root)).size<40_000);
 });
 

@@ -2138,7 +2138,7 @@ var ro = class {
       superDesc: `Winds up and throws three spinning schoolbooks in quick succession.`,
       introLine: `Class is in session!`,
       winLine: `That was the final bell.`,
-      facePhoto: `faces/deepam_schoolboy.webp?v=deepam-1`,
+      facePhoto: `faces/deepam_schoolboy.webp?v=deepam_schoolboy-relaxed-v2`,
       dance: {
         label: `SCHOOL IS OUT!`,
         colors: [2342820, 16777215, 16766031]
@@ -2188,7 +2188,7 @@ var ro = class {
       "superDesc": "Shreeharsh slips through a trail of afterimages and launches his rival with a rising heel kick.",
       "introLine": "Lights out.",
       "winLine": "Blink and you miss it.",
-      "facePhoto": "faces/shade.webp?v=shade-1",
+      "facePhoto": "faces/shade.webp?v=shade-relaxed-v2",
       "dance": {
         "label": "AFTER DARK!",
         "colors": [4639231, 12120063, 7753983]
@@ -2234,7 +2234,7 @@ var ro = class {
       "superDesc": "Hetav flicks two paper planes from his phone. A third unfolds into the front page of the PCCE Press.",
       "introLine": "Hetav here. Time for an update.",
       "winLine": "That is the latest.",
-      "facePhoto": "faces/hetav.webp?v=hetav-v1413",
+      "facePhoto": "faces/hetav.webp?v=hetav-relaxed-v2",
       "dance": {
         "label": "LIVE FROM TECH WIRE!",
         "colors": [5823999, 10845439, 6422448]
@@ -2276,7 +2276,7 @@ var ro = class {
       "superDesc": "Kenneth signals five toy quadcopters to lift off, form a fan and sweep across the arena.",
       "introLine": "Kenneth here. Clear for takeoff.",
       "winLine": "Back to the hangar.",
-      "facePhoto": "faces/kenneth.webp?v=kenneth-v1424",
+      "facePhoto": "faces/kenneth.webp?v=kenneth-relaxed-v2",
       "dance": {
         "label": "CLEARED FOR TAKEOFF!",
         "colors": [6946787, 16758857, 5356543]
@@ -2316,7 +2316,7 @@ var ro = class {
       "superDesc": "Pehle greeting, phir goodies! Abhishek presents and tosses four ribbon-wrapped gift boxes in a six-second super.",
       "introLine": "Ambassador ke samne, zara tameez se!",
       "winLine": "Goodies sabke liye!",
-      "facePhoto": "faces/abhishek.webp?v=abhishek-v1435",
+      "facePhoto": "faces/abhishek.webp?v=abhishek-relaxed-v2",
       "dance": {
         "label": "GOODIES SABKE LIYE!",
         "colors": [16764277, 7535811, 15758729]
@@ -2356,7 +2356,7 @@ var ro = class {
       "superDesc": "Quest Educare, JEE Advanced, IIT Bombay: Aryan reveals a fictional ₹12 crore offer and throws the whole bundle.",
       "introLine": "From mock tests to placement day.",
       "winLine": "Offer accepted.",
-      "facePhoto": "faces/aryan.webp?v=aryan-v1443",
+      "facePhoto": "faces/aryan.webp?v=aryan-relaxed-v2",
       "dance": {
         "label": "OFFER ACCEPTED!",
         "colors": [16166278, 16768949, 7552595]
@@ -2396,7 +2396,7 @@ var ro = class {
       "superDesc": "Tushar takes a call, then sends two huge JOSHUA! bursts across the arena.",
       "introLine": "Hello? Joshua?",
       "winLine": "Call ended.",
-      "facePhoto": "faces/tushar.webp?v=tushar-v1454",
+      "facePhoto": "faces/tushar.webp?v=tushar-relaxed-v2",
       "dance": {
         "label": "CALL COMPLETE!",
         "colors": [16166278, 16768949, 7552595]
@@ -2436,7 +2436,7 @@ var ro = class {
       "superDesc": "Dwayne types at his desk. A simulated $1,000 debit alert rattles his opponent.",
       "introLine": "Poori duniya ko hack kar dunga!",
       "winLine": "Round complete.",
-      "facePhoto": "faces/dwayne.webp?v=dwayne-v1520-fit2",
+      "facePhoto": "faces/dwayne.webp?v=dwayne-relaxed-v2",
       "dance": {
         "label": "ROUND COMPLETE!",
         "colors": [16166278, 16768949, 7552595]
@@ -2511,7 +2511,7 @@ var ro = class {
       superDesc:"Rishi pours extra ghee, offers the plate, then sends it flying.",
       introLine:"Aaj ka special? Litti chokha.",
       winLine:"Parcel bhi bana doon?",
-      facePhoto:"faces/rishi.webp?v=rishi-1249-v1",
+      facePhoto:"faces/rishi.webp?v=rishi-relaxed-v2",
       dance:{label:"EXTRA GHEE!",colors:[16235877,13788985,7266131]}
     },
     ayush: {
@@ -2548,7 +2548,7 @@ var ro = class {
       "superDesc": "Ayush keeps snoozing the campus portal until his overdue assignments drop on the opponent.",
       "introLine": "Trust me bro, I’ll complete the work.",
       "winLine": "Submitted. Eventually.",
-      "facePhoto": "faces/ayush.webp?v=ayush-2007-textured",
+      "facePhoto": "faces/ayush.webp?v=ayush-relaxed-v2",
       "dance": {
         "label": "SUBMITTED AT LAST!",
         "colors": [
@@ -2592,7 +2592,7 @@ var ro = class {
       "superDesc": "Nikhil opens a pop-up chai stall, sits for a sip, then sends the table and chair flying.",
       "introLine": "Chai before everything.",
       "winLine": "Same table tomorrow?",
-      "facePhoto": "faces/nikhil.webp?v=nikhil-1936-textured",
+      "facePhoto": "faces/nikhil.webp?v=nikhil-relaxed-v2",
       "dance": {
         "label": "ANOTHER ROUND OF CHAI!",
         "colors": [
@@ -2636,7 +2636,7 @@ var ro = class {
       "superDesc": "Sarthak waves in a teal Maruti 800. It jumps across the court and sends his opponent flying.",
       "introLine": "Seat belt on?",
       "winLine": "Parked it.",
-      "facePhoto": "faces/sarthak.webp?v=sarthak-1905-textured",
+      "facePhoto": "faces/sarthak.webp?v=sarthak-relaxed-v2",
       "dance": {
         "label": "PARKED IT!",
         "colors": [
@@ -2680,7 +2680,7 @@ var ro = class {
       "superDesc": "Dhruv raises the mic and sings a rising riff. Three sound waves cross the stage, and the sustained high note lands the hit.",
       "introLine": "Mic check.",
       "winLine": "That was the encore.",
-      "facePhoto": "faces/dhruv_singer.webp?v=dhruv_singer-v1524-mic2",
+      "facePhoto": "faces/dhruv_singer.webp?v=dhruv_singer-relaxed-v2",
       "dance": {
         "label": "ONE MORE SONG!",
         "colors": [16166278, 16768949, 7552595]

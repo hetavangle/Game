@@ -5063,13 +5063,9 @@ html.touch #touch .actions button.super2.active {
   overflow: hidden;
 }
 .cs-roster-thumb {
-  background-image: url("/faces/roster-thumbs.webp?v=roster-fast-v1");
+  background-image: url("/faces/roster-thumbs.webp?v=roster-fast-v2");
   background-size: 600% 200%;
   background-repeat: no-repeat;
-}
-.cs-tile[data-tile="aryan"] .cs-roster-thumb,
-img[src*="faces/aryan.webp"] {
-  filter: url("#aryan-portrait");
 }
 .cs-tile img, .cs-roster-thumb {
   object-fit: cover;

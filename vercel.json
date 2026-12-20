@@ -40,8 +40,7 @@
       "has": [
         {
           "type": "query",
-          "key": "v",
-          "value": "roster-fast-v1"
+          "key": "v"
         }
       ]
     },
@@ -56,8 +55,7 @@
       "has": [
         {
           "type": "query",
-          "key": "v",
-          "value": "roster-fast-v1"
+          "key": "v"
         }
       ]
     },

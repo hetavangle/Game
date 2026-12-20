@@ -34,3 +34,15 @@ dist/
 /public/assets/attack-rules.js
 /public/assets/hud-writes.js
 /public/assets/local-lineup.js
+
+# Local debug/smoke outputs
+*.tmp
+*.bak
+*.orig
+/tools/__pycache__/
+*.pyc
+/picker-*.png
+/fight-*.png
+/eclipse-*.png
+/heel-*.png
+/error-*.png

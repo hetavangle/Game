@@ -79,11 +79,18 @@ var VD = [`easy`, `normal`, `hard`],
       }), e.cine?.setFighters(this.rigs.map(e => e.root)), this.bot = new OE(c, t.rng, l), e.hud.setup(a, [e.portraits[a[0].id], e.portraits[a[1].id]], this.playerSide, this.net ? `FRIEND` : `CPU`, this.bossSide, this.flip), e.hud.show(!0), this.cpuLevel = c, this.radars = [0, 1].map(e => this.fighters[e].char.id === `putin` && !this.net ? new JE() : null), this.s400Hud = this.radars.some(Boolean) ? new lD([!!this.radars[0], !!this.radars[1]], this.playerSide, () => this.s400Press = !0) : null, e.news.reset(), this.chaiwala = t.handover?.chaiwala ?? new tg(e.scene, this.rng), this.time = t.handover?.time ?? 0, this.handover = t.handover ?? null, this.noIntro = !!t.noIntro, this.noEntry = !!t.noEntry, this.bossIntro = !!this.boss && !t.handover && !this.noIntro, this.startRound(!t.handover);
     }
     dispose() {
-      this.ctx.input.styleSuperOn = !1, this.ctx.hud.setStyleSuper(null);
-      for (let e of this.rigs) this.ctx.scene.remove(e.root), e.dispose?.();
+      this.ctx.input.styleSuperOn = !1, this.ctx.input.clearTouchButtons?.(), this.ctx.hud.setStyleSuper(null), this.ctx.hud.setSuperView(!1), this.ctx.hud.setBudget(0, !1);
+      for (const rig of this.rigs) {
+        disposeSpecialTrails(rig);
+        this.ctx.scene.remove(rig.root);
+        rig.dispose?.();
+      }
       this.chaiwalaLeft || this.chaiwala.dispose(), this.grapple?.dispose(), this.grapple = null, this.cow?.dispose(), this.cow = null, this.ctx.audio.stopLoop(.4), this.ctx.arena.setLeader(null, 0), this.ctx.arena.setBoredom(0), this.ctx.audio.stopClip(400), this.ctx.audio.silenceMusic(!1), this.ctx.hud.cinema(!1), this.entrance?.dispose(), this.entrance = null, this.endEntry(), this.superMove?.dispose(), this.superMove = null, this.endS400(), this.s400Hud?.dispose(), this.endFinisher(), this.ctx.cine?.setFighters([]), this.ctx.hud.setVignette(!1), this.ctx.arena.setMood(0), this.ctx.arena.setLook(null), BD(), this.ctx.hud.clearSay();
     }
     setPhase(e) {
+      if (this.phase === "fight" && e !== "fight") {
+        for (const fighter of this.fighters) fighter.superBuffer = 0, fighter.superFire = !1, fighter.superWait = 0, fighter.wantsSuper = !1;
+      }
       this.emit({
         t: `ev`,
         e: `phase`,
@@ -103,7 +110,7 @@ var VD = [`easy`, `normal`, `hard`],
       let r = this.flip ? 1 : -1;
       t.reset(this.handover?.x[0] ?? r * 2.6 / 2), n.reset(this.handover?.x[1] ?? -r * 2.6 / 2), this.radars.forEach((e, t) => {
         e && (e.newRound(), this.s400Hud?.setCharged(t, !0));
-      }), t.x > n.x && (t.facing = -1, n.facing = 1), this.timeUp = !1, this.timeScale = 1, this.hitStop = 0, this.calm = 0, this.boredFired = !1, this.tauntFired = !1, this.lastLeader = null, this.dancer = null, this.cow?.dispose(), this.cow = null, this.ctx.audio.stopLoop(.4), this.cowAt = this.rng() < KD ? this.match.roundTime * (1 - (12 + this.rng() * 22) / 60) : -1, this.budget = 0, this.budgetUsed = !1, this.boss && !this.net && yu(), this.ctx.audio.stopClip(1200), this.roundDamage = 0, this.bossHpSeen = this.boss?.hp ?? 0, this.bossCalm = 0, this.ctx.input.clearEdges(), this.rigs.forEach((e, t) => {
+      }), t.x > n.x && (t.facing = -1, n.facing = 1), this.timeUp = !1, this.timeScale = 1, this.hitStop = 0, this.calm = 0, this.boredFired = !1, this.tauntFired = !1, this.lastLeader = null, this.dancer = null, this.cow?.dispose(), this.cow = null, this.ctx.audio.stopLoop(.4), this.cowAt = this.rng() < KD ? this.match.roundTime * (1 - (12 + this.rng() * 22) / 60) : -1, this.budget = 0, this.budgetUsed = !1, this.boss && !this.net && yu(), this.ctx.audio.stopClip(1200), this.roundDamage = 0, this.bossHpSeen = this.boss?.hp ?? 0, this.bossCalm = 0, this.ctx.input.clearEdges(), this.ctx.hud.setSuperView(!1), this.rigs.forEach((e, t) => {
         let n = this.fighters[t];
         e.setTransform(n.x, 0, n.facing, 0), e.snapTo(V(this.handover ? this.time : 0, n.char.id));
       }), this.handover = null, e && this.noIntro ? this.setPhase(`fight`) : e ? (t.forceState(`intro`), n.forceState(`intro`), this.setPhase(`intro`), this.bossIntro ? this.beginBossIntro() : this.noEntry || this.startEntry()) : this.setPhase(`roundCall`);
@@ -297,7 +304,7 @@ var VD = [`easy`, `normal`, `hard`],
         o = this.labHold,
         s = n ?? (o ? et() : this.bot.think(this.fighters[a], this.fighters[this.playerSide], .016666666666666666)),
         c = this.playerSide === 0 ? [i, s] : [s, i];
-      e.opponentOnFeet = e.classic || t.classic || vE(t), t.opponentOnFeet = e.classic || t.classic || vE(e), e.update(c[0], t.x), t.update(c[1], e.x), this.calm += st;
+      e.opponentOnFeet = e.classic || t.classic || vE(t) && t.superWindup === 0, t.opponentOnFeet = e.classic || t.classic || vE(e) && e.superWindup === 0, e.update(c[0], t.x), t.update(c[1], e.x), this.calm += st;
       for (let e of this.fighters) {
         let t = e.attack;
         t && (t.frame === 1 && t.def.id !== `landing` && (e.state === `attack` && (this.ctx.audio.whoosh(), this.emit({
@@ -307,26 +314,40 @@ var VD = [`easy`, `normal`, `hard`],
         })), this.calm = 0), t.frame === t.def.startup + 1 && WD.has(t.def.id) && this.checkChai(e));
       }
       this.calm === 0 && (this.boredFired = !1, this.tauntFired = !1);
-      for (let e of this.fighters) {
+      let superOrder = this.net ? this.fighters : [this.fighters[this.playerSide], this.fighters[+(this.playerSide === 0)]];
+      for (let e of superOrder) {
         let t = this.fighters[+(e.side === 0)];
         if (e.wantsSuper && (e.classic || t.classic)) {
-          _E(t) ? this.blockSuper(e.side) : this.startSuper(e.side, e.superStyled);
+          let styled = e.superStyled;
+          e.clearSuperState();
+          _E(t) ? this.blockSuper(e.side) : this.startSuper(e.side, styled);
           return;
         }
       }
-      for (let e of this.fighters) {
+      for (let e of superOrder) {
         if (!e.superFire) continue;
         let t = this.fighters[+(e.side === 0)];
-        if (!vE(t)) t.airborne && e.superWait < 60 && (e.superWait++, e.superWindup = 1);else {
-          _E(t) ? this.blockSuper(e.side) : this.startSuper(e.side, e.superStyled);
+        if (!vE(t)) {
+          t.airborne && e.superWait < 60 ? (e.superWait++, e.superWindup = 1) : (e.superWait = 0, e.superFire = !1, e.superWindup = 0, e.superBuffer = 0);
+        } else {
+          let styled = e.superStyled;
+          _E(t) ? this.blockSuper(e.side) : this.startSuper(e.side, styled);
           return;
         }
       }
-      for (let e of this.fighters) e.wantsSuper && vE(this.fighters[+(e.side === 0)]) && (e.classic || this.fighters[+(e.side === 0)].classic || (e.beginSuperWindup(15), this.emit({
-        t: `ev`,
-        e: `superWindup`,
-        side: e.side
-      }), this.showSuperWindup(e.side)));
+      // A same-frame jump defers the request until landing. Only
+      // beginSuperWindup consumes a non-classic tap, and an active opponent
+      // windup blocks starting a second competing windup.
+      if (!this.fighters.some(f => f.superWindup > 0 || f.superFire)) {
+        for (let e of superOrder) if (e.wantsSuper && vE(this.fighters[+(e.side === 0)]) && !e.classic && !this.fighters[+(e.side === 0)].classic) {
+          e.beginSuperWindup(15), this.emit({
+            t: `ev`,
+            e: `superWindup`,
+            side: e.side
+          }), this.showSuperWindup(e.side);
+          break;
+        }
+      }
       let [l, u] = wE(e, t);
       l && this.onHit(l), u && this.phase === `fight` && this.onHit(u), this.phase === `fight` && (EE(e, t), e.hp <= 0 || t.hp <= 0 ? this.enterKo(!0) : (this.boss && !this.budgetUsed && !this.net && (this.budget = Math.min(1, this.budget + st / (this.hardBoss ? $m.budgetSeconds : 10))), this.boss && this.trackBoss(this.boss), !this.labHold && this.match.tick(.016666666666666666) ? (this.timeUp = !0, this.enterKo(!1)) : (this.checkBoredom(), this.cowAt > 0 && this.match.timer <= this.cowAt && this.canCowCross() && this.startCow())));
     }
@@ -433,8 +454,11 @@ var VD = [`easy`, `normal`, `hard`],
           this.phase !== `super` && this.startSuper(e.side, !!e.styled);
           break;
         case `superBlocked`:
-          this.showSuperBlocked(e.side);
-          break;
+          {
+            let f = this.fighters[e.side];
+            f.meter = 0, f.clearSuperState(), this.showSuperBlocked(e.side);
+            break;
+          }
         case `superWindup`:
           this.showSuperWindup(e.side);
           break;
@@ -478,8 +502,9 @@ var VD = [`easy`, `normal`, `hard`],
     leaveCinematic(e) {
       if (this.phase === `super` && this.endFinisher(), this.phase === `super` && this.superMove) {
         let e = this.fighters[this.superCaster];
-        this.superMove.dispose(), this.superMove = null, e.y = 0, this.ctx.hud.setVignette(!1), this.ctx.arena.setMood(0), this.ctx.arena.setLook(null), BD();
+        this.superMove.dispose(), this.superMove = null, e.y = 0, this.ctx.hud.setSuperView(!1), this.ctx.hud.setVignette(!1), this.ctx.arena.setMood(0), this.ctx.arena.setLook(null), BD();
       }
+      for (let f of this.fighters) f.clearSuperState();
       this.phase === `grapple` && this.grapple && (this.grapple.dispose(), this.grapple = null, this.fighters[this.grappleSide].y = 0), this.phase === `cow` && this.cow && (this.cow.dispose(), this.cow = null, this.ctx.audio.stopLoop(.4), e === `fight` && (this.ctx.hud.say(`FIGHT!`, `fight`, 700), this.ctx.audio.announce(`fight`)));
     }
     checkChai(e) {
@@ -814,7 +839,7 @@ var VD = [`easy`, `normal`, `hard`],
     }
     blockSuper(e) {
       let t = this.fighters[e];
-      t.meter = 0, this.emit({
+      t.meter = 0, t.clearSuperState(), this.emit({
         t: `ev`,
         e: `superBlocked`,
         side: e
@@ -874,7 +899,7 @@ var VD = [`easy`, `normal`, `hard`],
           fx: l,
           scene: u
         } = this.ctx;
-      n.meter = 0, n.attack = null, n.vx = 0, n.forceState(`super`), this.parryHeld = !0, i.attack = null, i.vx = 0, i.vy = 0, i.forceState(`frozen`), this.superCaster = e, this.superMove = OC({
+      n.meter = 0, n.clearSuperState(), n.attack = null, n.vx = 0, n.holdingBack = !1, n.forceState(`super`), this.parryHeld = !0, i.clearSuperState(), i.attack = null, i.vx = 0, i.vy = 0, i.holdingBack = !1, i.forceState(`frozen`), this.ctx.input.clearTouchButtons?.(), this.superCaster = e, this.superMove = OC({
         scene: u,
         cam: c,
         fx: l,
@@ -982,10 +1007,10 @@ var VD = [`easy`, `normal`, `hard`],
       this.endS400(), this.endFinisher();
       let n = !!this.superMove?.parried,
         r = n && e.char.id === Sa[0];
-      this.superMove?.dispose(), this.superMove = null, e.y = 0, e.forceState(`idle`), n && (this.onPlayerParry?.(), e.forceState(`hitstun`), e.stun = YD, t.y = 0, t.vx = 0, this.ctx.audio.stopClip(300), this.ctx.hud.say(r ? `LOCKDOWN PARRY!` : `SUPER PARRIED!`, `perfect`, 1600), A(`super_parry`, {
+      this.superMove?.dispose(), this.superMove = null, e.clearSuperState(), t.clearSuperState(), e.y = 0, e.vx = 0, e.vy = 0, e.grounded = !0, e.forceState(`idle`), n && (this.onPlayerParry?.(), e.forceState(`hitstun`), e.stun = YD, t.y = 0, t.vx = 0, t.vy = 0, t.grounded = !0, this.ctx.audio.stopClip(300), this.ctx.hud.say(r ? `LOCKDOWN PARRY!` : `SUPER PARRIED!`, `perfect`, 1600), A(`super_parry`, {
         player: t.char.id,
         vs: e.char.id
-      })), this.ctx.hud.setVignette(!1), this.ctx.arena.setMood(0), this.ctx.arena.setLook(null), BD(), t.hp <= 0 ? this.setPhase(`ko`) : (t.state === `frozen` && t.forceState(`idle`), this.setPhase(`fight`));
+      })), this.ctx.input.clearEdges(), this.ctx.input.clearTouchButtons?.(), this.ctx.hud.setSuperView(!1), this.ctx.hud.setVignette(!1), this.ctx.arena.setMood(0), this.ctx.arena.setLook(null), BD(), t.hp <= 0 ? this.setPhase(`ko`) : (t.state === `frozen` && t.forceState(`idle`), this.setPhase(`fight`));
     }
     startS400(e, t) {
       let n = this.radars[t.side],
@@ -1235,6 +1260,7 @@ var VD = [`easy`, `normal`, `hard`],
       } else this.dancer !== null && this.fighters[this.dancer].state === `victory` && (this.phase !== `roundOver` || this.phaseTime > .6) ? this.danceCamera(this.fighters[this.dancer]) : this.phase !== `super` && this.phase !== `grapple` && this.phase !== `entrance` && n.frameFight(o.x, s.x, o.y, s.y);
       this.entrance?.afterVisuals(), this.phase === `super` && this.superMove?.afterVisuals?.(), this.phase === `grapple` && this.grapple?.afterVisuals(), this.phase === `cow` && this.updateCow(t), this.updateChaiwala(t), this.phase !== `entrance` && this.updateCrowdMood(), this.ctx.news.update(e), i.update(this.time, e), r.update(t, n.camera), n.update(e), this.fighters.forEach((f, j) => {
         const rig = this.rigs[j];
+        trackSpecial(this, f, rig);
         HetavTrackAttack(f, rig, this.phase);
         if (f.char.id === "kenneth") KennethFinishRig(rig);
       }), a.update(this.fighters, this.match.timer, e, [this.superAllowed(0), this.superAllowed(1)]);
@@ -1242,7 +1268,7 @@ var VD = [`easy`, `normal`, `hard`],
     superAllowed(e) {
       let t = this.fighters[e],
         n = this.fighters[+(e === 0)];
-      return this.phase !== `fight` || t.meter < 100 || t.superWindup > 0 ? !1 : t.classic || n.classic || vE(n);
+      return this.phase !== `fight` || t.meter < 100 || t.invulnerable || t.superWindup > 0 ? !1 : t.classic || n.classic || vE(n) && n.superWindup === 0 && !n.superFire;
     }
     triggerSuper(e, t = !0) {
       this.startSuper(e, t);
@@ -1260,7 +1286,7 @@ var VD = [`easy`, `normal`, `hard`],
   ZD = (e, t = document) => t.querySelector(e),
   QD = class {
     constructor() {
-      k(this, `el`, ZD(`#hud`)), k(this, `timer`, ZD(`#timer`)), k(this, `announce`, ZD(`#announce`)), k(this, `flashEl`, ZD(`#flash`)), k(this, `flashTimer`, 0), k(this, `banner`, ZD(`#super-banner`)), k(this, `popups`, ZD(`#popups`)), k(this, `vignette`, ZD(`#vignette`)), k(this, `cinemaEl`, ZD(`#cinema`)), k(this, `cineCaption`, ZD(`#cine-caption`)), k(this, `cineTitle`, ZD(`#cine-title`)), k(this, `cineFade`, ZD(`#cine-fade`)), k(this, `cineStamps`, ZD(`#cine-stamps`)), k(this, `budgetEl`, ZD(`#budget-meter`)), k(this, `budgetFill`, ZD(`#budget-meter i`)), k(this, `budgetBtn`, document.querySelector(`#touch-budget`)), k(this, `sides`, void 0), k(this, `trail`, [100, 100]), k(this, `announceTimer`, null), k(this, `comboTimers`, [0, 0]), k(this, `youSide`, 0), k(this, `flip`, !1), k(this, `names`, () => ({
+      k(this, `el`, ZD(`#hud`)), k(this, `timer`, ZD(`#timer`)), k(this, `announce`, ZD(`#announce`)), k(this, `flashEl`, ZD(`#flash`)), k(this, `flashTimer`, 0), k(this, `banner`, ZD(`#super-banner`)), k(this, `bannerTimer`, null), k(this, `popups`, ZD(`#popups`)), k(this, `vignette`, ZD(`#vignette`)), k(this, `cinemaEl`, ZD(`#cinema`)), k(this, `cineCaption`, ZD(`#cine-caption`)), k(this, `cineTitle`, ZD(`#cine-title`)), k(this, `cineFade`, ZD(`#cine-fade`)), k(this, `cineStamps`, ZD(`#cine-stamps`)), k(this, `budgetEl`, ZD(`#budget-meter`)), k(this, `budgetFill`, ZD(`#budget-meter i`)), k(this, `budgetBtn`, document.querySelector(`#touch-budget`)), k(this, `sides`, void 0), k(this, `trail`, [100, 100]), k(this, `announceTimer`, null), k(this, `comboTimers`, [0, 0]), k(this, `youSide`, 0), k(this, `flip`, !1), k(this, `names`, () => ({
         you: null,
         other: null
       })), k(this, `touchSuper`, document.querySelector(`#touch [data-touch="super"]`)), k(this, `touchStyle`, document.querySelector(`#touch [data-touch="super2"]`)), k(this, `styleName`, null), k(this, `stylePlaced`, !1), k(this, `placeTick`, 0), k(this, `superView`, !1), k(this, `saying`, new Map());
@@ -1289,14 +1315,20 @@ var VD = [`easy`, `normal`, `hard`],
       this.styleName = e;
       let t = this.touchStyle;
       if (!t) return;
-      t.hidden = !e, t.classList.remove(`ready`);
+      t.hidden = !e, t.classList.remove(`ready`, `active`), e || (t.style.left = t.style.top = t.style.width = t.style.height = ``);
       let n = t.querySelector(`small`);
       n && (n.textContent = e ?? ``), t.setAttribute(`aria-label`, e ? `Super 2: ${e}` : `Super 2`), document.documentElement.classList.toggle(`has-style-super`, !!e), this.stylePlaced = !1;
     }
     placeStyleButton() {
       let e = this.touchStyle,
         t = this.touchSuper;
-      if (!e || !t || e.hidden || !t.offsetWidth || !e.offsetWidth || (this.stylePlaced = !0, document.documentElement.classList.contains(`custom-controls`))) return;
+      if (!e || !t || e.hidden || !t.offsetWidth || !e.offsetWidth) return;
+      if (document.documentElement.classList.contains(`custom-controls`)) {
+        this.stylePlaced = !0;
+        return;
+      }
+      if (t.classList.contains(`active`) || e.classList.contains(`active`)) return;
+      this.stylePlaced = !0;
       let n = `${t.offsetWidth}px`;
       e.style.width !== n && (e.style.width = e.style.height = n);
       let r = t.getBoundingClientRect(),
@@ -1307,12 +1339,19 @@ var VD = [`easy`, `normal`, `hard`],
         let t = i.getBoundingClientRect();
         a = t.left - 6 - e.offsetWidth / 2, o = t.top + t.height / 2;
       } else a = r.left + r.width / 2, o = r.top - 6 - e.offsetHeight / 2;
-      for (let t = 0; t < 2; t++) {
-        let t = e.getBoundingClientRect(),
-          n = parseFloat(e.style.left) || 0,
-          r = parseFloat(e.style.top) || 0;
-        e.style.left = `${Math.round(n + a - (t.left + t.width / 2))}px`, e.style.top = `${Math.round(r + o - (t.top + t.height / 2))}px`;
+      let s = e.getBoundingClientRect(),
+        cs = getComputedStyle(e),
+        dx = a - (s.left + s.width / 2),
+        dy = o - (s.top + s.height / 2),
+        m = getComputedStyle(e.parentElement).transform,
+        lx = dx,
+        ly = dy;
+      if (m && m !== `none`) {
+        let mat = new DOMMatrixReadOnly(m),
+          det = mat.a * mat.d - mat.b * mat.c;
+        Math.abs(det) > 1e-4 && (lx = (mat.d * dx - mat.c * dy) / det, ly = (-mat.b * dx + mat.a * dy) / det);
       }
+      e.style.left = `${Math.round((parseFloat(cs.left) || 0) + lx)}px`, e.style.top = `${Math.round((parseFloat(cs.top) || 0) + ly)}px`;
     }
     setup(e, t, n, r = `CPU`, i = null, a = !1) {
       this.youSide = n, this.flip = a;
@@ -1369,7 +1408,9 @@ var VD = [`easy`, `normal`, `hard`],
       }, t + 200);
     }
     superBanner(e, t, n, r = 1700) {
-      this.banner.innerHTML = `<img src="${t}" alt=""><div><small>${e.name}</small><span>${e.superName}!</span></div>`, this.banner.style.setProperty(`--accent`, e.accent), this.banner.className = `show ${n === 0 ? `from-left` : `from-right`}`, window.setTimeout(() => this.banner.className = ``, r);
+      this.banner.innerHTML = `<img src="${t}" alt=""><div><small>${e.name}</small><span>${e.superName}!</span></div>`, this.banner.style.setProperty(`--accent`, e.accent), this.banner.className = `show ${n === 0 ? `from-left` : `from-right`}`, this.bannerTimer !== null && window.clearTimeout(this.bannerTimer), this.bannerTimer = window.setTimeout(() => {
+        this.banner.className = ``, this.bannerTimer = null;
+      }, r);
     }
     clearPopups() {
       this.popups.replaceChildren();
@@ -1393,7 +1434,7 @@ var VD = [`easy`, `normal`, `hard`],
       this.budgetEl.classList.toggle(`show`, t), this.budgetEl.classList.toggle(`ready`, t && e >= 1), this.budgetBtn && (this.budgetBtn.hidden = !t, this.budgetBtn.classList.toggle(`ready`, t && e >= 1), this.budgetBtn.style.setProperty(`--k`, String(Math.min(1, e)))), this.budgetFill.style.transform = `scaleX(${Math.min(1, e)})`;
     }
     setSuperView(e) {
-      e !== this.superView && (this.superView = e, document.documentElement.classList.toggle(`super-view`, e));
+      e !== this.superView && (this.superView = e, document.documentElement.classList.toggle(`super-view`, e), e && (this.touchSuper?.classList.remove(`active`), this.touchStyle?.classList.remove(`active`)));
     }
     setVignette(e) {
       this.vignette.classList.toggle(`on`, e);

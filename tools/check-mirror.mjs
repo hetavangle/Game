@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fighters as customFighters } from './game-build/fighter-assets.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = path.join(ROOT, 'public');
@@ -75,13 +76,18 @@ for (const f of jsFiles) {
   for (const m of code.matchAll(/\/art\/(?:mobile\/)?[A-Za-z0-9_\-]+\.webp/g)) check(m[0], `assets/${f}`);
 }
 
-// 4) Every fighter in the exported roster (types-*.js) needs both model variants and a face.
+// 4) Every fighter in the exported roster (types-*.js) needs a model and face;
+//    only legacy fighters and custom fighters with a separate mobile asset need models/mobile/.
+const sharedCustomModels = new Set(customFighters.filter((f) => !f.mobile).map((f) => f.id));
 const types = fs.readFileSync(path.join(assetsDir, jsFiles.find((x) => x.startsWith('types-'))), 'utf8');
 const rosterMatch = /\[((?:`[a-z_]+`,?){15,})\]/.exec(types);
 if (rosterMatch) {
   for (const m of rosterMatch[1].matchAll(/`([a-z_]+)`/g)) {
     const id = m[1];
-    for (const u of [`/models/${id}.glb`, `/models/mobile/${id}.glb`, `/faces/${id}.webp`]) check(u, 'roster');
+    const paths = sharedCustomModels.has(id)
+      ? [`/models/${id}.glb`, `/faces/${id}.webp`]
+      : [`/models/${id}.glb`, `/models/mobile/${id}.glb`, `/faces/${id}.webp`];
+    for (const u of paths) check(u, 'roster');
   }
 } else {
   problems.push('could not locate fighter roster in types chunk');

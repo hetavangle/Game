@@ -801,11 +801,14 @@ var MO = jO,
   UO = [`KeyI`, `KeyV`],
   WO = class {
     constructor() {
-      k(this, `held`, new Set()), k(this, `pressed`, new Set()), k(this, `touchHeld`, new Set()), k(this, `touchPressed`, new Set()), k(this, `onKey`, null), k(this, `styleSuperOn`, !1), k(this, `stickZone`, null), window.addEventListener(`keydown`, e => {
+      k(this, `held`, new Set()), k(this, `pressed`, new Set()), k(this, `touchHeld`, new Set()), k(this, `touchPressed`, new Set()), k(this, `touchRoot`, null), k(this, `onKey`, null), k(this, `styleSuperOn`, !1), k(this, `stickZone`, null), window.addEventListener(`keydown`, e => {
         !e.target.closest?.(`.legal-scroll`) && [`Space`, `ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`].includes(e.code) && e.preventDefault(), e.repeat || (this.pressed.add(e.code), this.onKey?.(e.code)), this.held.add(e.code);
-      }), window.addEventListener(`keyup`, e => this.held.delete(e.code)), window.addEventListener(`blur`, () => this.held.clear());
+      }), window.addEventListener(`keyup`, e => this.held.delete(e.code)), window.addEventListener(`blur`, () => {
+        this.held.clear(), this.pressed.clear(), this.touchHeld.clear(), this.touchPressed.clear(), this.clearTouchActive();
+      });
     }
     bindTouch(e) {
+      this.touchRoot = e;
       let t = e.querySelector(`.stick`);
       t && this.bindStick(t), e.querySelectorAll(`[data-touch]`).forEach(e => {
         let t = e.dataset.touch,
@@ -873,6 +876,12 @@ var MO = jO,
     }
     clearEdges() {
       this.pressed.clear(), this.touchPressed.clear();
+    }
+    clearTouchActive() {
+      this.touchRoot?.querySelectorAll(`[data-touch].active`).forEach(e => e.classList.remove(`active`));
+    }
+    clearTouchButtons() {
+      for (let t of [`punch`, `kick`, `grab`, `super`, `super2`]) this.touchHeld.delete(t), this.touchPressed.delete(t), this.touchRoot?.querySelector(`[data-touch="${t}"]`)?.classList.remove(`active`);
     }
   },
   GO = 12,
@@ -1127,6 +1136,7 @@ var Rk = `title`,
   Xk = `/`,
   Zk = `?v=20261101_smooth`,
   fighterPortraits = {
+    rishi: `/faces/rishi.webp?v=rishi-1249-v1`,
     ayush: `/faces/ayush.webp?v=ayush-2007-textured`,
     nikhil: `/faces/nikhil.webp?v=nikhil-1936-textured`,
     sarthak: `/faces/sarthak.webp?v=sarthak-1905-textured`,

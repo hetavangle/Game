@@ -34,7 +34,12 @@ def rig(p):
         names.append(name); centers.append(center); weights.append(weight)
     # Coordinates in meters, Y up. Keep hood and drawstrings on the chest.
     arm=smooth(.155,.285,u)*smooth(1.31,1.434,y+.32*(u-.2))*smooth(1.657,1.55,y)
-    neck=smooth(1.53,1.626,y)*smooth(.159,.075,u)*smooth(-.137,-.064,z)
+    # Separate the neck column from the surrounding hood via its radial air gap
+    # (neck r <= 0.072, hood r >= 0.109 below y=1.664). Above y=1.676 everything is head/hair.
+    hood_r=np.hypot(x,np.minimum(z+.025,0))
+    above_hood=smooth(1.665,1.676,y)
+    inside_hood=smooth(.109,.085,hood_r)
+    neck=smooth(1.53,1.626,y)*(1-(1-above_hood)*(1-inside_hood))
     head=neck*smooth(1.565,1.648,y+.40*np.maximum(z,0))
     spine=smooth(.979,1.14,y)
     ribs=smooth(1.136,1.29,y)

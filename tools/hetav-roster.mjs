@@ -5,7 +5,7 @@ export function addHetav(main,roster,html,one,objectAt) {
   let moves=objectAt(main,'ravi:{',main.indexOf('Xm={'));
   moves=one(moves,'kick:U(`highkick`)','kick:U(`g_bigupper`)');
   moves=one(moves,'uppercut:U(`uppercut`)','uppercut:U(`g_bigupper`)');
-  for(const [a,b] of [['Aath Mukke Dhishoom','Phone Flash'],['Hero Twirl','Flip Screen'],['Climax Flip Kick','Laptop Launch'],['Hurricane Entry','Refresh Combo']])moves=one(moves,a,b);
+  for(const [a,b] of [['Aath Mukke Dhishoom','Phone Flash'],['Hero Twirl','Flip Screen'],['Climax Flip Kick','Headline Kick'],['Hurricane Entry','Refresh Combo']])moves=one(moves,a,b);
   const h=main.indexOf('},Zm={');
   let hits=objectAt(main,'ravi:{',h);
   const donor=objectAt(main,'amitabh:{',h);
@@ -18,9 +18,9 @@ export function addHetav(main,roster,html,one,objectAt) {
     id:'hetav',name:'Hetav',fullName:'Hetav',party:'Team Tech Wire',accent:'#58ddff',
     look:{scale:1,glasses:false,beardStyle:'none',hair:0x241b24,top:0x1a2333,pants:0x202736,shoes:0xe8edf8},
     modelHeight:1.01,headScale:1.02,walkFwd:2.25,walkBack:1.75,jumpV:7.6,jumpVx:2.5,damageMul:1,fightClips:true,
-    moveNames:{jab:'PHONE FLASH!',cross:'SCREEN SWIPE!',kick:'LAPTOP LAUNCH!',uppercut:'FLIP SCREEN!',
+    moveNames:{jab:'PHONE FLASH!',cross:'SCREEN SWIPE!',kick:'HEADLINE KICK!',uppercut:'FLIP SCREEN!',
       roundhouse:'SPIN CYCLE!',finisher:'SYSTEM REBOOT!',special1:'NOTIFICATION SPAM!',special2:'REFRESH COMBO!',sweep:'LOW SIGNAL!',grab:'HOLD THAT UPDATE!'},
-    superName:'LATEST TECH NEWS',superDesc:'Hetav opens his laptop, checks his phone, and launches three glowing news cards across the arena.',
+    superName:'LATEST TECH NEWS',superDesc:'Hetav checks his phone and launches three glowing news cards across the arena.',
     introLine:'Hetav here. Time for an update.',winLine:'That is the latest.',
     facePhoto:'faces/hetav.webp?v=hetav-1',
     dance:{label:'LIVE FROM TECH WIRE!',colors:[0x58ddff,0xa57cff,0x61ffb0]}

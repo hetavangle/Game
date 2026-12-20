@@ -26,7 +26,6 @@ function campusSuperHand(move, slot, into) {
 const campusSuperPoses = {
   deepamCheck:{headF:.28,spineF:.12,rEl:1.47,lEl:1.38,rHand:.81},
   deepamRecoil:{rShF:1.10,rEl:.33,spineT:.35,headT:-.17},
-  hetavRead:{headF:.29,headT:-.11,spineF:.12,rEl:1.59,lEl:1.45,rWf:.19},
   kennethGather:{rShF:1.41,rShO:.31,rEl:1.27,rHand:.16,headF:-.19,headT:-.25,spineT:-.18},
   kennethSend:{rShF:1.83,rShO:.02,rEl:.20,rHand:.14,headT:.07,spineT:.27},
   abhishekBow:{headF:.27,spineF:.24,lShF:1.38,lEl:1.51,rEl:1.73},
@@ -34,7 +33,6 @@ const campusSuperPoses = {
   aryanConfirm:{rWf:.37,rEl:.94,lEl:1.38,headF:.23,spineF:.14},
   aryanRelease:{rShF:1.62,rShO:.13,rEl:.38,headF:-.15,spineT:.20},
 };
-const campusHeadlineTilts = [.12,-.14,.065];
 
 class DeepamLibraryBarrage extends DeepamBookStorm {
   constructor(d) {
@@ -50,7 +48,7 @@ class DeepamLibraryBarrage extends DeepamBookStorm {
       line.castShadow = false;
       return fold;
     });
-    this.stackHand = new O();
+    this.rightHand=new O();this.leftHand=new O();
     this.correctedHand = new O();
   }
   step(dt) {
@@ -61,17 +59,16 @@ class DeepamLibraryBarrage extends DeepamBookStorm {
     campusSuperPose(this,check,campusSuperPoses.deepamCheck);
     campusSuperPose(this,campusSuperBeat(t,1.14,1.29,1.69),
       campusSuperPoses.deepamRecoil);
-    campusSuperHand(this,"r",this.stackHand);
+    campusSuperHand(this,"r",this.rightHand);
+    campusSuperHand(this,"l",this.leftHand);
     for (let i=0;i<this.books.length;i++) {
       const b=this.books[i], leaf=this.flyleaves[i];
       if (b.released && b.book.visible) {
         const u=Math.min(1,(t-b.at)/b.flight);
-        const sweep=Math.sin(Math.PI*u);
-        // Feathery then heavier throws; covers settle level before contact.
-        b.book.position.y += sweep * (i===2 ? .22 : .085);
-        b.book.position.z += sweep * (.19-i*.12);
-        b.book.rotation.z += dir*sweep*(i===2 ? -.48 : .31+i*.12);
-        leaf.rotation.z=sweep * (.20 + .20*i) * (.85+.15*Math.sin(29*u));
+        const speed=Math.min(7,b.speed??3.2);
+        const airLift=Math.max(-.18,Math.min(.55,-(b.vy??0)*.095));
+        const flutter=Math.sin(t*24+i*1.9)*.055*(speed/4);
+        leaf.rotation.z=Math.max(0,.12+airLift*(.6+.25*i)+Math.abs(flutter)+.14*Math.sin(Math.PI*u));
       } else {
         leaf.rotation.z=0;
         if (b.book.visible) b.book.rotation.y += dir * check * (.30-i*.11);
@@ -80,85 +77,64 @@ class DeepamLibraryBarrage extends DeepamBookStorm {
   }
   afterVisuals() {
     if(this.done || this.parried) return;
-    campusSuperHand(this,"r",this.correctedHand).sub(this.stackHand);
-    for (const b of this.books) if (!b.released && b.book.visible) b.book.position.add(this.correctedHand);
-    this.stackHand.add(this.correctedHand);
+    campusUpdateHandoff(this,this.books);
   }
 }
 
-class HetavNewsroom extends HetavTechNews {
-  constructor(d) {
-    super(d);
-    const ink=new E({color:0xd3f7ff,roughness:.55,emissive:0x42c3dd,emissiveIntensity:.37});
-    const slate=new E({color:0x192f42,roughness:.78});
-    this.headlineRules=this.tiles.map(({node})=>{
-      campusSuperPart(node,.51,.021,.010,slate,0,-.135,.033);
-      return campusSuperPart(node,.50,.012,.013,ink,0,-.135,.041);
-    });
-    this.phoneHand=new O();
-    this.laptopHand=new O();
-    this.correctedHand=new O();
+function campusUpdateHandoff(move,items){
+  const rig=move.d.casterRig,dir=move.d.caster.facing||1;
+  const books=!!items[0].book;
+  const next=items.findIndex(item=>!item.released);
+  const t=move.t;
+  const hold=campusSuperEase(t,.15,.42)*(1-campusSuperEase(t,items.at(-1).at,items.at(-1).at+.27));
+  const x=move.d.caster.x+dir*.37,y=books?1.06:1.19;
+  rig.reachGrip?.("l",move.v1.set(x,y,.08-dir*.095),hold,move.v2.set(dir,.05,0));
+  // Bring the throwing palm to the top of the stack before taking the weight.
+  if(next>=0){
+    const pass=items[next].pass;
+    const take=Math.sin(Math.PI*pass)**2;
+    rig.reachGrip?.("r",move.v1.set(x,y+(books?(2-next)*.108:0),.08+dir*.04),take,move.v2.set(dir,.05,0));
   }
-  step(dt) {
-    super.step(dt);
-    if (this.done || this.parried) return;
-    const t=this.t,dir=this.d.caster.facing||1;
-    campusSuperPose(this,campusSuperBeat(t,.19,.44,.69),
-      campusSuperPoses.hetavRead);
-    for(let i=0;i<this.tiles.length;i++){
-      const b=this.tiles[i];
-      const rule=this.headlineRules[i];
-      if(!b.node.visible)continue;
-      const u=(t-b.launch)/b.fly, travel=campusSuperEase(u,0,.72);
-      rule.scale.x=Math.max(.015,travel);
-      rule.position.x=-.25*(1-travel);
-      b.node.rotation.x += .20*campusSuperBeat(u,0,.25,.70);
-      b.node.rotation.z += dir * campusHeadlineTilts[i]*Math.sin(Math.PI*u);
+  for(const side of ["l","r"]){
+    const previous=side==="r"?move.rightHand:move.leftHand;
+    const delta=campusSuperHand(move,side,move.correctedHand).sub(previous);
+    for(const item of items){
+      const prop=item.book??item.model;
+      if(!item.released&&prop.visible)prop.position.addScaledVector(delta,side==="r"?item.pass:1-item.pass);
     }
-    const check=campusSuperBeat(t,.18,.44,.73);
-    this.phone.rotation.z-=dir*check*.21;
-    this.laptop.hinge.rotation.x-=check*.16;
-    campusSuperHand(this,"r",this.phoneHand);
-    campusSuperHand(this,"l",this.laptopHand);
-  }
-  afterVisuals() {
-    if(this.done || this.parried) return;
-    campusSuperHand(this,"r",this.correctedHand).sub(this.phoneHand);
-    this.phone.position.add(this.correctedHand);
-    this.phoneHand.add(this.correctedHand);
-    campusSuperHand(this,"l",this.correctedHand).sub(this.laptopHand);
-    this.laptop.root.position.add(this.correctedHand);
-    this.laptopHand.add(this.correctedHand);
+    previous.add(delta);
   }
 }
 
 class KennethFormationPass extends KennethDroneSwarm {
+  constructor(d) {
+    super(d);
+    for (const drone of this.drones) drone.wake=new SkillRibbon(this.root,drone.color,.033,.18);
+  }
   step(dt) {
     super.step(dt);
     if (this.done || this.parried) return;
-    const t=this.t, dir=this.dir;
+    const t=this.t;
     const sweep=campusSuperBeat(t,1.43,1.96,2.48);
     const signal=campusSuperBeat(t,2.07,2.35,2.86);
     campusSuperPose(this,sweep,campusSuperPoses.kennethGather);
     campusSuperPose(this,signal,campusSuperPoses.kennethSend);
     const gather=campusSuperBeat(t,1.03,1.54,2.25);
-    for(let i=0;i<this.drones.length;i++){
-      const {g}=this.drones[i],lane=i-2;
-      if(!g.visible)continue;
-      const turn=campusSuperBeat(t,2.15+Math.abs(lane)*.09,2.70+Math.abs(lane)*.10,3.73);
-      // The formation stacks into a clean chevron and rolls through the pass.
-      g.position.y+=gather*(.32-.11*Math.abs(lane))+.15*turn*Math.abs(lane);
-      g.position.z+=gather*lane*.075+.19*turn;
-      g.rotation.x+=.14*gather-.11*turn;
-      g.rotation.z+=dir*(lane*.040*gather+(i%2?-.13:.10)*turn);
+    for(const {g,wake} of this.drones){
+      if(!g.visible){wake.clear();continue;}
+      wake.sample(t,t>2.85 ? g.position : null);
     }
+    const dive=campusSuperBeat(t,3.21,3.78,4.36);
+    skillStance(this.casterPose,.095*dive-.06*gather,.09*dive+.035*gather,.16*signal);
+    if(this.targetPose)skillStance(this.targetPose,-.07*dive,.11*dive,.13*campusSuperBeat(t,3.30,3.81,4.0));
   }
 }
 
 class AbhishekCeremonialDelivery extends AbhishekAmbassador {
   constructor(d) {
     super(d);
-    this.streamers=this.goods.map(b=>{
+    this.streamers=this.goods.map((b,i)=>{
+      if(i!==0)return [];
       const ribbon=new E({color:b.ribbon,roughness:.70,side:2});
       return [-1,1].map(side=>{
         const root=new x();
@@ -169,11 +145,8 @@ class AbhishekCeremonialDelivery extends AbhishekAmbassador {
       });
     });
     this.rightHand=new O(); this.leftHand=new O(); this.correctedHand=new O();
-    this.heldSide=[-1,-1,-1,-1];
   }
   step(dt) {
-    const next=Math.min(6,this.t+dt+1e-10);
-    const first=this.goods.findIndex(g=>next<g.at);
     super.step(dt);
     if(this.done||this.parried)return;
     const t=this.t;
@@ -184,30 +157,23 @@ class AbhishekCeremonialDelivery extends AbhishekAmbassador {
     campusSuperHand(this,"r",this.rightHand);
     campusSuperHand(this,"l",this.leftHand);
     for(let i=0;i<this.goods.length;i++){
-      const b=this.goods[i], slot=i-first;
-      this.heldSide[i]=!b.released && b.model.visible ? (slot===0 ? 0 : 1) : -1;
+      const b=this.goods[i];
       const u=(t-b.at)/b.flight;
-      const flight=b.released && b.model.visible ? Math.sin(Math.PI*u) : 0;
-      for(let j=0;j<2;j++){
+      const inAir=b.released && b.model.visible;
+      const speed=inAir?Math.min(8,b.speed??0):0;
+      const trailPitch=inAir?Math.atan2(b.vy??0,Math.max(.5,Math.abs(b.vx??1))):0;
+      const drag=Math.min(1,speed/4.8);
+      for(let j=0;j<this.streamers[i].length;j++){
         const ribbon=this.streamers[i][j], side=j===0?-1:1;
-        ribbon.rotation.x=-.22-flight*(.73+.28*Math.sin(21*u+i));
-        ribbon.rotation.y=side*(.30+flight*.60);
-        ribbon.rotation.z=side*.12;
-      }
-      if(flight>0){
-        b.model.position.y+=i===3 ? .20*flight : -.05*flight;
-        b.model.rotation.z+=flight*.11*(i%2?1:-1);
+        ribbon.rotation.x=-.22-drag*(.70+.24*Math.sin(t*22+i+j*.7));
+        ribbon.rotation.y=side*(.28+drag*.54);
+        ribbon.rotation.z=side*.12-trailPitch*.28;
       }
     }
   }
   afterVisuals() {
     if(this.done || this.parried) return;
-    for(let slot=0;slot<2;slot++){
-      const prior=slot===0?this.rightHand:this.leftHand;
-      campusSuperHand(this,slot===0?"r":"l",this.correctedHand).sub(prior);
-      for(let i=0;i<this.goods.length;i++) if(this.heldSide[i]===slot) this.goods[i].model.position.add(this.correctedHand);
-      prior.add(this.correctedHand);
-    }
+    campusUpdateHandoff(this,this.goods);
   }
 }
 
@@ -218,7 +184,7 @@ class AryanCompileAndSend extends AryanClaudeMax {
     const copper=new E({color:0xffb085,emissive:0xcc623e,emissiveIntensity:.46,roughness:.52});
     campusSuperPart(this.laptop.lid,.18,.014,.008,graphite,-.086,.060,.034);
     this.compileBar=campusSuperPart(this.laptop.lid,.173,.008,.012,copper,-.086,.060,.040);
-    this.anchorR=new O(); this.anchorL=new O(); this.correctedHand=new O();
+    this.grip=new O();
   }
   step(dt) {
     super.step(dt);
@@ -234,31 +200,34 @@ class AryanCompileAndSend extends AryanClaudeMax {
     if(this.mark.g.visible) {
       const u=Math.min(1,Math.max(0,(t-2.48)/1.27));
       this.mark.g.rotation.z = dir*(.24 + 4.25*campusSuperEase(u,.17,.87));
-      this.mark.g.position.y += .12*Math.sin(Math.PI*u);
       for(let i=0;i<this.mark.arms.length;i++){
         const arm=this.mark.arms[i];
         arm.scale.x*=.83+.17*campusSuperEase(u,(i%4)*.06,.48);
       }
     }
-    campusSuperHand(this,"r",this.anchorR);
-    campusSuperHand(this,"l",this.anchorL);
+    const type=campusSuperEase(t,.35,.62)*(1-campusSuperEase(t,2.29,2.55));
+    this.casterPose.rWr=-1.25*type;
+    this.casterPose.rWf=-.36*type;
+    this.casterPose.lWr=1.15*this.laptop.g.scale.x;
   }
   afterVisuals() {
     if(this.done || this.parried) return;
     const prop=this.laptop.g;
     if(!prop.visible)return;
-    campusSuperHand(this,"r",this.correctedHand).sub(this.anchorR);
-    prop.position.addScaledVector(this.correctedHand,.5);
-    this.anchorR.add(this.correctedHand);
-    campusSuperHand(this,"l",this.correctedHand).sub(this.anchorL);
-    prop.position.addScaledVector(this.correctedHand,.5);
-    this.anchorL.add(this.correctedHand);
+    const rig=this.d.casterRig,t=this.t;
+    rig.reachGrip?.("l",prop.localToWorld(this.grip.set(-.092,-.054,.14)),prop.scale.x,this.v3.set(this.d.caster.facing,.05,.18));
+    const key=this.laptop.keys[this.keyIndex];
+    const weight=campusSuperEase(t,.34,.64)*(1-campusSuperEase(t,2.30,2.53));
+    this.grip.copy(key.position).lerp(this.laptop.keys[this.neighborKey].position,this.keyTravel);
+    this.grip.y=.12-.035*this.press;
+    this.grip.z+=.09;
+    rig.reachGrip?.("r",prop.localToWorld(this.grip),weight,this.v3.set(this.d.caster.facing,-.54,.22));
   }
 }
 
 Object.assign(superMoveRegistry, {
   deepam_schoolboy: DeepamLibraryBarrage,
-  hetav: HetavNewsroom,
+  hetav: HetavTechNews,
   kenneth: KennethFormationPass,
   abhishek: AbhishekCeremonialDelivery,
   aryan: AryanCompileAndSend

@@ -118,7 +118,7 @@ async function cN() {
     selfBackAt: 0
   }, q(`#rank-result`).classList.add(`hidden`), e.match.role === `host` && fk.setStage(Vk), LM();
   let r = ow(n.earlier);
-  Rm(`Rematch vs @${n.opp.name}${r ? ` (${r})` : ``}. Pick your neta!`, `info`, 3200, fighterPortraits[n.opp.avatar]);
+  Rm(`Rematch vs @${n.opp.name}${r ? ` (${r})` : ``}. Pick your fighter!`, `info`, 3200, fighterPortraits[n.opp.avatar]);
 }
 var lN = `sansad-showdown:ranked-quits`;
 function uN() {

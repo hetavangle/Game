@@ -48,6 +48,7 @@ function nikhilCanteenSet() {
   ring(cup,.056,.006,glaze,0,.098,0).rotation.x=Math.PI/2;
   ring(cup,.027,.008,glaze,.060,.055,0);
   ring(cup,.050,.003,gold,0,.055,0).rotation.x=Math.PI/2;
+  cup.scale.setScalar(1.23);
   // Pop-up counter and striped awning. Kept behind the fighters so it never hides a hit.
   box(decor,2.86,.075,1.80,dark,0,.036,.10);
   box(decor,2.79,.005,1.73,blue,0,.077,.10);
@@ -171,25 +172,62 @@ class NikhilCanteenChaos extends ou {
     this.phaseName=t<.68?"arrival":t<1.50?"sit":t<1.92?"reach":t<2.86?"sip":t<3.53?"set-down":t<f.tableThrow?"stand":t<f.chairThrow?"table":t<f.chairHit?"chair":"impact";
     this.cupHeld=t>=1.46&&t<3.42;
     this.cup.visible=t>.60&&t<4.20;
-    if(!this.cupHeld)this.cup.position.set(cupX,.824,.21);
-    this.cup.rotation.set(.10+1.19*sip,dir*.26,-dir*.11*sip);
+    this.cup.position.set(cupX,.824,.21);
+    this.cup.rotation.set(0,-Math.PI/2,dir*.55*sip,"ZXY");
+    const grip=beat(1.07,1.46)*(1-beat(3.42,3.77));
+    const near=dir>0?"r":"l";
+    this.casterPose[near+"Hand"]=.78-.59*grip;
+    this.casterPose[near+"Wr"]=-.43*grip;
     if(!this.audioStarted&&t>=.02){this.audioStarted=true;d.audio.playClip(NIKHIL_CANTEEN_AUDIO,.78);}
     if(cross(.64))d.speech("caster","First, chai.");
     if(cross(2.52))d.speech("caster","Perfect.");
     if(cross(3.68))d.speech("caster","Okay. Break's over.");
-    for(let i=0;i<this.lanterns.length;i++) this.lanterns[i].rotation.z=.11*Math.sin(t*2.8+i*.57);
+    const spring=(age,freq,damp)=>age<=0?0:Math.exp(-damp*age)*Math.sin(freq*age);
+    const gust=spring(t-f.tableThrow,14,4.2)+1.15*spring(t-f.tableHit,12,3.4)+spring(t-f.chairThrow,15,4.2)+1.45*spring(t-f.chairHit,11,2.9);
+    for(let i=0;i<this.lanterns.length;i++) this.lanterns[i].rotation.z=.09*Math.sin(t*2.4+i*.57)+dir*.24*gust*(.8+.2*Math.sin(i*1.3));
     if(cross(f.tableThrow)){this.tableFlight=true;d.audio.whoosh();}
     if(cross(f.chairThrow)){this.chairFlight=true;d.audio.whoosh();}
-    const flight=(item,from,at,hit,angle,lift,sourceZ)=>{
-      const p=clamp((t-at)/(hit-at)),exit=clamp((t-hit)/.58);
-      const advance=t<hit?p:1+exit*.34;
-      item.visible=t<hit+.58;
-      item.position.set(from+(this.targetX-from)*advance,.07+Math.sin(Math.PI*p)*lift+.73*p*(1-exit),sourceZ+Math.sin(Math.PI*p)*.15+exit*.70);
-      item.rotation.x=angle*.30*p;item.rotation.y=dir*angle*.82*advance;item.rotation.z=dir*-angle*advance;
-      item.scale.setScalar(1-exit*.92);
+    const flight=(item,fromX,fromY,hitY,at,hit,angle,gravity,floorY,sourceZ)=>{
+      const dur=Math.max(.001,hit-at);
+      if(t<hit){
+        const p=clamp((t-at)/dur);
+        const dtAir=p*dur;
+        const vy0=(hitY-fromY+.5*gravity*dur*dur)/dur;
+        const y=fromY+vy0*dtAir-.5*gravity*dtAir*dtAir;
+        item.visible=true;
+        item.position.set(fromX+(this.targetX-fromX)*p,y,sourceZ+Math.sin(Math.PI*p)*.16);
+        item.rotation.x=angle*.28*p;
+        item.rotation.y=dir*angle*.76*p;
+        item.rotation.z=dir*-angle*p;
+        item.scale.setScalar(1);
+      }else{
+        const age=t-hit, fadeLen=.58;
+        item.visible=age<fadeLen;
+        if(!item.visible)return;
+        // Post-impact rigid-body rebound with gravity, air drag, and one damped floor bounce.
+        const drag=1.8, rvx=-dir*1.45, rvy=2.15, rvz=.85;
+        const damp=k=>(1-Math.exp(-drag*k))/drag;
+        let y=hitY+rvy*damp(age)-.5*gravity*age*age;
+        let slide=damp(age), spinDecay=1;
+        if(y<floorY){
+          const hitT=(rvy+Math.sqrt(Math.max(0,rvy*rvy+2*gravity*(hitY-floorY))))/gravity;
+          if(age>hitT){
+            const ia=age-hitT;
+            const bounceVy=Math.abs(rvy-gravity*hitT)*.30;
+            y=Math.max(floorY,floorY+bounceVy*ia-.5*gravity*ia*ia);
+            slide=damp(hitT)+.55*damp(ia);
+            spinDecay=Math.exp(-4.2*ia);
+          }else y=floorY;
+        }
+        item.position.set(this.targetX+rvx*slide,Math.max(floorY,y),sourceZ+rvz*slide);
+        item.rotation.x=angle*.28-age*2.8*spinDecay;
+        item.rotation.y=dir*(angle*.76+age*3.1*spinDecay);
+        item.rotation.z=dir*(-angle+age*3.6*spinDecay);
+        item.scale.setScalar(Math.max(.001,1-clamp((age-.40)/.18)));
+      }
     };
-    if(this.tableFlight)flight(this.table,tableX,f.tableThrow,f.tableHit,3.6,.96,.17);
-    if(this.chairFlight)flight(this.chair,chairX+dir*.16,f.chairThrow,f.chairHit,5.0,1.37,.22);
+    if(this.tableFlight)flight(this.table,tableX,.10,.96,f.tableThrow,f.tableHit,3.4,13.6,.34,.17);
+    if(this.chairFlight)flight(this.chair,chairX+dir*.16,.13,1.22,f.chairThrow,f.chairHit,4.6,14.8,.26,.22);
     const spark=(c,count,speed,y,depth)=>{
       this.point.set(this.targetX,y,depth);
       d.fx.particles.emit(this.point,{count,speed,color:c,life:.59,size:.046,gravity:3.4,drag:1.25});
@@ -220,15 +258,30 @@ class NikhilCanteenChaos extends ou {
   afterVisuals() {
     if(!this.root.visible)return;
     const t=this.t,dir=this.side;
-    if(this.cupHeld) {
-      this.d.casterRig.handWorld("r",this.hand);
-      this.d.casterRig.headWorld(this.face);
-      this.face.y-=.155;this.face.x+=dir*.105;this.face.z+=.067;
-      this.cup.position.copy(this.hand).add(this.point.set(dir*.034,.034,.022)).lerp(this.face,this.sipBlend*.32);
+    if(t>1.07&&t<3.77) {
+      const rig=this.d.casterRig;
+      const ease=(a,b)=>{const p=Math.min(1,Math.max(0,(t-a)/(b-a)));return p*p*(3-2*p);};
+      const lift=ease(1.46,2.19)*(1-ease(2.75,3.42));
+      rig.headWorld(this.face);
+      this.face.y-=.073;this.face.x+=dir*.082;this.face.z+=.036;
+      // Pivot around the drinking edge, then solve the grip at the actual handle.
+      this.face.sub(this.point.set(-dir*.052,.098,0).multiplyScalar(this.cup.scale.x).applyQuaternion(this.cup.quaternion));
+      this.cup.position.copy(this.saucer.position);
+      this.cup.position.y+=.027;
+      this.cup.position.lerp(this.face,lift);
+      this.cup.position.y+=.075*Math.sin(Math.PI*lift);
+      const near=dir>0?"r":"l",far=dir>0?"l":"r";
+      const grip=ease(1.07,1.46)*(1-ease(3.42,3.77));
+      this.hand.copy(this.cup.position).add(this.point.set(-dir*.105,.025,.083));
+      rig.reachGrip?.(near,this.hand,grip,this.point.set(dir,.25,-.18));
+      // The second palm comes under the cup once it clears the saucer.
+      this.hand.copy(this.cup.position).add(this.point.set(-dir*.062,-.048,-.052));
+      rig.reachGrip?.(far,this.hand,ease(1.31,1.79)*(1-ease(3.05,3.53)),this.point.set(dir,.16,.42));
     }
     for(let i=0;i<this.steam.length;i++){
       const {v,m}=this.steam[i],p=(t*.69+i/this.steam.length)%1;
-      v.position.set(this.cup.position.x+Math.sin(p*7+i)*.055,this.cup.position.y+.12+p*.32,this.cup.position.z+.03+Math.cos(i+p*7)*.036);
+      const draft=t>3.9?dir*(t-3.9)*.22*p:0;
+      v.position.set(this.cup.position.x+draft+Math.sin(p*7+i)*.055*(.7+.8*p),this.cup.position.y+.12+p*.36,this.cup.position.z+.03+Math.cos(i+p*7)*.036);
       v.scale.setScalar(.16+p*.68);v.rotation.z=t*.55+i*1.7;
       m.opacity=this.cup.visible ? .32*Math.sin(Math.PI*p)*(1-.5*this.sipBlend) : 0;
     }

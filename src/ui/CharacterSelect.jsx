@@ -5,14 +5,14 @@ export function CharacterSelect() {
     <>
       <div id="select" className="screen hidden">
         <header className="cs-head">
-          <h1>SELECT YOUR NETA</h1>
+          <h1>SELECT YOUR FIGHTER</h1>
         </header>
         <button id="support-btn" type="button" aria-label="Support the game with UPI">
           <span className="cup">☕</span>
           <span>Buy me a chai · Support</span>
         </button>
         <div className="sel-vs">VS</div>
-        <button id="plate-p1" className="plate p1" type="button" aria-label="Choose your neta">
+        <button id="plate-p1" className="plate p1" type="button" aria-label="Choose your fighter">
           <span className="plate-tag">1P · YOU</span>
           <span className="plate-name" />
           <span className="plate-party" />
@@ -37,10 +37,10 @@ export function CharacterSelect() {
               {"FIGHT AGAINST"}
             </button>
           </div>
-          <div id="pick-prompt" className="sr-only" aria-live="polite">PICK YOUR NETA</div>
+          <div id="pick-prompt" className="sr-only" aria-live="polite">PICK YOUR FIGHTER</div>
           <div id="neta-download" className="neta-download hidden">
             <div className="dl-info">
-              <span id="dl-title">DOWNLOADING NETA…</span>
+              <span id="dl-title">DOWNLOADING FIGHTER…</span>
               <span id="dl-pct">0%</span>
             </div>
             <div className="dl-track">

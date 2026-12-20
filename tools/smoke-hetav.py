@@ -105,14 +105,14 @@ def verify(p,mobile=False):
             page.wait_for_function("window.__hetavFrames.some(f=>f.phone)", timeout=12000)
             page.wait_for_timeout(800)
             page.evaluate("window.__hetavTestAttack('kick')")
-            page.wait_for_function("window.__hetavFrames.some(f=>f.laptop)", timeout=12000)
+            page.wait_for_function("window.__hetavFrames.some(f=>f.attack==='kick')", timeout=12000)
             page.wait_for_timeout(650)
             frames=page.evaluate('window.__hetavFrames')
             assert any(abs(float(x['x'])-float(before))>.045 for x in frames if x.get('x') is not None), 'No player movement observed'
             observed=set(x.get('clip') for x in frames if x.get('clip')) | set(x.get('attack') for x in frames if x.get('attack'))
             assert observed & {'jab','cross','kick','g_bigupper','palm_m','twirl'}, repr(observed)
             assert any(x.get('phone') for x in frames), 'No phone was visible during quick strikes'
-            assert any(x.get('laptop') for x in frames), 'No laptop was visible during heavy strikes'
+            assert not any(x.get('laptop') for x in frames), 'Unexpected laptop during combat'
         else: observed=set()
         assert not errors,errors
         assert any(s==200 and (('/models/mobile/' in u)==mobile) and u.split('?')[0].endswith(ID+'.glb') for u,s in requests),requests

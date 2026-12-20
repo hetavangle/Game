@@ -884,17 +884,18 @@ var bp = `/`,
     nitin: xp(`nitin.glb`),
     mbapu: xp(`mbapu.glb`),
     ravi: xp(`ravi.glb`),
-    ayush: up(bp, `ayush.glb`).split("?")[0] + "?v=roster-fast-v1",
-    nikhil: up(bp, `nikhil.glb`).split("?")[0] + "?v=roster-fast-v1",
-    sarthak: up(bp, `sarthak.glb`).split("?")[0] + "?v=roster-fast-v1",
-    dhruv_singer: xp(`dhruv_singer.glb`).split("?")[0] + "?v=dhruv_singer-draco-v1",
-    dwayne: xp(`dwayne.glb`).split("?")[0] + "?v=roster-fast-v1",
-    tushar: xp(`tushar.glb`).split("?")[0] + "?v=roster-fast-v1",
-    aryan: xp(`aryan.glb`).split("?")[0] + "?v=roster-fast-v1",
-    abhishek: xp(`abhishek.glb`).split("?")[0] + "?v=roster-fast-v1",
-    kenneth: xp(`kenneth.glb`).split("?")[0] + "?v=roster-fast-v1",
-    hetav: xp(`hetav.glb`).split(`?`)[0] + "?v=roster-fast-v1",
-    shade: xp(`shade.glb`).split("?")[0] + "?v=roster-fast-v1",
+    rishi: up(bp, `rishi.glb`).split("?")[0] + "?v=rishi-1249-v1",
+    ayush: up(bp, `ayush.glb`).split("?")[0] + "?v=rig-fix-v1",
+    nikhil: up(bp, `nikhil.glb`).split("?")[0] + "?v=rig-fix-v1",
+    sarthak: up(bp, `sarthak.glb`).split("?")[0] + "?v=rig-fix-v1",
+    dhruv_singer: up(bp, `dhruv_singer.glb`).split("?")[0] + "?v=rig-fix-v1",
+    dwayne: up(bp, `dwayne.glb`).split("?")[0] + "?v=rig-fix-v1",
+    tushar: up(bp, `tushar.glb`).split("?")[0] + "?v=rig-fix-v1",
+    aryan: up(bp, `aryan.glb`).split("?")[0] + "?v=rig-fix-v1",
+    abhishek: up(bp, `abhishek.glb`).split("?")[0] + "?v=rig-fix-v1",
+    kenneth: up(bp, `kenneth.glb`).split("?")[0] + "?v=rig-fix-v1",
+    hetav: up(bp, `hetav.glb`).split(`?`)[0] + "?v=rig-fix-v1",
+    shade: xp(`shade.glb`).split("?")[0] + "?v=rig-fix-v1",
     deepam_schoolboy: up(bp, `deepam_schoolboy.glb`).split("?")[0] + "?v=roster-fast-v1",
     lalu: xp(`lalu.glb`),
     amit: xp(`amit.glb`),
@@ -914,17 +915,18 @@ var bp = `/`,
     nitin: up(bp, `nitin.glb`),
     mbapu: up(bp, `mbapu.glb`),
     ravi: up(bp, `ravi.glb`),
-    ayush: up(bp, `ayush.glb`).split("?")[0] + "?v=roster-fast-v1",
-    nikhil: up(bp, `nikhil.glb`).split("?")[0] + "?v=roster-fast-v1",
-    sarthak: up(bp, `sarthak.glb`).split("?")[0] + "?v=roster-fast-v1",
-    dhruv_singer: up(bp, `dhruv_singer.glb`).split("?")[0] + "?v=dhruv_singer-draco-v1",
-    dwayne: up(bp, `dwayne.glb`).split("?")[0] + "?v=roster-fast-v1",
-    tushar: up(bp, `tushar.glb`).split("?")[0] + "?v=roster-fast-v1",
-    aryan: up(bp, `aryan.glb`).split("?")[0] + "?v=roster-fast-v1",
-    abhishek: up(bp, `abhishek.glb`).split("?")[0] + "?v=roster-fast-v1",
-    kenneth: up(bp, `kenneth.glb`).split("?")[0] + "?v=roster-fast-v1",
-    hetav: up(bp, `hetav.glb`).split(`?`)[0] + "?v=roster-fast-v1",
-    shade: up(bp, `shade.glb`).split("?")[0] + "?v=roster-fast-v1",
+    rishi: up(bp, `rishi.glb`).split("?")[0] + "?v=rishi-1249-v1",
+    ayush: up(bp, `ayush.glb`).split("?")[0] + "?v=rig-fix-v1",
+    nikhil: up(bp, `nikhil.glb`).split("?")[0] + "?v=rig-fix-v1",
+    sarthak: up(bp, `sarthak.glb`).split("?")[0] + "?v=rig-fix-v1",
+    dhruv_singer: up(bp, `dhruv_singer.glb`).split("?")[0] + "?v=rig-fix-v1",
+    dwayne: up(bp, `dwayne.glb`).split("?")[0] + "?v=rig-fix-v1",
+    tushar: up(bp, `tushar.glb`).split("?")[0] + "?v=rig-fix-v1",
+    aryan: up(bp, `aryan.glb`).split("?")[0] + "?v=rig-fix-v1",
+    abhishek: up(bp, `abhishek.glb`).split("?")[0] + "?v=rig-fix-v1",
+    kenneth: up(bp, `kenneth.glb`).split("?")[0] + "?v=rig-fix-v1",
+    hetav: up(bp, `hetav.glb`).split(`?`)[0] + "?v=rig-fix-v1",
+    shade: up(bp, `shade.glb`).split("?")[0] + "?v=rig-fix-v1",
     deepam_schoolboy: up(bp, `deepam_schoolboy.glb`).split("?")[0] + "?v=roster-fast-v1",
     lalu: up(bp, `lalu.glb`),
     amit: up(bp, `amit.glb`),
@@ -1035,7 +1037,7 @@ async function Kp(e, t) {
     try {
       let t = await Gp(i, Sp[e]).catch(() => new Promise(e => setTimeout(e, 600)).then(() => Gp(i, `${Sp[e]}&retry=1`))).catch(() => Gp(i, Cp[e])),
         n = t.scene;
-      Mp(t.animations), em(n), im(n, a), rm(n, fighterProfiles[e].brightness), n.updateMatrixWorld(!0);
+      Mp(t.animations), em(n), im(n, a), applyFighterColors(n, e), n.updateMatrixWorld(!0);
       let r = cm(n, `LeftUpLeg`);
       Bp[e] = {
         scene: n,
@@ -1114,7 +1116,7 @@ async function runFighterDownload(e, t, n, priority) {
         a.parse(m.buffer, ``, e, t);
       }),
       _ = g.scene;
-    Mp(g.animations), em(_), im(_, o), rm(_, fighterProfiles[e].brightness), _.updateMatrixWorld(!0);
+    Mp(g.animations), em(_), im(_, o), applyFighterColors(_, e), _.updateMatrixWorld(!0);
     let v = cm(_, `LeftUpLeg`);
     Bp[e] = {
       scene: _,
@@ -1211,10 +1213,28 @@ function nm(e, t) {
       }`);
   }, n.customProgramCacheKey = () => `alt-costume-${t}`, n;
 }
-function rm(e, t = 1) {
-  t !== 1 && e.traverse(e => {
-    let n = e;
-    if (n.isMesh) for (let e of Array.isArray(n.material) ? n.material : [n.material]) e.color?.multiplyScalar(t);
+function applyFighterColors(scene, id) {
+  const brightness = fighterProfiles[id].brightness ?? 1;
+  if (brightness === 1 && id !== "aryan") return;
+  scene.traverse(mesh => {
+    if (!mesh.isMesh) return;
+    for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      if (brightness !== 1) material.color?.multiplyScalar(brightness);
+      if (id !== "aryan" || !material.map) continue;
+      // Aryan uses one atlas. Isolate warm midtones before lighting so his
+      // navy shirt, red piping, dark curls and white shoes keep their colors.
+      material.customProgramCacheKey = () => "aryan-skin-v1";
+      material.onBeforeCompile = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+          {
+            vec3 c = diffuseColor.rgb;
+            float skin = smoothstep(0.03, 0.15, c.r - c.b)
+                       * smoothstep(0.015, 0.08, c.r - c.g)
+                       * smoothstep(0.045, 0.15, c.g);
+            diffuseColor.rgb *= mix(vec3(1.0), vec3(0.39, 0.45, 0.46), skin);
+          }`);
+      };
+    }
   });
 }
 function im(e, t) {
@@ -1426,6 +1446,47 @@ var lm = new Ve(),
     }
     handWorld(e, t) {
       return this.handAnchor[e].getWorldPosition(t);
+    }
+    // Solve after pose blending, in world units. Rotate the arm bones without
+    // stretching them, keeping the elbow below and outside the shoulder.
+    reachGrip(side, goal, weight=1, fingerDirection=null) {
+      if(weight<=0)return;
+      const prefix=side==="r"?"Right":"Left";
+      const upper=this.j[prefix+"Arm"].bone, lower=this.j[prefix+"ForeArm"].bone;
+      const s=this.gripScratch??=Array.from({length:9},()=>new O());
+      const [a,b,c,axis,pole,elbow,from,to,tip]=s;
+      upper.getWorldPosition(a);lower.getWorldPosition(b);this.handWorld(side,c);
+      const u=a.distanceTo(b),v=b.distanceTo(c);
+      tip.copy(c).lerp(goal,weight);
+      axis.subVectors(tip,a);
+      const dist=Math.max(Math.abs(u-v)+.001,Math.min(u+v-.001,axis.length()));
+      if(!axis.lengthSq()||u<.001||v<.001)return;
+      axis.normalize();
+      const along=(u*u-v*v+dist*dist)/(2*dist);
+      pole.set(side==="r"?-.55:.55,-1,-.22).applyQuaternion(this.root.quaternion);
+      if(weight<1)pole.lerp(from.subVectors(b,a).normalize(),1-weight);
+      pole.addScaledVector(axis,-pole.dot(axis)).normalize();
+      elbow.copy(a).addScaledVector(axis,along).addScaledVector(pole,Math.sqrt(Math.max(0,u*u-along*along)));
+      tip.copy(a).addScaledVector(axis,dist);
+      const parent=this.gripParent??=new Ve(), turn=this.gripTurn??=new Ve();
+      const aim=(joint,start,end,target)=>{
+        joint.parent.getWorldQuaternion(parent).invert();
+        from.subVectors(end,start).normalize().applyQuaternion(parent);
+        to.subVectors(target,start).normalize().applyQuaternion(parent);
+        joint.quaternion.premultiply(turn.setFromUnitVectors(from,to));
+      };
+      aim(upper,a,b,elbow);
+      lower.getWorldPosition(b);this.handWorld(side,c);
+      aim(lower,b,c,tip);
+      const wrist=this.hands[side];
+      if(wrist&&fingerDirection){
+        wrist.parent.getWorldQuaternion(parent).invert();
+        from.set(0,1,0).applyQuaternion(wrist.quaternion);
+        to.copy(fingerDirection).normalize().applyQuaternion(parent);
+        turn.setFromUnitVectors(from,to);
+        turn.slerp(this.gripIdentity??=new Ve(),1-weight);
+        wrist.quaternion.premultiply(turn);
+      }
     }
     headWorld(e) {
       return this.headCenter.getWorldPosition(e);

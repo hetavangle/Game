@@ -12,6 +12,7 @@ const localStrikeStyles = Object.freeze({
   dhruv_singer:     [.23,.28,.038,.18,.12,.18], // rolling weight transfer
   sarthak:          [.30,.26,.051,.20,.17,.23], // planted heavy strikes
   nikhil:           [.17,.12,.023,.12,.16,.16], // upright and economical
+  rishi:            [.21,.23,.033,.17,.13,.19], // short windup, brisk follow-through
   ayush:            [.30,.17,.036,.15,.10,.26]  // late commitment
 });
 const localStrikeLeg = /kick|sweep|roundhouse|stomp|special2|finisher/i;
@@ -32,25 +33,30 @@ function localStrikeCue(id, attack, clip) {
      ![clip.start,clip.hit,clip.end].every(Number.isFinite)) return null;
   const [load,follow,dip,turn,guard,pace]=profile;
   const leg=localStrikeLeg.test(def.id),low=localStrikeLow.test(def.id),air=localStrikeAir.test(def.id);
+  const special=def.id==="special1"||def.id==="special2";
   const heavy=leg || def.id==="uppercut" || def.id==="cross" || def.id==="special1";
-  const stride=heavy?1:.70;
+  const stride=special?1.12:heavy?1:.70;
   const tail=Math.max(0,clip.end-clip.hit);
   // Contact still samples the authored contact key. Move only a few
   // milliseconds off that key near the end of the active window.
   const holdAdvance=Math.min(.045,tail*.09);
-  let sample=clip.hit, coil=0, coast=0;
+  let sample=clip.hit, coil=0, coast=0, lag=0;
   if(frame<begin && begin>0) {
     const u=localStrikeClamp(frame/begin);
     const timing=u-pace*Math.sin(Math.PI*u);
     sample=clip.start+(clip.hit-clip.start)*timing;
     coil=localStrikeEase(u/.48)*(1-localStrikeEase((u-.49)/.36));
+    // Hips initiate the turn while the chest briefly lags behind.
+    lag=localStrikeEase(u/.35)*(1-localStrikeEase((u-.35)/.42))*coil;
   } else if(frame<begin+active) {
     sample=clip.hit+holdAdvance*localStrikeEase((frame-begin-1)/Math.max(1,active-1));
   } else {
     const u=localStrikeClamp((frame-begin-active)/Math.max(.0001,recovery));
     const easing=u+pace*Math.sin(Math.PI*u)*.5;
     sample=clip.hit+holdAdvance+(tail-holdAdvance)*easing;
-    coast=localStrikeEase(u/.23)*(1-localStrikeEase((u-.26)/.68));
+    // Underdamped follow-through settles smoothly back to zero at recovery end.
+    const env=localStrikeEase(u/.20)*(1-localStrikeEase((u-.34)/.66));
+    coast=env*(1+.28*Math.exp(-3.4*u)*Math.sin(u*Math.PI*2.2));
   }
   // Leave bones exactly at their contact key; accents only bookend it.
   const pitch=(coil*load-coast*follow)*stride;
@@ -60,9 +66,9 @@ function localStrikeCue(id, attack, clip) {
     fade: heavy?.066:.042,
     hipsY:air?0:-dip*(coil+(low?.55:.20)*coast),
     hipsPitch:pitch*.35,
-    hipsYaw:yaw*.56,
-    torsoPitch:pitch*.52,
-    torsoYaw:yaw*.65,
+    hipsYaw:(yaw*.62)-lag*turn*.22,
+    torsoPitch:pitch*.52+lag*load*.18,
+    torsoYaw:yaw*.60+lag*turn*.24,
     torsoRoll:(coil*.045-coast*.052)*(leg?1.5:1),
     headPitch:-(pitch*.34),
     guard:(coil-coast*.47)*guard*(leg?1.16:1)

@@ -1048,7 +1048,7 @@ var Ym = [2.9, 5.9],
         name: `Flip Screen`,
         inputs: `J, J, K`
       }, {
-        name: `Laptop Launch`,
+        name: `Headline Kick`,
         inputs: `K, K`
       }, {
         name: `Refresh Combo`,
@@ -1820,7 +1820,7 @@ var Ym = [2.9, 5.9],
 
 // These fighters use the same retargeted clip library as Dhruv.
 // Register the clip set and the actual collision timings together.
-for (const id of ["sarthak", "nikhil", "ayush"]) {
+for (const id of ["sarthak", "nikhil", "ayush", "rishi"]) {
   fighterMoveClips[id] = th[id] = fighterMoveClips.dhruv_singer;
   fighterHitTimings[id] = Qm[id] = fighterHitTimings.dhruv_singer;
 }

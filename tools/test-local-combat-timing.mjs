@@ -20,7 +20,7 @@ test("every local fighter has a single active moveset and valid collision timing
      assert.ok(hits[id]?.[key]?.slice(0,3).every(Number.isFinite),id+" is missing "+key+" timings");
    }
  }
- for(const id of ["nikhil","sarthak","ayush"]) {
+ for(const id of ["nikhil","sarthak","ayush","rishi"]) {
    assert.strictEqual(hits[id],hits.dhruv_singer);
    assert.strictEqual(playback[id],clips[id]);
  }

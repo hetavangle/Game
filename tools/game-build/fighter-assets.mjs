@@ -39,7 +39,7 @@ export function collectAssets(root) {
     const handheld = mobile ? readFileSync(join(base, mobile)) : desktop;
     if (mobile) verifyModel(handheld, join(base, mobile), checkRig);
     outputs.set('public/models/' + id + '.glb', desktop);
-    outputs.set('public/models/mobile/' + id + '.glb', handheld);
+    if (mobile) outputs.set('public/models/mobile/' + id + '.glb', handheld);
     if (portrait) outputs.set('public/faces/' + id + '.webp', readFileSync(join(base, portrait)));
     if (audio) outputs.set('public/assets/' + audio, readFileSync(join(base, audio)));
   }

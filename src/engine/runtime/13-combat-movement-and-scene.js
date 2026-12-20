@@ -144,17 +144,7 @@ function TE(e, t, n) {
   Math.abs(t.x) >= 6.45 && (e.vx = -e.facing * n);
 }
 function EE(e, t) {
-  if (e.y > 1 || t.y > 1) return;
-  let n = t.x - e.x,
-    r = Math.abs(n);
-  if (r >= .72) return;
-  let i = n === 0 ? e.facing : Math.sign(n),
-    a = (ct - r) / 2;
-  e.x -= i * a, t.x += i * a;
-  let o = (e, t) => {
-    e.x < -6.5 ? (t.x += -j - e.x, e.x = -j) : e.x > 6.5 && (t.x -= e.x - j, e.x = j);
-  };
-  o(e, t), o(t, e);
+  separateFighters(e,t,ct,j);
 }
 var DE = {
     easy: {
@@ -192,7 +182,7 @@ var DE = {
         kind: `wait`,
         time: 0,
         buttons: []
-      }), k(this, `elapsed`, 0), k(this, `sinceDecision`, 99), k(this, `profile`, void 0), k(this, `read`, null), k(this, `readIt`, !1), this.rng = t, this.profile = {
+      }), k(this, `elapsed`, 0), k(this, `sinceDecision`, 99), k(this, `profile`, void 0), k(this, `read`, null), k(this, `readIt`, !1), k(this, `windupRead`, !1), this.rng = t, this.profile = {
         ...DE[e],
         ...n
       };
@@ -243,16 +233,24 @@ var DE = {
         } : this.profile,
         i = Math.abs(t.x - e.x);
       if (this.plan.kind === `attack` && this.elapsed < this.plan.time && e.state === `attack`) return;
-      if (e.meter >= 100 && t.state !== `knockdown` && t.state !== `getup` && !_E(t) && n() < r.superChance) {
+      if (t.superWindup === 0) this.windupRead = !1;
+      if (t.superWindup > 0) {
+        if (!this.windupRead) {
+          this.windupRead = !0;
+          if (e.canBlock && n() < Math.max(0, (r.blockChance - .18) * .5)) {
+            this.setPlan(`block`, .45);
+            return;
+          }
+        }
+        if (this.plan.kind !== `block` && this.plan.kind !== `lowBlock`) this.setPlan(`wait`, .25);
+        return;
+      }
+      if (e.meter >= 100 && e.actionable && e.superWindup === 0 && vE(t) && t.state !== `knockdown` && t.state !== `getup` && !_E(t) && n() < r.superChance) {
         this.setPlan(`super`, .1);
         return;
       }
       if (e.char.id === `mbapu` && i < 1.9 && n() < .75) {
         this.planMbapuAttack(i);
-        return;
-      }
-      if (t.superWindup > 0 && e.canBlock && n() < Math.max(0, (r.blockChance - .18) * .5)) {
-        this.setPlan(`block`, .45);
         return;
       }
       let a = t.attackPhase;
@@ -440,7 +438,8 @@ var DE = {
           this.elapsed < .05 && (n.up = !0, n.moveX = r);
           break;
         case `super`:
-          n.super = !0;
+          e.meter >= 100 && e.superWindup === 0 && t.superWindup === 0 && vE(t) && (n.super = !0);
+          break;
       }
       for (let e = 0; e < i.buttons.length; e++) {
         let t = i.buttons[e];

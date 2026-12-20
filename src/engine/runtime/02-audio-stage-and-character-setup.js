@@ -2146,8 +2146,8 @@ var ro = class {
     },
     shade: {
       "id": "shade",
-      "name": "Shade",
-      "fullName": "Shade",
+      "name": "Shreeharsh",
+      "fullName": "Shreeharsh",
       "party": "Night Shift",
       "accent": "#46c9ff",
       "look": {
@@ -2185,7 +2185,7 @@ var ro = class {
         "grab": "VICE GRIP!"
       },
       "superName": "ECLIPSE BREAK",
-      "superDesc": "Shade slips through a trail of afterimages and launches his rival with a rising heel kick.",
+      "superDesc": "Shreeharsh slips through a trail of afterimages and launches his rival with a rising heel kick.",
       "introLine": "Lights out.",
       "winLine": "Blink and you miss it.",
       "facePhoto": "faces/shade.webp?v=shade-1",
@@ -2221,7 +2221,7 @@ var ro = class {
       "moveNames": {
         "jab": "PHONE FLASH!",
         "cross": "SCREEN SWIPE!",
-        "kick": "LAPTOP LAUNCH!",
+        "kick": "HEADLINE KICK!",
         "uppercut": "FLIP SCREEN!",
         "roundhouse": "SPIN CYCLE!",
         "finisher": "SYSTEM REBOOT!",
@@ -2231,7 +2231,7 @@ var ro = class {
         "grab": "HOLD THAT UPDATE!"
       },
       "superName": "LATEST TECH NEWS",
-      "superDesc": "Hetav opens his laptop, checks his phone, and launches three glowing news cards across the arena.",
+      "superDesc": "Hetav flicks two paper planes from his phone. A third unfolds into the front page of the PCCE Press.",
       "introLine": "Hetav here. Time for an update.",
       "winLine": "That is the latest.",
       "facePhoto": "faces/hetav.webp?v=hetav-v1413",
@@ -2441,6 +2441,18 @@ var ro = class {
         "label": "ROUND COMPLETE!",
         "colors": [16166278, 16768949, 7552595]
       }
+    },
+    rishi: {
+      id:"rishi", name:"Rishi", fullName:"Rishi", party:"Ghee Crew", accent:"#f7bd60",
+      look:{...io,scale:1,glasses:false,beardStyle:"none",hair:2433069,top:3811891,pants:2500660,shoes:14538441},
+      modelHeight:1,headScale:1,walkFwd:2.23,walkBack:1.76,jumpV:7.6,jumpVx:2.5,damageMul:1,fightClips:true,
+      moveNames:{jab:"QUICK SERVE!",cross:"SECOND HELPING!",kick:"CANTEEN KICK!",uppercut:"HOT OFF THE GRILL!"},
+      superName:"LITTI CHOKHA EXPRESS",
+      superDesc:"Rishi pours extra ghee, offers the plate, then sends it flying.",
+      introLine:"Aaj ka special? Litti chokha.",
+      winLine:"Parcel bhi bana doon?",
+      facePhoto:"faces/rishi.webp?v=rishi-1249-v1",
+      dance:{label:"EXTRA GHEE!",colors:[16235877,13788985,7266131]}
     },
     ayush: {
       "id": "ayush",

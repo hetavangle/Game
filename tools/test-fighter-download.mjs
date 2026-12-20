@@ -15,8 +15,9 @@ test("menu previews and selection share a pending fighter download",async()=>{
   assert.deepEqual(await Promise.all([first,second]),[true,true]);
   assert.deepEqual(progress,[0,38]); assert.equal(loading.size,0);
 });
-const roster=["deepam_schoolboy","shade","hetav","kenneth","abhishek","aryan","tushar","dwayne","dhruv_singer","sarthak","nikhil","ayush"];
-const assets=[...roster,...roster.slice(0,9).map(id=>"mobile/"+id)];
+const roster=["deepam_schoolboy","shade","hetav","kenneth","abhishek","aryan","tushar","dwayne","dhruv_singer","sarthak","nikhil","ayush","rishi"];
+const sharedModels=roster.filter(id=>id!=="shade");
+const assets=[...roster,"mobile/shade"];
 for(const file of assets){
   const limit=3.2e6;
   test(file+" model fits its download budget with original rig and WebP maps",()=>{
@@ -42,15 +43,16 @@ for(const file of assets){
 
 test("default preloads match selection and all roster portraits fit in one small request",()=>{
   const html=readFileSync(new URL("src/engine/document.html",root),"utf8");
-  assert.match(html,/models\/deepam_schoolboy\.glb\?v=roster-fast-v1/);
-  assert.doesNotMatch(html,/deepam_schoolboy\.glb\?v=2026/);
+  assert.match(html,/models\/hetav\.glb\?v=rig-fix-v1/);
+  assert.match(html,/models\/kenneth\.glb\?v=rig-fix-v1/);
+  assert.doesNotMatch(html,/hetav\.glb\?v=2026/);
   assert.match(html,/roster-thumbs\.webp\?v=roster-fast-v1/);
   assert.ok(statSync(new URL("public/faces/roster-thumbs.webp",root)).size<40_000);
 });
 
 test("fighters with one model use the same valid path on desktop and mobile",()=>{
-  for (const fighter of ["deepam_schoolboy","sarthak","nikhil","ayush"]){
-    assert.ok(source.includes(fighter+": up(bp, "+String.fromCharCode(96)+fighter+".glb"));
-    assert.ok(!source.includes(fighter+": xp("));
+  for (const fighter of sharedModels){
+    assert.ok(source.includes(fighter+": up(bp, "+String.fromCharCode(96)+fighter+".glb"), fighter);
+    assert.ok(!source.includes(fighter+": xp("), fighter);
   }
 });

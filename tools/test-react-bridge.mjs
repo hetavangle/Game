@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { getEngineEntry, bindEarlyLegalNotice, loadGameEngine } from '../src/engine-bridge.mjs';
+import { getEngineEntry, loadGameEngine } from '../src/engine-bridge.mjs';
 
 test('React chooses the same engine module as the original lazy import alias', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -14,17 +14,11 @@ test('React chooses the same engine module as the original lazy import alias', (
   assert.throws(() => getEngineEntry({ querySelector: () => ({ content: 'https://example.com/' }) }));
 });
 
-test('React shell preserves the early legal acknowledgment without storage', () => {
-  let listener, accepted = false;
-  const document = {
-    getElementById: () => ({ addEventListener: (_, callback) => { listener = callback; } }),
-    documentElement: { classList: { add: value => { accepted = value === 'legal-accepted'; } } },
-  };
-  const window = { localStorage: { setItem() { throw new Error('blocked'); } } };
-  bindEarlyLegalNotice(document, window);
-  listener();
-  assert.equal(accepted, true);
-  assert.equal(typeof window.__legalEarly.sec, 'number');
+test('startup skips the notice without recording acceptance', () => {
+  for (const path of ['GameShell.jsx', 'main.jsx', 'engine-bridge.mjs']) {
+    const source = readFileSync(new URL('../src/' + path, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /LegalNotice|legal-ok|legal-v1/);
+  }
 });
 
 test('loads the public engine as a browser module with the exact preload URL', async () => {

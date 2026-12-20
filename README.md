@@ -1,6 +1,6 @@
 # PCCE Showdown
 
-A campus-themed 3D fighting game for the browser. Pick from 12 fighters, each with their own super, and take on the CPU at the PCCE Goa arena.
+A campus-themed 3D fighting game for the browser. Pick from 13 fighters in the local build, each with their own super, and take on the CPU at the PCCE Goa arena.
 
 **[Play PCCE Showdown](https://fightkaro-clone.vercel.app/)**
 
@@ -18,19 +18,21 @@ Use the local URL printed by Vite. On desktop, move with **A/D** or the arrow ke
 ## Build and test
 
 ```sh
+npm run check
 npm test
 npm run build
 npm run preview
 ```
 
-The production build is a static site in `dist/`. CPU matches don’t require an account or a separate server.
+The production build is a static site in `dist/`. Source maps are omitted from production builds; set `GAME_SOURCEMAPS=1` before running `npm run game:sync` or `npm run dev` if you need them locally. CPU matches don’t require an account or a separate server.
 
 ## Project layout
 
 - `src/ui/` and `src/GameShell.jsx`: React screens, character selection, and HUD.
-- `src/engine/runtime/`: combat, animation, CPU behavior, and arena effects.
+- `src/engine/runtime/`: combat, animation, physics (`fight-physics.js`, `skill-motion.js`, `local-strike-motion.js`), CPU behavior, and arena effects.
 - `src/engine/files.json`: engine module order.
-- `characters/` and `public/models/`: fighter models, portraits, and other game assets.
+- `characters/`: active source fighter models, portraits, audio, and reusable rig templates (`tools/game-build/fighter-assets.mjs` copies them into `public/`).
+- `public/`: served static assets (shared compact `.glb` models across desktop and mobile except `models/mobile/shade.glb`).
 - `tools/`: build, asset preparation, and regression tests.
 
 Edit the source files rather than generated output. Vite runs the game source build automatically. Fighter models load in the background so the title and character menu can open before all downloads finish.

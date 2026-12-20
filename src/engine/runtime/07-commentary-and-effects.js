@@ -14,11 +14,17 @@ function rh(e) {
   return th[e] ?? th.mbapu;
 }
 function ih(e, t, n) {
-  if (n < t.startup) return e.start + (e.hit - e.start) * (n / t.startup);
+  // Fallback for the authored Shade clips. Other local fighters use localStrikeCue.
+  const special = t.id === "special1" || t.id === "special2";
+  if (n < t.startup) {
+    const u = n / t.startup;
+    return e.start + (e.hit - e.start) * (special ? u * (.68 + .32 * u) : u);
+  }
   let r = n - t.startup - t.active;
   if (r < 0) return e.hit;
   let i = qm(t) - t.startup - t.active;
-  return e.hit + (e.end - e.hit) * Math.min(1, r / Math.max(1, i));
+  const recovery = Math.min(1, r / Math.max(1, i));
+  return e.hit + (e.end - e.hit) * (special ? recovery * (1.36 - .36 * recovery) : recovery);
 }
 function ah(e) {
   if (e < oh) return {
@@ -152,7 +158,7 @@ function hh(e, t) {
   let r = (n.startup + 1) * st;
   return Math.max(-n.lunge, (ph[t] - fh(e.char.id, t)) / r);
 }
-var gh = 45,
+var superInputFrames = 60,
   _h = {
     sweep: {
       ...Gm.sweep,
@@ -188,7 +194,10 @@ var gh = 45,
       k(this, `side`, void 0), k(this, `char`, void 0), k(this, `x`, void 0), k(this, `y`, 0), k(this, `vx`, 0), k(this, `vy`, 0), k(this, `facing`, void 0), k(this, `health`, 100), k(this, `hurt`, !1), k(this, `boss`, !1), k(this, `classic`, !1), k(this, `hpScale`, 1), k(this, `power`, 1), k(this, `superShare`, null), k(this, `attackSpeed`, 1), k(this, `meterRate`, 1), k(this, `startHp`, 1), k(this, `attackCarry`, 0), k(this, `meter`, 0), k(this, `state`, `idle`), k(this, `stateFrames`, 0), k(this, `attack`, null), k(this, `crouching`, !1), k(this, `holdingBack`, !1), k(this, `moveRel`, 0), k(this, `stun`, 0), k(this, `buffer`, null), k(this, `superBuffer`, 0), k(this, `comboHits`, 0), k(this, `lastHitHeight`, `mid`), k(this, `walkDistance`, 0), k(this, `wantsSuper`, !1), k(this, `throwProtect`, 0), k(this, `superWindup`, 0), k(this, `superFire`, !1), k(this, `superWait`, 0), k(this, `opponentOnFeet`, !0), k(this, `superStyled`, !1), k(this, `airAttackUsed`, !1), k(this, `downFrames`, 0), k(this, `grounded`, !0), this.side = e, this.char = t, this.x = n, this.facing = e === 0 ? 1 : -1;
     }
     reset(e) {
-      this.x = e, this.y = 0, this.vx = 0, this.vy = 0, this.facing = this.side === 0 ? 1 : -1, this.hp = Math.max(1, Math.round(this.maxHp * this.startHp)), this.hurt = !1, this.meter = 0, this.attack = null, this.crouching = !1, this.holdingBack = !1, this.moveRel = 0, this.stun = 0, this.buffer = null, this.superBuffer = 0, this.comboHits = 0, this.downFrames = 0, this.grounded = !0, this.enter(`idle`);
+      this.x = e, this.y = 0, this.vx = 0, this.vy = 0, this.facing = this.side === 0 ? 1 : -1, this.hp = Math.max(1, Math.round(this.maxHp * this.startHp)), this.hurt = !1, this.meter = 0, this.attack = null, this.crouching = !1, this.holdingBack = !1, this.moveRel = 0, this.stun = 0, this.buffer = null, this.clearSuperState(), this.comboHits = 0, this.downFrames = 0, this.grounded = !0, this.enter(`idle`);
+    }
+    clearSuperState() {
+      this.superBuffer = 0, this.superWindup = 0, this.superFire = !1, this.superWait = 0, this.superStyled = !1, this.wantsSuper = !1;
     }
     get airborne() {
       return this.y > .001 || this.vy > 0;
@@ -217,13 +226,13 @@ var gh = 45,
       this.state !== e && (this.state = e, this.stateFrames = 0);
     }
     forceState(e) {
-      this.state = e, this.stateFrames = 0, e !== `super` && (this.superWindup = 0);
+      this.state = e, this.stateFrames = 0, e !== `super` && (this.superWindup = 0, this.superFire = !1, this.superWait = 0), (e === `super` || e === `frozen` || e === `ko`) && (this.superBuffer = 0, this.wantsSuper = !1);
     }
     backOnFeet(e, t) {
       this.facing = t, this.moveRel = e.moveX * this.facing, this.holdingBack = this.moveRel < 0, this.crouching = e.down, this.enter(this.crouching ? `crouch` : `idle`);
     }
     beginSuperWindup(e) {
-      this.superWindup = e, this.superFire = !1, this.superWait = 0, this.attack = null, this.vx = 0, this.holdingBack = !1;
+      this.superBuffer = 0, this.superWindup = e, this.superFire = !1, this.superWait = 0, this.attack = null, this.vx = 0, this.holdingBack = !1;
     }
     addMeter(e) {
       this.meter = Math.min(100, Math.max(0, this.meter + (e > 0 ? e * this.meterRate : e)));
@@ -244,10 +253,23 @@ var gh = 45,
       this.vy = this.char.jumpV, this.vx = e * this.char.jumpVx * this.facing, this.crouching = !1, this.airAttackUsed = !1, this.attack = null, this.grounded = !1, this.enter(`jump`);
     }
     update(e, t) {
-      if (this.wantsSuper = !1, this.stateFrames++, this.throwProtect > 0 && this.throwProtect--, this.superFire = !1, e.grab || e.punch || e.kick ? this.buffer = {
-        button: e.grab ? `grab` : e.kick ? `kick` : `punch`,
-        frames: 9
-      } : this.buffer && (this.buffer.frames--, this.buffer.frames <= 0 && (this.buffer = null)), this.opponentOnFeet || (this.superBuffer = 0), e.super && this.opponentOnFeet && this.meter >= 100 ? (this.superBuffer = gh, this.superStyled = !!e.styleSuper) : this.superBuffer > 0 && this.superBuffer--, yh.has(this.state)) return;
+      this.wantsSuper = false;
+      this.superFire = false;
+      this.stateFrames++;
+      if (this.throwProtect > 0) this.throwProtect--;
+      if (e.grab || e.punch || e.kick) {
+        this.buffer = {button: e.grab ? "grab" : e.kick ? "kick" : "punch", frames: 9};
+      } else if (this.buffer && --this.buffer.frames <= 0) this.buffer = null;
+
+      // Keep a charged tap through a jump or recovery. Eligibility is checked
+      // when consuming the input, and the selected style locks at windup.
+      if (yh.has(this.state) || this.state === `knockdown` || this.state === `getup` || this.state === "ko" || this.meter < 100 || this.superWindup > 0) {
+        this.superBuffer = 0;
+      } else if (e.super) {
+        this.superBuffer = superInputFrames;
+        this.superStyled = !!e.styleSuper;
+      } else if (this.superBuffer > 0) this.superBuffer--;
+      if (yh.has(this.state)) return;
       if (this.superWindup > 0) {
         this.superWindup--, this.superWindup === 0 && (this.superFire = !0), this.vx = 0, this.holdingBack = !1, this.integrate();
         return;
@@ -267,6 +289,9 @@ var gh = 45,
           this.updateAttack();
           break;
         case `jump`:
+          if (e.moveX && !this.attack) {
+            this.vx = approachFightSpeed(this.vx, e.moveX * this.char.jumpVx, 3.6, st);
+          }
           if (!this.airAttackUsed && this.buffer && this.buffer.button !== `grab`) {
             let e = this.consumeBuffer();
             this.attack = {
@@ -298,7 +323,7 @@ var gh = 45,
       this.facing = t;
       let n = e.moveX * this.facing;
       if (this.moveRel = n, this.holdingBack = n < 0, this.superBuffer > 0 && this.meter >= 100 && this.opponentOnFeet) {
-        this.superBuffer = 0, this.wantsSuper = !0, this.vx = 0;
+        this.wantsSuper = !0, this.vx = 0;
         return;
       }
       if (e.up && !e.down) {
@@ -307,7 +332,16 @@ var gh = 45,
       }
       this.crouching = e.down;
       let r = this.consumeBuffer();
-      r ? this.startAttack(Km(r, this.crouching, n > 0)) : this.crouching ? (this.enter(`crouch`), this.vx = 0) : n === 0 ? (this.enter(`idle`), this.vx = 0) : (this.enter(`walk`), this.vx = n > 0 ? this.char.walkFwd * this.facing : -this.char.walkBack * this.facing);
+      if (r) {
+        this.startAttack(Km(r, this.crouching, n > 0));
+      } else if (this.crouching) {
+        this.enter(`crouch`);
+        this.vx = 0;
+      } else {
+        const desired = e.moveX * (n > 0 ? this.char.walkFwd : this.char.walkBack);
+        this.enter(n === 0 ? `idle` : `walk`);
+        this.vx = approachFightSpeed(this.vx, desired, !n ? 55 : this.vx * desired < 0 ? 78 : 46, st);
+      }
     }
     updateAttack() {
       let e = this.attack;
@@ -318,7 +352,11 @@ var gh = 45,
       e.frame++;
       let t = e.def;
       if (this.attackSpeed !== 1) for (this.attackCarry += this.attackSpeed - 1; this.attackCarry >= 1 && e.frame !== t.startup + 1;) e.frame++, --this.attackCarry;
-      if (e.frame <= t.startup + t.active ? this.vx = (t.lunge + (e.frame <= t.startup + 1 ? hh(this, t.id) : 0)) * this.facing : this.vx *= .75, t.chains && e.hasHit && this.buffer && e.frame >= t.startup + t.active) {
+      if (e.frame <= t.startup + t.active) {
+        const drive = t.lunge + (e.frame <= t.startup + 1 ? hh(this,t.id) : 0);
+        this.vx = drive * this.facing * strikeDrive(e.frame,t.startup);
+      } else this.vx *= .75;
+      if (t.chains && e.hasHit && this.buffer && e.frame >= t.startup + t.active) {
         let e = nh(this.char.id, t, this.buffer.button);
         if (e) {
           this.buffer = null, this.startAttack(e);
@@ -328,8 +366,7 @@ var gh = 45,
       e.frame >= qm(t) && (this.attack = null, this.crouching = !!t.crouching, this.enter(t.crouching ? `crouch` : `idle`));
     }
     integrate() {
-      let e = this.y > 0 || this.vy !== 0;
-      e && (this.vy -= 24 * st), this.x += this.vx * st, this.y += this.vy * st, this.state === `walk` && (this.walkDistance += Math.abs(this.vx) * st), this.x = Math.max(-j, Math.min(j, this.x)), this.y <= 0 && e && this.vy <= 0 && (this.y = 0, this.vy = 0, this.onLand());
+      integrateFightBody(this, st, j);
     }
     onLand() {
       if (this.grounded = !0, this.state === `jump`) {
@@ -380,6 +417,7 @@ function Th(e, t) {
   return wh = Ch(e, t), wh;
 }
 var fighterDisplayNames = {
+    rishi: `RISHI`,
     ayush: `AYUSH`,
     nikhil: `NIKHIL`,
     sarthak: `SARTHAK`,
@@ -390,7 +428,7 @@ var fighterDisplayNames = {
     abhishek: `ABHISHEK`,
     kenneth: `KENNETH`,
     hetav: `HETAV`,
-    shade: `SHADE`,
+    shade: `SHREEHARSH`,
     deepam_schoolboy: `Deepam SchoolBoy`,
     modi: `MITRAMAN`,
     rahul: `YATRA BOY`,
@@ -410,6 +448,7 @@ var fighterDisplayNames = {
     ...Da(e => e.nameplate)
   },
   fighterShortNames = {
+    rishi: `Rishi`,
     ayush: `Ayush`,
     nikhil: `Nikhil`,
     sarthak: `Sarthak`,
@@ -420,7 +459,7 @@ var fighterDisplayNames = {
     abhishek: `Abhishek`,
     kenneth: `Kenneth`,
     hetav: `Hetav`,
-    shade: `Shade`,
+    shade: `Shreeharsh`,
     deepam_schoolboy: `Deepam`,
     modi: `MitraMan ji`,
     rahul: `Yatra bhai`,
@@ -548,6 +587,7 @@ function zh(e, t = Math.random) {
   }
 }
 var superCommentary = {
+    rishi: { hype: `LITTI CHOKHA EXPRESS!`, spin: `He’s still plating it.`, ticker: `Canteen counter: order 001 is ready.` },
     ayush: { hype: `TRUST ME BRO!`, spin: `He snoozed the deadline again.`, ticker: `Campus portal update: the late submissions are coming down fast.` },
     nikhil: { hype: `CANTEEN CHAOS!`, spin: `He actually finished the chai first.`, ticker: `Chai Club turns the courtyard into an express canteen.` },
     sarthak: { hype: `THE 800 IS ON THE COURT!`, spin: `That is one way to catch a ride.`, ticker: `Sarthak brings a Maruti 800 to the campus clash.` },
@@ -558,8 +598,8 @@ var superCommentary = {
     },
     dwayne: {
       hype: `HACK ATTACK!`,
-      spin: `That terminal has serious stage presence.`,
-      ticker: `Dwayne launches three glowing arcade glitch pulses.`
+      spin: `Check your phone!`,
+      ticker: `Dwayne hits Enter. Whose arcade wallet just buzzed?`
     },
     tushar: {
       hype: `JOSHUA ATTACK!`,
@@ -582,14 +622,14 @@ var superCommentary = {
       ticker: `Kenneth brings the swarm to the arena.`
     },
     hetav: {
-      hype: `LATEST TECH NEWS! That update just dropped.`,
-      spin: `Those headlines are coming in fast.`,
-      ticker: `Tech Wire goes live from the arena.`
+      hype: `LATEST TECH NEWS!`,
+      spin: `Who cut the Wi-Fi?`,
+      ticker: `PCCE Press reports a campus Wi-Fi outage.`
     },
     shade: {
       hype: `ECLIPSE BREAK!`,
-      spin: `Which one is the real Shade?`,
-      ticker: `Shade leaves a trail of blue and violet across the arena.`
+      spin: `Which one is the real Shreeharsh?`,
+      ticker: `Shreeharsh leaves a trail of blue and violet across the arena.`
     },
     deepam_schoolboy: {
       hype: `BOOK BARRAGE! Class is in session!`,
@@ -674,6 +714,7 @@ var superCommentary = {
     ...Da(e => e.superLines)
   },
   Vh = {
+    rishi: [`Parcel bhi bana doon?`, `Next order, please.`],
     ayush: [`The upload was nearly done.`, `I thought it was due tomorrow.`],
     nikhil: [`We were between tea breaks.`, `Time for another cutting chai.`],
     sarthak: [`I was waiting for the crossing.`, `Rematch after parking.`],
@@ -715,6 +756,7 @@ function Hh(e, t, n, r = Math.random) {
       yogi: `DOZER DADA FLATTENS SANSAD!`,
       nitin: `TOLL MAN PAVES OVER SANSAD!`,
       mbapu: `MBAPU CALMS THE SANSAD!`,
+      rishi: `RISHI SENDS THE CANTEEN SPECIAL!`,
       ayush: `AYUSH SUBMITS AT THE LAST SECOND!`,
       nikhil: `NIKHIL CLEARS THE CANTEEN!`,
       sarthak: `SARTHAK SHIFTS INTO TOP GEAR!`,
@@ -725,7 +767,7 @@ function Hh(e, t, n, r = Math.random) {
       abhishek: `ABHISHEK DELIVERS IN STYLE!`,
       kenneth: `KENNETH TAKES THE SKY!`,
       hetav: `HETAV MAKES HEADLINES!`,
-      shade: `SHADE RULES THE NIGHT!`,
+      shade: `SHREEHARSH RULES THE NIGHT!`,
       deepam_schoolboy: `DEEPAM EARNS TOP MARKS!`,
       ravi: `SUTTI BABU STEALS THE SHOW!`,
       lalu: `RAIL RAJA RUNS OVER SANSAD!`,
@@ -745,6 +787,7 @@ function Hh(e, t, n, r = Math.random) {
       yogi: `DOZER DADA WINS BY A WHISKER!`,
       nitin: `TOLL MAN WINS IN THE FAST LANE!`,
       mbapu: `MBAPU WINS WITH SABAR & SHANTI!`,
+      rishi: `RISHI CLEARS THE COUNTER!`,
       ayush: `AYUSH WINS AFTER THREE EXTENSIONS!`,
       nikhil: `NIKHIL WINS AT LAST ORDERS!`,
       sarthak: `SARTHAK PARKS IT AT THE FINAL BELL!`,
@@ -755,7 +798,7 @@ function Hh(e, t, n, r = Math.random) {
       abhishek: `ABHISHEK WINS AT THE RECEPTION!`,
       kenneth: `KENNETH CLEARED FOR VICTORY!`,
       hetav: `HETAV WINS THE NEWS CYCLE!`,
-      shade: `SHADE WINS AT MIDNIGHT!`,
+      shade: `SHREEHARSH WINS AT MIDNIGHT!`,
       deepam_schoolboy: `DEEPAM WINS AT THE FINAL BELL!`,
       ravi: `SUTTI BABU WINS IN THE LAST REEL!`,
       lalu: `RAIL RAJA ARRIVES JUST IN TIME!`,
@@ -775,6 +818,7 @@ function Hh(e, t, n, r = Math.random) {
   };
 }
 var Uh = {
+  rishi: [`Aaj ka special? Litti chokha.`, `Ghee extra?`],
   ayush: [`Trust me bro, I’ll complete the work.`, `Just five more minutes.`],
   nikhil: [`Chai before everything.`, `The kettle is on.`],
   sarthak: [`Seat belt on?`, `Ready to roll.`],

@@ -32,7 +32,7 @@ function dwayneDeskSet() {
   // Narrow campus study desk, with cross-braces, a cork pad and brass feet.
   box(desk,1.19,.069,.73,ash,0,.738,0);
   box(desk,1.214,.033,.744,rim,0,.698,0);
-  box(desk,.58,.006,.43,rubber,.035,.777,.01);
+  box(desk,.60,.006,.43,rubber,0,.777,.01);
   for(const dx of [-.53,.53]) for(const dz of [-.30,.30]) {
     box(desk,.057,.70,.057,iron,dx,.354,dz);
     box(desk,.071,.032,.071,brass,dx,.025,dz);
@@ -50,22 +50,30 @@ function dwayneDeskSet() {
     ctx.fillStyle="#273d47";ctx.fillRect(0,0,512,52);
     ctx.fillStyle="#8be2b5";ctx.fillRect(19,19,11,11);
     ctx.font="bold 23px monospace";ctx.fillText("PCCE ARCADE",44,33);
-    ctx.fillStyle="#b9c4ba";ctx.font="20px monospace";ctx.fillText("MATCH LEDGER / DEMO MODE",24,94);
-    ctx.strokeStyle="#476a63";ctx.lineWidth=2;ctx.strokeRect(24,118,464,130);
-    ctx.fillStyle="#f2deae";ctx.font="bold 32px sans-serif";ctx.fillText("Stage transaction",44,161);
-    ctx.fillStyle="#8be2b5";ctx.font="bold 25px monospace";ctx.fillText("READY     >  CONFIRM",44,209);
-    ctx.fillStyle="#929d9b";ctx.font="16px monospace";ctx.fillText("LOCAL GAME SIMULATION",24,278);
+    ctx.fillStyle="#b9c4ba";ctx.font="bold 25px monospace";ctx.fillText("> HACK ATTACK_",24,98);
+    ctx.fillStyle="#f2deae";ctx.font="900 63px sans-serif";ctx.fillText("$1,000",24,170);
+    ctx.fillStyle="#8be2b5";ctx.font="bold 24px monospace";ctx.fillText("TO  /  DWAYNE",24,217);
+    ctx.fillStyle="#334f50";ctx.fillRect(24,253,464,15);
   });
-  const glass=new h({map:screen,toneMapped:false,side:2});
+  const glass=new h({map:screen,toneMapped:false});
   box(laptop,.575,.029,.393,graphite,0,.02,0);
   box(laptop,.538,.009,.221,keys,0,.037,-.035);
-  for(let r=0;r<4;r++)box(laptop,.477,.004,.005,brass,0,.043,-.107+r*.040);
+  const keyMat=material(0x435463);
+  const keyCaps=[];
+  for(let row=0;row<3;row++) for(let col=0;col<8;col++)
+    keyCaps.push(box(laptop,.055,.009,.046,keyMat,(col-3.5)*.064,.046,-.103+row*.060));
+  box(laptop,.227,.009,.030,keyMat,0,.046,.066);
   box(laptop,.14,.004,.079,graphite,0,.044,.112);
   box(laptop,.034,.009,.011,led,.216,.045,.116);
   const keyboardLight=box(laptop,.050,.010,.026,led,-.14,.049,-.065);
-  lid.name="dwayne-laptop-hinge";lid.position.set(0,.034,-.182);laptop.add(lid);
+  // Leave room for the keycaps when the display folds down.
+  box(laptop,.52,.035,.028,graphite,0,.050,-.182);
+  lid.name="dwayne-laptop-hinge";lid.position.set(0,.068,-.182);laptop.add(lid);
   box(lid,.567,.346,.022,graphite,0,.170,0);
-  box(lid,.527,.300,.009,glass,0,.169,.015);
+  const display=new C(new S(.527,.300),glass);
+  display.position.set(0,.169,.012);
+  lid.add(display);
+  const progress=box(lid,.478,.015,.002,led,-.239,.058,.014);
   box(lid,.012,.012,.007,led,0,.324,.016);
   const body=box(phone,.143,.270,.023,iron,0,0,0);
   body.name="dwayne-phone-case";
@@ -87,21 +95,28 @@ function dwayneDeskSet() {
   box(phone,.112,.223,.003,phoneGlass,0,0,.020);
   box(phone,.015,.055,.013,brass,.074,.059,0);
   box(phone,.041,.008,.006,rubber,0,.121,.022);
-  const receipt=dwayneInk(640,272,ctx=>{
-    ctx.fillStyle="#202b30";ctx.fillRect(5,5,630,262);
-    ctx.strokeStyle="#dfa680";ctx.lineWidth=4;ctx.strokeRect(7,7,626,258);
-    ctx.fillStyle="#392f31";ctx.fillRect(10,10,620,54);
-    ctx.fillStyle="#ffc7a0";ctx.fillRect(26,27,16,16);
-    ctx.font="bold 23px monospace";ctx.fillText("PCCE ARCADE  /  MATCH LEDGER",57,45);
-    ctx.fillStyle="#fff2d6";ctx.font="bold 38px sans-serif";ctx.fillText("Debit confirmed",30,111);
-    ctx.fillStyle="#ffb292";ctx.font="900 74px sans-serif";ctx.fillText("-$1,000",28,197);
-    ctx.fillStyle="#a4bdb5";ctx.font="bold 20px monospace";ctx.fillText("DEDUCTED  /  SIMULATED GAME ALERT",30,242);
+  // Enlarge the phone notification beside the hand for the audience.
+  const receipt=dwayneInk(640,366,ctx=>{
+    const rect=(x,y,w,h,r,color)=>{
+      ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+    };
+    rect(2,2,636,362,38,"#9ae8c8");
+    rect(6,6,628,354,34,"#0d1824");
+    rect(31,26,56,56,16,"#81f6c1");
+    ctx.fillStyle="#101c29";ctx.font="900 39px Arial";ctx.fillText("$",48,68);
+    ctx.fillStyle="#e4fff2";ctx.font="bold 32px Arial";ctx.fillText("Campus Pay",105,65);
+    ctx.fillStyle="#b3cbd0";ctx.font="25px Arial";ctx.fillText("Just now",509,63);
+    ctx.fillStyle="#ff807b";ctx.font="900 99px Arial";ctx.fillText("-$1,000",27,187);
+    ctx.fillStyle="#fff6ec";ctx.font="bold 36px Arial";ctx.fillText("Deducted from your wallet",32,239);
+    ctx.fillStyle="#384b56";ctx.fillRect(32,262,576,2);
+    ctx.fillStyle="#9debcf";ctx.font="bold 29px Arial";ctx.fillText("Paid to Dwayne",32,306);
+    ctx.fillStyle="#abc2cb";ctx.font="bold 18px monospace";ctx.fillText("PCCE ARCADE  /  SIMULATED GAME ALERT",32,340);
   });
-  const alert=new C(new S(1.16,.493),new h({
+  const alert=new C(new S(1.32,.755),new h({
     map:receipt,transparent:true,opacity:0,depthTest:false,depthWrite:false,toneMapped:false
   }));
   alert.name="dwayne-simulated-1000-debit";alert.renderOrder=29;
-  return {desk,chair,laptop,lid,phone,phoneGlass,debit,keyboardLight,alert,textures:[screen,pending,debit,receipt]};
+  return {desk,chair,laptop,lid,phone,phoneGlass,debit,keyboardLight,progress,keyCaps,alert,textures:[screen,pending,debit,receipt]};
 }
 
 class DwayneArcadeDebit extends ou {
@@ -110,15 +125,25 @@ class DwayneArcadeDebit extends ou {
     this.root=new x();this.root.name="dwayne-arcade-debit-cutscene";
     Object.assign(this,dwayneDeskSet());
     this.desk.add(this.laptop);
-    this.laptop.position.set(.045,.778,.01);
+    this.laptop.position.set(0,.778,.01);
     this.root.add(this.desk,this.chair,this.phone,this.alert);
     d.scene.add(this.root);
     this.dir=d.caster.facing||1;
     this.home=d.caster.x;
-    this.seat=this.home-.33*this.dir;
+    this.seat=this.home-this.dir*Math.max(.33,1.65-Math.abs(d.target.x-this.home));
+    // The screen's local +Z faces back along Dwayne's seated sightline.
+    this.seatedYaw=this.dir*(Math.PI/2-.105);
+    this.seatZ=.025;
+    this.desk.rotation.y=this.seatedYaw+Math.PI;
+    this.desk.position.set(this.seat+.45*Math.sin(this.seatedYaw),0,this.seatZ+.45*Math.cos(this.seatedYaw));
+    this.desk.scale.y=1.032;
+    // Hip joint is at .517 while seated. Keep the cushion under the thighs.
+    this.chair.scale.y=.70;
+    this.chair.rotation.y=this.seatedYaw-Math.PI/2;
+    this.chair.position.set(this.seat-.035*Math.sin(this.seatedYaw),0,this.seatZ-.035*Math.cos(this.seatedYaw));
     this.other=d.target.x;
     this.casterTf={x:this.home,y:0,z:0,yaw:this.dir*(Math.PI/2-.24)};
-    this.eye=new O();this.aim=new O();this.hand=new O();this.focus=new O();this.palmL=new O();this.palmR=new O();this.local=new O();
+    this.eye=new O();this.aim=new O();this.hand=new O();this.focus=new O();
     this.castHit=false;this.spoke=false;this.key=0;this.lookMix=-1;this.phaseName="arrival";
     this.phone.visible=false;this.alert.visible=false;this.root.visible=false;
   }
@@ -132,16 +157,16 @@ class DwayneArcadeDebit extends ou {
     const sit=dwayneEase(t,.32,.91)*(1-dwayneEase(t,4.10,4.76));
     const read=dwayneEase(t,f.phone,3.24), confirm=dwayneEase(t,2.42,2.68)*(1-dwayneEase(t,2.68,3.07));
     const typing=dwayneEase(t,.87,1.02)*(1-dwayneEase(t,2.46,2.71));
-    const deskX=this.seat+dir*.61;
+    const spring=(age,freq,damp)=>age<=0?0:Math.exp(-damp*age)*Math.sin(freq*age);
+    const settle=(age,freq,damp)=>age<=0?0:1-Math.exp(-damp*age)*(Math.cos(freq*age)+(damp/freq)*Math.sin(freq*age));
+    const deskBump=spring(t-2.65,34,13);
     this.root.visible=t>.09 && t<4.98;
-    this.desk.position.set(deskX,-(1-fade)*.65,.34);
-    this.desk.scale.y=1.12;
-    this.desk.rotation.y=dir*.29;
-    this.chair.position.set(this.seat-dir*.035,-(1-fade)*.55,.015);
-    this.chair.rotation.y=dir>0?0:Math.PI;
-    this.lid.rotation.x=1.60*(1-dwayneEase(t,.64,1.0))+ .23*dwayneEase(t,4.18,4.70);
+    const deskSettle=t<.58?settle(t-.09,13,6.5):fade;
+    this.desk.position.y=Math.min(.025,-(1-deskSettle)*.91)-.018*Math.abs(deskBump);
+    this.chair.position.y=Math.min(.020,-(1-deskSettle)*.55);
+    const open=settle(t-.44,14,6.4)*(1-dwayneEase(t,4.22,4.67));
+    this.lid.rotation.x=Math.PI/2-(Math.PI/2+.18)*open+.065*deskBump;
     this.keyboardLight.visible=typing>.15;
-    this.keyboardLight.position.x=.145*Math.sin(this.key*1.27);
     const hum=dwayneEase(t,.13,.85)*(1-dwayneEase(t,4.11,4.95));
     if(Math.abs(hum-this.lookMix)>.039||hum===0&&this.lookMix!==0){
       d.arena.setLook(hum?f.look:null,hum);this.lookMix=hum;
@@ -154,26 +179,44 @@ class DwayneArcadeDebit extends ou {
       if(f.keys[this.key]>old)d.audio.sfx?.("button_clunk",.10,1.15+(this.key%4)*.08);
       this.key++;
     }
-    if(cross(2.65))d.audio.sfx?.("beep",.23,1.12);
-    if(cross(3.36))d.speech("target","Wait… what is this?");
-    const left=Math.pow(Math.max(0,Math.sin(t*39)),3)*typing;
-    const right=Math.pow(Math.max(0,Math.sin(t*39+2.73)),3)*typing;
+    // Start each wrist's downstroke just before the matching key click.
+    const stroke=this.key?1-dwayneEase(t-f.keys[this.key-1],0,.105):0;
+    const keyBounce=this.key?spring(t-f.keys[this.key-1],38,16):0;
+    const down=this.key<f.keys.length?dwayneEase(t-f.keys[this.key],-.066,0):0;
+    const left=(this.key%2===1?stroke:down)*typing, right=(this.key%2===0?stroke:down)*typing;
+    const selected=(this.key%3)*8+(this.key%2===1?2:5);
+    this.keyCaps.forEach((cap,i)=>{cap.position.y=.046-(i===selected ? .007*stroke-.002*keyBounce : 0);});
+    this.keyboardLight.position.copy(this.keyCaps[selected].position);
+    this.keyboardLight.position.y+=.005;
+    const load=Math.max(.005,this.key/f.keys.length);
+    this.progress.scale.x=.478*load;
+    this.progress.position.x=-.239+.239*load;
+    if(cross(2.65))d.audio.sfx?.("beep",.28,1.12);
+    if(cross(2.81))d.audio.sfx?.("beep",.22,1.42);
     const idle=V(t,c.char.id);
     const seated=F(idle,{rootY:-.43,rootZ:.023,...B(-.43,.43,.42),hipsT:0,
-      lThO:.12,rThO:.12,spineF:.19+.04*confirm,headF:.24,headT:.03,
-      lShF:.94+.08*left,lShO:.12,lEl:1.03+.14*left,lWf:-.31-.13*left,lWr:-.78,lHand:.39+.22*left,
-      rShF:.95+.10*right+.21*confirm,rShO:.10,rEl:1.03+.15*right-.08*confirm,
+      lThO:.12,rThO:.12,spineF:.15+.065*confirm,headF:.20+.042*Math.sin(t*9)*typing-.20*read,headT:.03,
+      lShF:(dir>0 ? .65 : .79)-.055*left,lShO:-.55,lShT:dir>0 ? .095 : .37,lEl:dir>0 ? 1.31 : 1.01,
+      lWf:-.31-.13*left,lWr:-.78,lHand:.39+.22*left,
+      rShF:(dir>0 ? 1.13 : .89)-.06*right+.06*confirm,rShO:dir>0 ? -.29 : -.38,
+      rShT:dir>0 ? -.45 : -.37,rEl:(dir>0 ? .74 : 1.10)-.11*confirm,
       rWf:-.37-.13*right,rWr:-.84,rHand:.42+.20*right+.22*confirm});
     this.casterPose=I(idle,seated,sit);
     this.casterTf.x=this.home+(this.seat-this.home)*sit;
-    this.casterTf.z=.025*sit;
-    this.casterTf.yaw=dir*(Math.PI/2-.24+.07*sit);
+    this.casterTf.z=this.seatZ*sit;
+    this.casterTf.yaw=dir*(Math.PI/2-.24)*(1-sit)+this.seatedYaw*sit;
     this.phone.visible=t>f.phone && t<4.55 && !this.parried;
-    if(!this.castHit){
+    if(!this.castHit || t<4.25){
       this.settleTarget(dt);
-      const target=Kl(t,o.char.id);
-      this.targetPose=I(target,F(target,{headF:.33,headT:-.11,spineF:.10,rShF:1.03,rShO:.16,rEl:1.34,rWf:.14,rHand:.44,
-        lShF:.46,lEl:.83}),read);
+      const target=V(t,o.char.id);
+      const reach=dwayneEase(t,2.35,2.71)*(1-read);
+      const startle=this.castHit?dwayneEase(t,3.97,4.15):0;
+      const fetch=F(target,{spineT:.19,headF:.27,lShF:.09,lEl:.36,lShO:.20,rShF:.38,rEl:1.02});
+      const reading=F(target,{headF:.29-.36*startle,headT:-.08,spineF:.06-.30*startle,
+        lShF:1.43+.09*startle,lShO:dir>0?-.20:-.08,lShT:dir>0?-.21:-.90,
+        lEl:.64-.12*startle,lWf:.14,lHand:.44,
+        rShF:.49+.84*startle,rShO:.28+.54*startle,rEl:.93,rHand:.92});
+      this.targetPose=I(I(target,fetch,reach),reading,read);
     }else{
       this.targetPose=null;
       if(o.state!=="frozen")o.update(et(),c.x);
@@ -186,50 +229,49 @@ class DwayneArcadeDebit extends ou {
         this.phoneGlass.map=this.debit;
         this.phoneGlass.needsUpdate=true;
         d.audio.sfx?.("error_beep",.35,1);
+        d.audio.kaching?.(.46);
         d.audio.thud();
         d.cam.shake(.14,.21);
         d.fx.shockwave(this.focus.set(this.other,1.04,.18),0xe9a17e,.20,1.05,true);
         d.arena.cheer?.(.55);
       }
     }
-    const show=dwayneEase(t,3.97,4.13)*(1-dwayneEase(t,4.67,4.98));
+    const show=dwayneEase(t,3.97,4.085)*(1-dwayneEase(t,4.72,4.96));
+    const pop=t>=3.97?settle(t-3.97,19,6.8):0;
     this.alert.visible=this.castHit&&show>0;
     this.alert.material.opacity=show;
-    this.alert.scale.setScalar(.90+show*.10);
-    this.alert.position.set(this.other-dir*.85,1.67+show*.14,.39);
-    const slide=dwayneEase(t,2.57,3.18),out=dwayneEase(t,4.49,4.95);
-    const center=this.seat+dir*.32+(this.other-dir*.24-(this.seat+dir*.32))*slide;
+    this.alert.scale.setScalar(Math.max(.01,.58+pop*.42*(1-dwayneEase(t,4.72,4.96)*.35)));
+    this.alert.position.set(this.other-dir*(.58+.69*show),1.40+.12*pop,.25);
+    const slide=dwayneEase(t,2.37,3.13),out=dwayneEase(t,4.56,4.98);
+    const center=this.seat+dir*.31+(this.other-dir*.59-(this.seat+dir*.31))*slide;
     const mid=(this.home+this.other)*.5;
-    const reaction=dwayneEase(t,3.91,4.31);
+    const reaction=dwayneEase(t,4.16,4.52);
     const focus=center+(mid-center)*out+dir*.14*reaction*(1-out);
-    d.cam.set(this.eye.set(focus-dir*.22,1.67+.25*slide+.35*out,3.41-.39*slide+.59*reaction+2.04*out),
-      this.aim.set(focus,1.19+.23*slide,.07),4.8,42);
+    const span=Math.abs(this.home-this.other);
+    const pull=4*slide*(1-slide)*Math.min(2.7,span*.30);
+    d.cam.set(this.eye.set(focus-dir*(1.63-1.49*slide),1.88-.01*slide+.35*out,
+      3.22-.24*slide+pull+.63*reaction+Math.max(1.82,span*.91)*out),
+      this.aim.set(focus,.97+.41*slide,.07),7.6,42);
     this.phaseName=t<.91?"take-seat":t<2.55?"typing":t<f.phone?"confirm":t<f.impact?"check-phone":"debit";
     if(t>=f.duration)this.done=true;
   }
   afterVisuals(){
     if(!this.root.visible)return;
     const t=this.t, dir=this.dir;
-    if(t>.91&&t<2.68) {
-      this.d.casterRig.handWorld("l",this.palmL);
-      this.d.casterRig.handWorld("r",this.palmR);
-      this.local.copy(this.palmR).lerp(this.palmL,.33);
-      this.desk.worldToLocal(this.local);
-      // Small laptop adjustment, not a floating desk: keep it within the desk mat.
-      const x=Math.max(-.19,Math.min(.20,this.local.x+dir*.054));
-      this.laptop.position.x+=(x-this.laptop.position.x)*.22;
-      const z=Math.max(-.15,Math.min(.16,this.local.z+.041));
-      this.laptop.position.z+=(z-this.laptop.position.z)*.19;
-    }
+    if(this.alert.visible && this.d.cam.camera) this.alert.quaternion.copy(this.d.cam.camera.quaternion);
     if(this.phone.visible){
-      this.d.targetRig.handWorld("r",this.hand);
+      this.d.targetRig.handWorld("l",this.hand);
       this.phone.position.copy(this.hand);
       this.phone.position.x-=dir*.043;
       this.phone.position.y+=.067;
       this.phone.position.z+=.043;
-      this.phone.rotation.set(-.16,dir*.27,dir*(.13+.12*dwayneEase(t,4.04,4.26)));
+      const buzz=Math.sin((t-2.68)*71)*Math.exp(-Math.max(0,t-2.68)*6.5)*(1-dwayneEase(t,2.70,3.15));
+      const shock=t>=3.97?Math.exp(-(t-3.97)*8)*Math.sin((t-3.97)*28):0;
+      this.phone.position.x+=.015*buzz-.026*shock;
+      this.phone.position.y+=.018*Math.abs(shock);
+      this.phone.rotation.set(-.16-.14*shock,dir*.27,dir*(.13+.12*dwayneEase(t,4.04,4.26)+.20*shock));
       const lift=dwayneEase(t,DWAYNE_LEDGER.phone,2.91);
-      this.phone.scale.setScalar(Math.max(.02,lift)*(1-.32*dwayneEase(t,4.32,4.58)));
+      this.phone.scale.setScalar(Math.max(.02,lift)*(1-dwayneEase(t,4.27,4.55)));
     }
   }
   dispose(){

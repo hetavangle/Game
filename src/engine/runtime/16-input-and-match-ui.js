@@ -193,7 +193,7 @@ function zA(e) {
     let n = fighterProfiles[e];
     t.style.setProperty(`--accent`, n.accent);
     const i = RA(`span`, `cs-face`);
-    const index = r.indexOf(e);
+    const index = ROSTER_THUMB_INDEX[e] ?? -1;
     if (index >= 0) {
       const thumb = RA(`span`, `cs-roster-thumb`);
       thumb.style.backgroundPosition = `${index % 6 * 20}% ${index >= 6 ? 100 : 0}%`;
@@ -255,7 +255,7 @@ function WA() {
     r = Z ? `2P · ${Yk(`FRIEND`)}${Q ? ` · ${WM(Q.match.opp)}` : ``}${$.friendReady ? ` · READY ✓` : ``}` : e === `mbapu` ? `FINAL BOSS · OPPONENT` : n ? `STAGE ${n.stage} BOSS${n.key ? ` · HOLDS KEY #${n.stage}` : ` · HOLDS THE KOHINOOR`}` : `CPU`;
   HA(q(`#plate-p1`), Y, `1P · ${Td() ?? `YOU`}${Z && $.ready ? ` · READY ✓` : ``}`, IA === `p1`), HA(q(`#plate-p2`), e, r, !Z && IA === `p2`);
   let i = q(`#pick-prompt`);
-  i.textContent = Z ? $.ready ? Q ? `WAITING FOR YOUR OPPONENT…` : `WAITING FOR YOUR FRIEND…` : `PICK YOUR NETA` : IA === `p1` ? `PICK YOUR NETA` : `PICK YOUR OPPONENT`;
+  i.textContent = Z ? $.ready ? Q ? `WAITING FOR YOUR OPPONENT…` : `WAITING FOR YOUR FRIEND…` : `PICK YOUR FIGHTER` : IA === `p1` ? `PICK YOUR FIGHTER` : `PICK YOUR OPPONENT`;
   let a = q(`#fight-btn`),
     o = VA();
   if (a.classList.toggle(`journey`, o === `journey` || o === `replay`), oA) a.disabled = !0, a.textContent = `DOWNLOADING…`, a.classList.remove(`pulse`), a.classList.remove(`waiting`);else {
@@ -1338,7 +1338,7 @@ function KM(e, t) {
     selfBackAt: 0
   }, document.body.classList.add(`ranked`), q(`#online-leave`).textContent = `LEAVE`, t.role === `host` && fk.setStage(Vk), RM(e), $.friend = Dd(t.opp.name, t.opp.avatar), jM(), WA();
   let n = ow(t.earlier);
-  Rm(`Ranked match vs @${t.opp.name}${n ? ` (${n})` : ``}. Pick your neta!`, `info`, 3200, fighterPortraits[t.opp.avatar]);
+  Rm(`Ranked match vs @${t.opp.name}${n ? ` (${n})` : ``}. Pick your fighter!`, `info`, 3200, fighterPortraits[t.opp.avatar]);
 }
 setInterval(() => {
   let e = Q,

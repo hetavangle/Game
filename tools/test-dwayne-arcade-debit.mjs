@@ -30,7 +30,7 @@ for (const dir of [-1,1]) for (const kind of ["normal","parry","shield","interru
    speech:(who,text)=>events.push(who+":"+text),arena:{setLook:x=>events.push(x?"look":"restore")}
   };
   const m=new registry.dwayne(fixture);
-  let seated=false, typed=false, phone=false, alert=false, frames=0, firstPhone=0, firstAlert=0;
+  let seated=false, typed=false, phone=false, alert=false, frames=0, firstPhone=0, firstAlert=0,readFrames=0;
   if(kind==="shield")m.interceptShield=()=>true;
   for(;frames<310&&!m.done;frames++){
    if(kind==="interrupt"&&m.t>1.4)break;
@@ -38,14 +38,30 @@ for (const dir of [-1,1]) for (const kind of ["normal","parry","shield","interru
    m.step(1/60);m.afterVisuals();
    seated||=m.casterPose?.rootY<-.38;
    typed||=m.keyboardLight.visible&&Math.abs(m.lid.rotation.x)<.2;
+   if(m.t>=.96 && m.t<=2.54){
+    const seat=new Vec(m.casterTf.x,0,m.casterTf.z);
+    const keyboard=m.laptop.getWorldPosition(new Vec());
+    const hinge=m.lid.getWorldPosition(new Vec());
+    const towardSeat=seat.sub(keyboard).setY(0).normalize();
+    const screen=m.lid.getWorldDirection(new Vec());
+    assert.ok(screen.y>0 && screen.dot(towardSeat)>.97,"display faces Dwayne");
+    assert.ok(hinge.sub(keyboard).dot(towardSeat)<-.17,"hinge sits beyond the keys");
+    const forward=new Vec(Math.sin(m.casterTf.yaw),0,Math.cos(m.casterTf.yaw));
+    assert.ok(forward.dot(towardSeat)<-.999,"keyboard is centered in front of him");
+   }
    if(m.phone.visible&&!phone){phone=true;firstPhone=m.t;}
    if(m.alert.visible&&!alert){alert=true;firstAlert=m.t;}
+   if(m.alert.visible && m.phone.visible && m.phoneGlass.map===m.debit && m.targetPose)readFrames++;
   }
   assert.equal(seated,true);assert.equal(typed,true);
   assert.equal(events.filter(e=>e==="voice").length,1);
   if(kind==="normal"){
    assert.equal(frames,300);assert.equal(m.hits,1);assert.equal(opponent.hp,70);
    assert.ok(firstAlert>=3.97&&firstPhone<firstAlert);
+   assert.ok(readFrames>=14);
+   assert.equal(m.key,12);
+   assert(m.progress.scale.x>.47);
+   assert.ok(m.alert.material.map.written.includes("Paid to Dwayne"));
    assert.ok(m.alert.material.map.written.includes("-$1,000"));
    assert.ok(m.alert.material.map.written.some(s=>s.includes("SIMULATED GAME ALERT")));
    assert.equal(events.filter(e=>e==="thud").length,1);

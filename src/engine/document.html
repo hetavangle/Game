@@ -46,9 +46,8 @@
     <link rel="modulepreload" crossorigin href="/assets/three-JO4bes34.js">
     <link rel="stylesheet" crossorigin href="/assets/main-DMmy6fBF.css?v=__ENGINE_REV__">
     <link rel="preload" href="/faces/roster-thumbs.webp?v=roster-fast-v1" as="image" fetchpriority="high">
-    <link rel="preload" href="/models/deepam_schoolboy.glb?v=roster-fast-v1" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="/models/mobile/shade.glb?v=roster-fast-v1" as="fetch" crossorigin="anonymous" media="(pointer: coarse)" fetchpriority="low">
-    <link rel="preload" href="/models/shade.glb?v=roster-fast-v1" as="fetch" crossorigin="anonymous" media="(pointer: fine)" fetchpriority="low">
+    <link rel="preload" href="/models/hetav.glb?v=rig-fix-v1" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="/models/kenneth.glb?v=rig-fix-v1" as="fetch" crossorigin="anonymous" fetchpriority="low">
   <style>
       /* Stage picker is a local test tool: hidden everywhere except local dev/preview hosts. */
       #select .cs-panel .options .stage-pick { display:none }
@@ -80,6 +79,25 @@
     </script>
   </head>
   <body>
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <filter id="aryan-portrait" color-interpolation-filters="linearRGB">
+          <!-- Match the arena skin tone on the pre-lit portrait and roster tile. -->
+          <feColorMatrix type="matrix" result="warm" values=".61 0 0 0 0
+                                                             0 .60 0 0 0
+                                                             0 0 .56 0 0
+                                                             6 0 -6 0 -.08" />
+          <!-- Exclude the orange HUD border and dark background. -->
+          <feColorMatrix in="SourceGraphic" type="matrix" result="light" values="
+            0 0 0 0 0
+            0 0 0 0 0
+            0 0 0 0 0
+            0 0 6 0 -1.5" />
+          <feComposite in="warm" in2="light" operator="in" />
+          <feComposite in2="SourceGraphic" operator="atop" />
+        </filter>
+      </defs>
+    </svg>
     <p id="game-boot-status" role="status" style="position:fixed;inset:0;display:grid;place-items:center">Loading PCCE Showdown…</p>
     <div id="game-ui-root" hidden></div>
     <noscript>Enable JavaScript to play PCCE Showdown.</noscript>

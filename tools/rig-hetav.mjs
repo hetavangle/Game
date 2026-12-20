@@ -126,12 +126,29 @@ for(const p of mesh.primitives){
   // vertices belong to the arm even when the fabric sits high in rest pose.
   const torsoGradient=smooth(.145,.268,ax)*smooth(1.24,1.40,y)*(1-smooth(1.545,1.61,y));
   const actualSleeve=smooth(.226,.285,ax)*smooth(1.28,1.38,y);
-  const arms=sleeveFit?1-(1-torsoGradient)*(1-actualSleeve):torsoGradient;
+  const arms=1-(1-torsoGradient)*(1-actualSleeve);
   const oldLegs=(1-arms)*(1-smooth(.87,1.03,y));
   const centerCloth=trouserFit?smooth(.455,.60,y)*(1-smooth(.034,.142,ax)):0;
   const legs=oldLegs*(1-centerCloth*.98);
   const torso=Math.max(0,1-arms-legs);
-  chain(w,[['Hips'],['Spine',.98,1.14],['Spine1',1.13,1.27],['Spine2',1.26,1.41],['Neck',1.45,1.56],['Head',1.53,1.64]],y,torso);
+  if(torso>0){
+   // Keep Neck/Head weights inside the neck column below y=1.62 so shoulders never warp when the head turns.
+   const neckColumn=1-(1-smooth(.145,.088,ax))*(1-smooth(1.615,1.648,y));
+   const baseTorso=new Map();
+   chain(baseTorso,[['Hips'],['Spine',.98,1.14],['Spine1',1.13,1.27],['Spine2',1.26,1.41],['Neck',1.45,1.56],['Head',1.53,1.64]],y,torso);
+   const spine2Idx=m.get('Spine2').i,neckIdx=m.get('Neck').i,headIdx=m.get('Head').i;
+   for(const [ji,val] of baseTorso){
+    if(ji===neckIdx||ji===headIdx){
+     mix(w,ji,val*neckColumn);
+     const spill=val*(1-neckColumn);
+     if(spill>0){
+      const shBlend=smooth(.11,.20,ax);
+      mix(w,spine2Idx,spill*(1-shBlend));
+      mix(w,m.get(side+'Shoulder').i,spill*shBlend);
+     }
+    }else mix(w,ji,val);
+   }
+  }
   if(arms>0) chain(w,[[side+'Shoulder'],[side+'Arm',.145,.235],[side+'ForeArm',.365,.482],[side+'Hand',.618,.713]],ax,arms);
   if(legs>0){
    const toe=(1-smooth(.063,.15,y))*smooth(.035,.145,z);
@@ -139,10 +156,8 @@ for(const p of mesh.primitives){
     mix(w,m.get(s+'ToeBase').i,amount*toe);
     chain(w,[[s+'Foot'],[s+'Leg',.12,.255],[s+'UpLeg',.438,.606]],y,amount*(1-toe));
    };
-   if(trouserFit){
-    const left=smooth(-.040,.040,x);
-    weightSide('Left',legs*left);weightSide('Right',legs*(1-left));
-   }else weightSide(side,legs);
+   const left=smooth(-.040,.040,x);
+   weightSide('Left',legs*left);weightSide('Right',legs*(1-left));
   }
   const ordered=[...w].sort((a,b)=>b[1]-a[1]).slice(0,4);
   let sum=ordered.reduce((n,j)=>n+j[1],0);

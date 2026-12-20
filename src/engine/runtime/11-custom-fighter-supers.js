@@ -42,6 +42,7 @@ class DeepamBookStorm extends ou {
       this.root.add(book);
       return {
         book,
+        trail: new SkillRibbon(this.root, 0xffd875, .074, .20),
         from: new O(),
         to: new O(),
         at: .72 + i * .19,
@@ -103,16 +104,20 @@ class DeepamBookStorm extends ou {
     const guard = V(t, s.char.id);
     const wind = this.pose(t, false),
       release = this.pose(t, true);
-    if (t < .58) this.casterPose = I(guard, wind, smooth(t / .54));else if (t < 1.28) {
-      const pulse = Math.max(...this.books.map(b => Math.max(0, 1 - Math.abs(t - b.at) / .115)));
-      this.casterPose = I(wind, release, smooth(pulse));
-    } else this.casterPose = I(release, guard, smooth((t - 1.28) / .50));
+    // Three overarm throws. The last throw carries the shoulder through.
+    const throwBeat = Math.max(...this.books.map(b => skillBeat(t, b.at - .022, .082, .113)));
+    const finish = smooth((t - 1.025) / .082);
+    const extend = Math.max(throwBeat, finish);
+    const ready = smooth(t / .54) * (1 - smooth((t - 1.27) / .54));
+    release.rWf = -.38 * extend;
+    release.rShF += .26 * finish;
+    wind.lShF += .27 * (1 - finish);
+    this.casterPose = I(guard, I(wind, release, extend), ready);
+    skillStance(this.casterPose, ready * (.16 * extend - .07),
+      ready * (.092 - .075 * extend), ready * (.27 * extend - .135));
     if (!this.impact) {
       this.settleTarget(dt);
-      this.targetPose = F(Kl(t, target.char.id), {
-        headF: -.17,
-        spineT: -.10
-      });
+      this.targetPose = skillBrace(t, target.char.id, this.books, 2.62 / 5);
     } else {
       this.targetPose = null;
       if (target.state !== "frozen") target.update(et(), s.x);
@@ -123,18 +128,21 @@ class DeepamBookStorm extends ou {
       const b = this.books[i],
         o = b.book;
       if (t < b.at) {
-        o.visible = t > .22 + i * .04;
-        o.position.copy(hand);
-        o.position.y += .025 + i * .105;
-        o.position.z += .07 + i * .033;
-        o.rotation.set(.1, .38 * dir, -.12 * dir + i * .10);
-        o.scale.setScalar(.82 + .18 * smooth((t - .20) / .24));
+        const reveal = smooth((t - .18 - i * .055) / .18);
+        const pass=smooth((t-b.at+.188)/.112);
+        b.pass=pass;
+        o.visible = reveal > 0;
+        d.casterRig.handWorld("l",o.position);
+        o.position.lerp(hand,pass);
+        o.position.y+=.082+(2-i)*.108*(1-pass);
+        o.position.x+=dir*.05;
+        o.rotation.set(.1,dir*.38,dir*(-.12*pass));
+        o.scale.setScalar(reveal);
         continue;
       }
       if (!b.released) {
         b.released = true;
-        b.from.copy(hand);
-        b.from.z += .11;
+        b.from.copy(o.visible?o.position:hand);
         b.to.copy(chest);
         b.to.y += (i - 1) * .11;
         b.to.z += .10;
@@ -150,33 +158,53 @@ class DeepamBookStorm extends ou {
         });
       }
       const u = (t - b.at) / b.flight;
-      o.visible = u < 1;
+      const bounceAge = t - b.at - b.flight;
+      o.visible = u < 1 || (b.landed && bounceAge < .46);
       if (u < 1) {
-        const p = Math.min(1, Math.max(0, u));
-        o.position.copy(b.from).lerp(b.to, p);
-        o.position.y += Math.sin(Math.PI * p) * (.26 + .115 * i);
-        o.rotation.set(p * 5.1 + i * .38, dir * (.32 + p * 3.9), -dir * p * (6.1 + i * .41));
-      } else if (!b.landed) {
-        b.landed = true;
-        d.fx.particles.emit(b.to, {
-          count: i === 2 ? 33 : 15,
-          speed: i === 2 ? 4 : 2.1,
-          color: i === 2 ? 0xffd878 : 0xffebba,
-          life: .48,
-          size: .06,
-          gravity: 4.0,
-          drag: 1.3
-        });
-        if (i === 2 && !this.impact) {
-          this.impact = true;
-          d.audio.thud();
-          d.fx.shockwave(b.to, 0xffd878, .38, 1.15, true);
-          d.cam.shake(.23, .27);
-          d.popup("BOOK BARRAGE!", this.v3.set(target.x, 2.7, .35), "#ffda85");
-          this.landSuperHit(target.hp, dir, 3.0, 4.3);
+        const arc = skillBallistic(b.from, b.to, b.flight, u, 7.2 + i * .9);
+        const zSway = Math.sin(Math.PI * u) * (i === 1 ? -.18 : .24);
+        o.position.set(arc.x, arc.y, arc.z + zSway);
+        b.vy = arc.vy;
+        b.speed = Math.hypot(arc.vx, arc.vy, arc.vz);
+        const pitch = Math.atan2(arc.vy, Math.max(.4, Math.abs(arc.vx)));
+        o.rotation.set(.12 + .18 * Math.sin(Math.PI * u), dir * (.38 + u * Math.PI * (i === 2 ? 2 : 1)), dir * (pitch * .36 - .12 - u * (i === 1 ? -.84 : .72)));
+        o.scale.setScalar(1);
+      } else {
+        if (!b.landed) {
+          b.landed = true;
+          b.rebound = {
+            x: -dir * (1.35 + i * .32),
+            y: 2.3 + i * .55,
+            z: (i === 1 ? -.95 : 1.05) * (1 + i * .15)
+          };
+          d.fx.particles.emit(b.to, {
+            count: i === 2 ? 33 : 15,
+            speed: i === 2 ? 4 : 2.1,
+            color: i === 2 ? 0xffd878 : 0xffebba,
+            life: .48,
+            size: .06,
+            gravity: 4.0,
+            drag: 1.3
+          });
+          if (i === 2 && !this.impact) {
+            this.impact = true;
+            d.audio.thud();
+            d.fx.shockwave(b.to, 0xffd878, .38, 1.15, true);
+            d.cam.shake(.23, .27);
+            d.popup("BOOK BARRAGE!", this.v3.set(target.x, 2.7, .35), "#ffda85");
+            this.landSuperHit(target.hp, dir, 3.0, 4.3);
+          }
         }
+        const hit = skillRicochet(b.to, b.rebound.x, b.rebound.y, b.rebound.z, bounceAge, 11.8, .06, .32, 1.8);
+        o.position.set(hit.x, hit.y, hit.z);
+        b.vy = hit.vy;
+        b.speed = Math.hypot(hit.vx, hit.vy, hit.vz);
+        const spinFade = hit.bounced ? Math.exp(-3.4 * hit.impactAge) : 1;
+        o.rotation.set(.12 + bounceAge * (3.8 * spinFade), dir * (.38 + Math.PI * (i === 2 ? 2 : 1) + bounceAge * 4.5 * spinFade), -dir * (bounceAge * (5.2 + i * 1.1) * spinFade));
+        o.scale.setScalar(Math.max(.001, 1 - smooth((bounceAge - .30) / .16)));
       }
     }
+    for (const b of this.books) b.trail.sample(t, b.released && !b.landed && b.book.visible ? b.book.position : null);
     const middle = (s.x + target.x) / 2,
       spread = Math.abs(s.x - target.x);
     this.camLook.set(middle, 1.36, .18);
@@ -228,283 +256,286 @@ function HetavPhone() {
   for (let i = 0; i < 3; i++) HetavPart(root, .046, .009, .006, key, 0, .10 - i * .029, .019);
   return root;
 }
-function HetavLaptop() {
-  const root = new x();
-  root.name = "hetav-laptop";
-  const shell = new E({
-    color: 0x616c87,
-    metalness: .42,
-    roughness: .51
-  });
-  const panel = new E({
-    color: 0x142137,
-    roughness: .55
-  });
-  const light = new E({
-    color: 0x4ce0ff,
-    emissive: 0x226f9a,
-    emissiveIntensity: .66,
-    roughness: .42
-  });
-  HetavPart(root, .39, .041, .265, shell, 0, .01, .06);
-  const hinge = new x();
-  hinge.name = "hetav-laptop-hinge";
-  hinge.position.set(0, .03, -.072);
-  hinge.rotation.x = -.24;
-  root.add(hinge);
-  HetavPart(hinge, .39, .245, .025, shell, 0, .122, 0);
-  HetavPart(hinge, .337, .182, .009, panel, 0, .126, .016);
-  for (let i = 0; i < 3; i++) HetavPart(hinge, .22 - .04 * i, .015, .006, light, -.026, .177 - i * .047, .022);
-  for (let row = 0; row < 3; row++) HetavPart(root, .285, .006, .012, panel, 0, .033, -.022 + row * .045);
-  return {
-    root,
-    hinge
-  };
-}
 const hetavGadgetRigs = new WeakMap();
 function HetavTrackAttack(fighter, rig, phase) {
   if (fighter.char.id !== "hetav" || !rig?.root || !rig.hands) return;
   let p = hetavGadgetRigs.get(rig);
   if (!p) {
-    const phone = HetavPhone(),
-      laptop = HetavLaptop();
+    const phone = HetavPhone();
     p = {
       phone,
-      laptop,
       v: new O(),
       worldQ: new Ve(),
       invRootQ: new Ve(),
       offset: new Ve()
     };
     phone.visible = false;
-    laptop.root.visible = false;
-    rig.root.add(phone, laptop.root);
+    rig.root.add(phone);
     hetavGadgetRigs.set(rig, p);
   }
   const move = fighter.attack?.def?.id;
   const has = !!move && phase === "fight" && (fighter.state === "attack" || fighter.state === "jump") && move !== "landing";
-  const laptop = has && /^(kick|uppercut|roundhouse|finisher|special2|sweep|airKick)$/.test(move);
-  p.phone.visible = has && !laptop;
-  p.laptop.root.visible = !!laptop;
-  if (!has) return;
+  const emptyHanded = /^(kick|uppercut|roundhouse|finisher|special2|sweep|airKick)$/.test(move);
+  p.phone.visible = has && !emptyHanded;
+  if (!p.phone.visible) return;
   const hand = rig.hands.r;
   if (!hand) {
     p.phone.visible = false;
-    p.laptop.root.visible = false;
     return;
   }
-  const prop = laptop ? p.laptop.root : p.phone;
+  const prop = p.phone;
   rig.root.updateWorldMatrix(true, false);
   hand.getWorldPosition(p.v);
   hand.getWorldQuaternion(p.worldQ);
   rig.root.worldToLocal(p.v);
   rig.root.getWorldQuaternion(p.invRootQ).invert();
   prop.position.copy(p.v);
-  p.offset.setFromAxisAngle(new O(0, 1, 0), laptop ? .45 : -.22);
+  p.offset.setFromAxisAngle(new O(0, 1, 0), -.22);
   prop.quaternion.copy(p.invRootQ).multiply(p.worldQ).multiply(p.offset);
-  if (laptop) p.laptop.hinge.rotation.x = fighter.attackPhase === "startup" ? -.75 : -.21;
 }
-function HetavHeadline(text, accent) {
-  const root = new x();
-  root.name = "hetav-tech-headline";
-  const backing = new E({
-    color: 0x0a182c,
-    roughness: .67
-  });
-  const rim = new E({
-    color: accent,
-    emissive: accent,
-    emissiveIntensity: .47,
-    roughness: .53
-  });
-  HetavPart(root, .69, .36, .035, backing);
-  HetavPart(root, .70, .018, .043, rim, 0, .174, 0);
-  HetavPart(root, .70, .018, .043, rim, 0, -.174, 0);
-  HetavPart(root, .016, .36, .043, rim, -.345, 0, 0);
-  HetavPart(root, .016, .36, .043, rim, .345, 0, 0);
+// A folded paper dart with a deep centre keel, contrasting wing tips and a printed stripe.
+function hetavDart() {
+  const dart = new x();
+  dart.name = "hetav-paper-plane";
+  const vertices = [], colors = [];
+  function facet(a,b,c,r,g,blue) {
+    vertices.push(...a,...b,...c);
+    for (let i=0;i<3;i++) colors.push(r,g,blue);
+  }
+  const nose = [.35,0,0], tail = [-.24,0,0];
+  for (const side of [-1,1]) {
+    const tip = [-.32,.095,side*.27], fold = [-.28,-.135,side*.014];
+    facet(nose,tail,fold,.19,.20,.21);
+    facet(nose,tail,tip,1,.91,.71);
+    facet(nose,[-.265,.048,side*.12],tip,.85,.09,.015);
+    facet([.17,.014,side*.021],[-.245,.015,side*.033],[-.25,.023,side*.053],.09,.065,.04);
+  }
+  const geo = new we();
+  geo.setAttribute("position",new Ee(new Float32Array(vertices),3));
+  geo.setAttribute("color",new Ee(new Float32Array(colors),3));
+  dart.add(new C(geo,new h({vertexColors:true,side:2,toneMapped:false})));
+  return dart;
+}
+
+// The two pages share one print texture. Each pivots on the spine.
+function hetavEdition() {
+  const paper = new x();
+  paper.name = "hetav-campus-edition";
+  let map = null;
   if (typeof document !== "undefined") {
     const canvas = document.createElement("canvas");
-    canvas.width = 512;
-    canvas.height = 256;
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      ctx.fillStyle = "#0b1730";
-      ctx.fillRect(0, 0, 512, 256);
-      ctx.fillStyle = "#8dfaff";
-      ctx.fillRect(23, 29, 84, 11);
-      ctx.font = "bold 26px sans-serif";
-      ctx.fillStyle = "#a2defa";
-      ctx.fillText("TECH WIRE / LIVE", 126, 40);
-      ctx.font = "900 47px sans-serif";
-      ctx.fillStyle = "#f4fcff";
-      ctx.fillText(text, 23, 121, 470);
-      ctx.font = "bold 20px sans-serif";
-      ctx.fillStyle = "#a2a9fe";
-      ctx.fillText("HETAV  •  NEWS FLASH", 24, 188);
-      ctx.fillStyle = "#3bdfff";
-      ctx.fillRect(23, 221, 466, 6);
-      const texture = new fe(canvas);
-      texture.colorSpace = Le;
-      const screen = new E({
-        map: texture,
-        emissiveMap: texture,
-        emissive: 0x506070,
-        emissiveIntensity: .7,
-        roughness: .6
-      });
-      HetavPart(root, .65, .32, .008, screen, 0, 0, .023);
+    canvas.width=1024;
+    canvas.height=768;
+    const ctx=canvas.getContext("2d");
+    const ink="#211e19", red="#cb361d", ivory="#fff3d6";
+    function box(x,y,w,h,c=ink) {
+      ctx.fillStyle=c;
+      ctx.fillRect(x,y,w,h);
     }
+    box(0,0,1024,768,ivory);
+    box(32,28,960,105,red);
+    ctx.fillStyle=ivory;
+    ctx.font="900 88px Georgia,serif";
+    ctx.fillText("PCCE PRESS",47,112,682);
+    ctx.font="bold 31px Arial";
+    ctx.fillText("VERNA, GOA",769,76);
+    ctx.fillText("TECH DESK",769,112);
+    ctx.fillStyle=ink;
+    ctx.font="900 168px Impact,Arial Black,sans-serif";
+    ctx.textAlign="center";
+    ctx.fillText("WI-FI DOWN",512,301,960);
+    box(32,327,960,9);
+    box(32,358,465,370,ink);
+    ctx.strokeStyle=ivory;
+    ctx.lineWidth=30;
+    for (const r of [73,133,193]) {
+      ctx.beginPath();
+      ctx.arc(265,626,r,-2.36,-.78);
+      ctx.stroke();
+    }
+    ctx.fillStyle=ivory;
+    ctx.beginPath();ctx.arc(265,626,22,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle=red;
+    ctx.beginPath();ctx.moveTo(120,681);ctx.lineTo(409,401);ctx.stroke();
+    for (let col=0;col<2;col++) {
+      const x=534+col*235;
+      box(x,360,215,24);
+      for(let n=0;n<15;n++) box(x,403+n*22,n%5===4?128:215,9,"#756e5e");
+    }
+    box(506,0,12,768,"rgba(77,48,27,.18)");
+    map=new fe(canvas);
+    map.colorSpace=Le;
   }
-  return root;
+  const mat=new h({map,side:2,toneMapped:false});
+  for(const side of [-1,1]) {
+    const geo=new we(), edge=side<0?0:1;
+    geo.setAttribute("position",new Ee(new Float32Array([
+      0,-.375,0,side*.5,-.375,0,side*.5,.375,0,0,.375,0
+    ]),3));
+    geo.setAttribute("uv",new Ee(new Float32Array([.5,0,edge,0,edge,1,.5,1]),2));
+    geo.setIndex([0,1,2,0,2,3]);
+    paper.add(new C(geo,mat));
+  }
+  return paper;
 }
+
 class HetavTechNews extends ou {
   constructor(d) {
     super(d);
-    this.root = new x();
-    this.root.name = "hetav-latest-tech-news";
-    this.phone = HetavPhone();
-    this.laptop = HetavLaptop();
-    this.root.add(this.phone, this.laptop.root);
-    const labels = ["BREAKING TECH", "NEW UPDATE", "TRENDING NOW"],
-      colors = [0x49e9ff, 0xa47aff, 0x61ffb0];
-    this.tiles = labels.map((text, i) => {
-      const node = HetavHeadline(text, colors[i]);
-      node.visible = false;
+    this.root=new x();
+    this.root.name="hetav-latest-tech-news";
+    this.phone=HetavPhone();
+    this.paper=hetavEdition();
+    this.paper.visible=false;
+    this.root.add(this.phone,this.paper);
+    // Seconds from the opening buzz. The first two hits are visual flinches.
+    this.tiles=[[1.02,.59],[1.66,.55],[2.57,1.06]].map(([launch,fly])=>{
+      const node=hetavDart();
+      node.visible=false;
       this.root.add(node);
-      return {
-        node,
-        from: new O(),
-        to: new O(),
-        launch: .73 + i * .19,
-        fly: .48 + i * .12,
-        released: false,
-        landed: false
-      };
+      return {launch,fly,node,from:new O(),to:new O(),released:false,landed:false,
+        trail:new SkillRibbon(this.root,0xffcc82,.028,.108)};
     });
-    this.pos = new O();
-    this.look = new O();
-    this.impact = false;
+    this.pos=new O();
+    this.look=new O();
+    this.impact=false;
     d.scene.add(this.root);
   }
-  parryOpen() {
-    return this.t > 1.66 - .27 * 2.52 / 5 && this.t < 1.66;
+  parryOpen() { return this.t>=3.36 && this.t<3.63; }
+  afterVisuals() {
+    if(this.phone.visible) this.d.casterRig.handWorld("r",this.phone.position);
   }
   step(dt) {
-    const d = this.d;
-    this.t = Math.min(2.52, this.t + dt * 2.52 / 5 + 1e-10);
-    const t = this.t,
-      s = d.caster,
-      target = d.target,
-      dir = s.facing || 1;
-    if (this.parried) {
+    const d=this.d, s=d.caster, target=d.target, dir=s.facing||1;
+    const old=this.t, t=this.t=Math.min(5,old+dt+1e-10);
+    if(this.parried) {
       this.parryBurst();
-      this.done = true;
+      this.done=true;
       return;
     }
-    const ease = x => {
-      x = Math.max(0, Math.min(1, x));
-      return x * x * (3 - 2 * x);
-    };
-    const idle = V(t, s.char.id);
-    const report = F(idle, {
-      lShF: 1.25,
-      lShO: .38,
-      lEl: 1.45,
-      lHand: .7,
-      rShF: 1.15,
-      rShO: .22,
-      rEl: 1.26,
-      rHand: .35,
-      spineF: .05,
-      headF: .18
+    if(old<.32 && t>=.32) d.audio.sfx?.("beep",.24,1.27);
+    const idle=V(t,s.char.id);
+    const read=skillBeat(t,.56,.42,.36);
+    const ready=skillEase(t/.43)*(1-skillEase((t-2.91)/.65));
+    const load=skillBeat(t,2.34,.37,.22);
+    const high=skillBeat(t,1.02,.16,.29);
+    const low=skillBeat(t,1.66,.15,.25);
+    const finish=skillBeat(t,2.57,.23,.51);
+    const snap=high+low+finish;
+    const follow=skillBeat(t,2.77,.19,.43);
+    const pose=F(idle,{
+      rShF:1.06+.63*high+.25*low+.54*finish-.51*load,
+      rShO:.18-.36*snap+.49*load+.38*follow,
+      rEl:1.41+.23*read-1.24*snap+.29*load,
+      rWr:.32*load-.63*snap,rWf:.27*read-.31*snap,rHand:.42,
+      lShF:.89+.32*read-.54*snap+.38*load,lEl:1.61-.43*finish,lHand:.68,
+      spineF:.05+.15*read+.16*finish-.11*load,spineT:.39*snap-.32*load,
+      headF:.32*read-.07*high+.10*low,headT:-.18*snap+.16*load
     });
-    const send = F(idle, {
-      rShF: 1.54,
-      rShO: -.20,
-      rEl: .12,
-      rHand: .24,
-      lShF: .88,
-      lEl: 1.2,
-      lHand: .8,
-      spineT: .38,
-      spineF: .16,
-      headF: .03
-    });
-    const pulse = Math.max(...this.tiles.map(b => Math.max(0, 1 - Math.abs(t - b.launch) / .13)));
-    this.casterPose = t < .6 ? I(idle, report, ease(t / .52)) : t < 1.30 ? I(report, send, ease(pulse)) : I(send, idle, ease((t - 1.30) / .62));
-    d.casterRig.handWorld("r", this.phone.position);
-    d.casterRig.handWorld("l", this.laptop.root.position);
-    this.phone.rotation.set(.08, dir * .22, -dir * .28);
-    this.laptop.root.rotation.set(.10, dir * .15, .1);
-    this.laptop.hinge.rotation.x = -1.16 + ease(t / .40) * .89;
-    this.laptop.root.visible = t < 1.68;
-    this.phone.visible = t < 1.38;
-    if (!this.impact) {
+    this.casterPose=I(idle,pose,ready);
+    skillStance(this.casterPose,.074*snap+.065*finish-.094*load,
+      .082*load+.052*low+.044*follow,.17*snap-.21*load);
+    this.phone.visible=t<3.2;
+    const flickKick=this.tiles.reduce((acc,b)=>acc+skillSpring(t-b.launch,34,11),0);
+    this.phone.scale.setScalar(skillEase(t/.27)*(1-skillEase((t-2.88)/.32)));
+    this.phone.rotation.set(.08-.28*snap-.22*flickKick,dir*(.25+.18*snap),dir*(.25*snap-.25-.14*read+.11*flickKick));
+    this.afterVisuals();
+    if(!this.impact) {
       this.settleTarget(dt);
-      this.targetPose = F(Kl(t, target.char.id), {
-        headF: -.15,
-        spineT: -.10
-      });
+      this.targetPose=I(V(t,target.char.id),skillBrace(t,target.char.id,this.tiles),skillEase((t-.92)/.54));
     } else {
-      this.targetPose = null;
-      if (target.state !== "frozen") target.update(et(), s.x);
+      this.targetPose=null;
+      if(target.state!=="frozen") target.update(et(),s.x);
     }
-    for (let i = 0; i < this.tiles.length; i++) {
-      const b = this.tiles[i],
-        node = b.node;
-      if (t < b.launch) continue;
-      if (!b.released) {
-        b.released = true;
+    for (let i=0;i<3;i++) {
+      const b=this.tiles[i], node=b.node;
+      if(t<b.launch) continue;
+      if(!b.released) {
+        b.released=true;
         b.from.copy(this.phone.position);
-        b.from.y += .10;
+        b.from.y+=.08;
         d.targetRig.chestWorld(b.to);
-        b.to.y += (i - 1) * .12;
-        b.to.z += .09;
+        b.to.y+=[.18,-.14,.14][i];
+        b.to.z+=.18;
         d.audio.whoosh();
-        d.fx.particles.emit(b.from, {
-          count: 11,
-          speed: 1.5,
-          color: 0x4ff8ff,
-          life: .31,
-          size: .033,
-          gravity: 1.0,
-          drag: 1.3
+      }
+      const rawU=(t-b.launch)/b.fly;
+      const u=Math.min(1,rawU);
+      const last=i===2;
+      const age=t-b.launch-b.fly;
+      const gravity=last?2.1:i===1?1.6:2.6;
+      // Subtle aerodynamic drag slows climb and speeds the nose-down dive while keeping exact arrival.
+      const progress=last?u*.80+.20*u*u:u;
+      const arc=skillBallistic(b.from,b.to,b.fly,progress,gravity);
+      const zCurve=Math.sin(Math.PI*progress)*(last?.52:.24);
+      const vz=Math.PI*Math.cos(Math.PI*progress)*(last?.52:.24)/b.fly;
+      const fold=last ? skillEase((u-.35)/.24) : 0;
+      if(u<1) {
+        node.position.set(arc.x,arc.y,arc.z+zCurve);
+        node.visible=fold<1;
+        const speedX=Math.max(.35,Math.abs(arc.vx));
+        const pitch=Math.atan2(arc.vy,speedX);
+        const bank=Math.max(-.48,Math.min(.48,vz*.24));
+        node.rotation.set(bank+(i===1?-1:1)*Math.sin(Math.PI*u)*.18,dir>0?0:Math.PI,pitch,"YZX");
+        node.scale.setScalar(skillEase(u/.14)*(1-fold)*(last?1.18:.86));
+      } else {
+        node.visible=!last && age<.30;
+        if(node.visible) {
+          const hit=skillRicochet(b.to,-dir*.95,1.2,i===1?-.75:.85,age,5.8,.08,.18,3.6);
+          node.position.set(hit.x,hit.y,hit.z);
+          node.rotation.set(age*5.4,dir>0?.3:Math.PI-.3,-age*(i===1?4.6:5.8),"YZX");
+          node.scale.setScalar(.86*(1-skillEase((age-.14)/.16)));
+        }
+      }
+      b.trail.sample(t,u<1 && node.visible?node.position:null);
+      if(last) {
+        this.paper.visible=fold>0 && age<.48;
+        const retreat=skillEase(age/.48);
+        const flutter=age>0?Math.sin(age*15)*.11*Math.exp(-age*2.2):0;
+        const dragDrop=age>0?Math.min(1.15,.55*age+.95*age*age):0;
+        this.paper.position.set(
+          (u<1?node.position.x:b.to.x)+dir*flutter*.42,
+          Math.max(.18,(u<1?node.position.y:b.to.y)-dragDrop),
+          (u<1?node.position.z:b.to.z)+.12+.28*skillEase((u-.72)/.27)+Math.abs(flutter)*.35
+        );
+        this.paper.rotation.z=dir*(.16*Math.sin(Math.PI*u)-.10*u-.48*retreat+flutter*2.1);
+        this.paper.scale.setScalar(fold*(.90+.21*Math.sin(Math.PI*u))*(1-skillEase((age-.26)/.22)));
+        const bend=(1-fold)*1.49+.12+.08*Math.sin(15*t)*(1+.7*(age>0?1:0));
+        this.paper.children.forEach((page,j)=>{
+          const sign=j?1:-1;
+          page.rotation.y=sign*(bend+retreat*1.6+flutter*1.4);
+          page.position.x=sign*retreat*(1.25+.18*Math.sin(age*9));
+          page.rotation.z=sign*retreat*(1.9+flutter*2.6);
         });
       }
-      const u = Math.min(1, (t - b.launch) / b.fly);
-      node.visible = u < 1;
-      if (node.visible) {
-        node.position.copy(b.from).lerp(b.to, u);
-        node.position.y += Math.sin(Math.PI * u) * (.26 + i * .11);
-        node.position.z += .24 * Math.sin(Math.PI * u);
-        node.rotation.set(-.12 * Math.sin(u * 7), dir * .20 * Math.sin(Math.PI * 2 * u), dir * (.38 - i * .23) * (1 - u));
-        node.scale.setScalar(.66 + .37 * ease(u / .34));
-      } else if (!b.landed) {
-        b.landed = true;
-        d.fx.particles.emit(b.to, {
-          count: i === 2 ? 34 : 15,
-          speed: i === 2 ? 4.6 : 2.25,
-          color: i === 2 ? 0x6beaff : 0xa47aff,
-          life: .50,
-          size: .053,
-          gravity: 2.8,
-          drag: 1.4
-        });
-        if (i === 2 && !this.impact) {
-          this.impact = true;
+      if(u===1 && !b.landed) {
+        b.landed=true;
+        d.fx.particles.emit(b.to,{count:last?22:7,speed:last?3.5:1.8,
+          color:0xffe2ac,life:.32,size:.043,gravity:4.3,drag:1.6});
+        if(last) {
+          this.impact=true;
+          this.landSuperHit(target.hp,dir,3,4.2);
           d.audio.thud();
-          d.fx.shockwave(b.to, 0x62eaff, .36, 1.27, true);
-          d.cam.shake(.23, .28);
-          d.popup("LATEST TECH NEWS!", this.v3.set(target.x, 2.72, .38), "#6beaff");
-          this.landSuperHit(target.hp, dir, 3, 4.2);
+          d.cam.shake(.21,.24);
+          d.fx.shockwave(b.to,0xffcc79,.24,1.05,true);
+        } else {
+          d.audio.sfx?.("button_clunk",.24,1.35-i*.22);
+          d.cam.shake(.045,.08);
         }
       }
     }
-    const mid = (s.x + target.x) / 2,
-      span = Math.abs(s.x - target.x);
-    d.cam.set(this.pos.set(mid - dir * .35, 2.13, Math.max(4.65, span * .93 + 3.3)), this.look.set(mid, 1.41, .12), 3, 45);
-    if (t >= 2.52) this.done = true;
+    const mid=(s.x+target.x)/2, span=Math.abs(s.x-target.x);
+    const intro=1-skillEase((t-.57)/.69);
+    const track=skillEase((t-2.49)/.76)*(1-skillEase((t-3.65)/.75));
+    const wide=Math.max(4.22,span*1.12+2.03);
+    const focus=mid+(s.x+dir*.27-mid)*intro+
+      (this.tiles[2].node.position.x-mid)*track;
+    d.cam.set(this.pos.set(focus-dir*(.31+.91*intro),1.79+.38*intro,
+      wide+(2.61-wide)*intro+(3.47-wide)*track),
+      this.look.set(focus,1.19+.11*intro+.55*track,.11),8,42);
+    if(t>=5) this.done=true;
   }
+
   dispose() {
     this.d.scene.remove(this.root);
     const geo = new Set(),
@@ -656,6 +687,12 @@ class ShadeEclipse extends ou {
     });
     this.shots = [1.15, 1.23, 1.29, 1.35, 1.69, 1.76, 1.82, 1.86, 2.24, 2.32, 2.39, 2.45];
     this.next = 0;
+    this.wakes = [this.blue, this.purple].map(color => {
+      const trail = new SkillRibbon(this.root, color, .093, .14);
+      this.owned.add(trail.mesh.geometry);
+      this.owned.add(trail.mesh.material);
+      return trail;
+    });
     d.scene.add(this.root);
   }
   parryOpen() {
@@ -704,8 +741,18 @@ class ShadeEclipse extends ou {
     const wind = .36 * ease(.69, 1.1) * (1 - dash);
     const skip = .78 * ease(1.46, 1.69) * (1 - ease(1.69, 1.87)) + .98 * ease(1.94, 2.21) * (1 - ease(2.21, 2.48));
     this.casterTf.x = mix(mix(home, dest, dash) - dir * (wind + skip), home, back);
-    this.casterTf.z = .17 * Math.sin(Math.PI * dash) + .2 * skip;
-    this.casterTf.yaw = dir * (Math.PI / 2 - .14);
+    // Zig-zag in depth with low ballistic micro-hops, then spring backwards and cushion on landing.
+    const weave = skillBeat(t, 1.68, .28, .19) - skillBeat(t, 2.19, .31, .29);
+    const dashHop = .085 * Math.sin(Math.PI * dash) + .055 * (skillBeat(t, 1.69, .18, .19) + skillBeat(t, 2.21, .20, .24));
+    const landDip = -.042 * skillSpring(t - 3.16, 28, 12);
+    this.casterTf.z = .31 * Math.sin(Math.PI * dash) + .37 * weave;
+    this.casterTf.y = Math.max(0, .32 * 4 * back * (1 - back) + dashHop + (t > 3.14 ? landDip : 0));
+    this.casterTf.yaw = dir * (Math.PI / 2 - .14 - .27 * weave);
+    for (let i = 0; i < this.wakes.length; i++) {
+      const active = t > 1.09 && t < 2.53 || t > 2.75 && t < 3.24;
+      const point = d.casterRig.handWorld(i ? "l" : "r", this.v2);
+      this.wakes[i].sample(t, active ? point : null);
+    }
     this.casterClip.time = t;
     this.casterClip.open = ease(.04, .26) * (1 - ease(.63, .92));
     this.veil.material.opacity = .91 * inky;
@@ -730,7 +777,7 @@ class ShadeEclipse extends ou {
       ghost.visible = age < 1;
       if (ghost.visible) {
         mat.opacity = .46 * (1 - age) ** 2;
-        ghost.position.x -= dt * 3.28 / 5 * dir * .51;
+        ghost.position.x -= dt * 3.28 / 5 * dir * .64 * Math.exp(-age * 2.6);
       }
     }
     this.slices.forEach(({
@@ -867,7 +914,7 @@ class KennethDroneSwarm extends ou {
     this.root=new x();this.root.name="kenneth-drone-swarm";
     this.drones=kennethColors.map((color,i)=>{
       const b=KennethToyDrone(color,i);this.root.add(b.g);b.g.visible=false;
-      return {...b,color,spawned:false};
+      return {...b,color};
     });
     this.focus=new O();this.camPos=new O();this.camLook=new O();
     this.hit=false;this.called=false;this.staged=false;
@@ -886,8 +933,8 @@ class KennethDroneSwarm extends ou {
     const gesture=F(base,{rShF:.85+1.01*point,rShO:.19,rEl:1.36-.95*point,rWf:-.09,rHand:.27,
       lShF:.79-.20*point,lShO:.25,lEl:1.29,lHand:.56,headF:-.14*rise,headT:.18,spineF:.08+.15*point});
     this.casterPose=I(base,gesture,rise*(1-recover));
-    if(!this.called&&t>.34){this.called=true;d.speech?.("caster","Up we go.");}
-    if(!this.staged&&t>2.27){this.staged=true;d.speech?.("caster","Sky Circuit, go!");d.audio.whoosh();}
+    if(!this.called&&t>.34){this.called=true;d.speech?.("caster","Sky Circuit, go!");}
+    if(!this.staged&&t>2.27){this.staged=true;d.audio.whoosh();}
     if(!this.hit){
       this.settleTarget(dt);
       this.targetPose=F(Kl(t,o.char.id),{headF:-.19,spineF:-.08-.10*point,lEl:1.53,rEl:1.56});
@@ -895,29 +942,59 @@ class KennethDroneSwarm extends ou {
       this.targetPose=null;
       if(o.state!=="frozen")o.update(et(),s.x);
     }
+    // Accelerate through contact. Continue at the same speed into the climb-out.
+    const span=Math.abs(this.targetX-this.origin);
+    const dronePos=(lane,pair,atT)=>{
+      const runAt=clamp((atT-2.27)/1.62);
+      const afterAt=Math.max(0,atT-3.89);
+      const travelAt=span*(runAt*runAt+2*afterAt/1.62)+6*afterAt*afterAt;
+      const pullAt=clamp((atT-3.89)/.75), pullS=pullAt*pullAt*(3-2*pullAt);
+      const launchAt=.18+.16*pair, appAt=clamp((atT-launchAt)/1.02), appS=appAt*appAt*(3-2*appAt);
+      const pitAt=clamp((atT-2.08-.07*pair)/.49), pitS=pitAt*pitAt*(3-2*pitAt);
+      const dvAt=clamp((atT-2.80-.09*pair)/(1.09-.09*pair)), dvS=dvAt*dvAt*(3-2*dvAt);
+      const hoverAt=.032*Math.sin(5*atT+(lane+2)*1.85)*(1-dvS);
+      const altAt=2.40-.14*pair*pair+hoverAt;
+      const pY=pair===0?this.focus.y:pair===1?2.16:.92;
+      const pZ=pair===0?this.focus.z+.22:pair===1?-.55:.57;
+      const cX=pair===0?(this.focus.x-this.targetX)*dvS:0;
+      return {
+        x:this.origin+dir*(travelAt+lane*(.77+.36*(1-appS)))+cX,
+        y:altAt+2.5*(1-appS)+.24*Math.sin(Math.PI*pitS)+(pY-altAt)*dvS+(2.8+.38*pair)*pullS,
+        z:-.18-1.25*(1-appS)+(pZ+.18)*dvS,
+        hover:hoverAt,pull:pullS
+      };
+    };
+    const pullUp=ease(3.89,4.64);
+    const run=clamp((t-2.27)/1.62);
+    if(!this.hit&&t>=2.8)d.targetRig.chestWorld(this.focus);
+    const dtVel=.04;
     for(let i=0;i<this.drones.length;i++){
-      const b=this.drones[i],rank=i-2,launch=.41+.125*i,sweepAt=2.23+.11*Math.abs(rank);
-      const climb=ease(launch,launch+.72),spread=ease(launch+.28,1.87),pass=ease(sweepAt,3.89+Math.abs(rank)*.043),exit=ease(3.89,4.79);
-      const curve=Math.sin(Math.PI*pass),hover=t*5.35+i*.89;
-      const fan=rank*.60*(.23+.77*spread)*(1-.56*pass);
-      const travel=this.origin+(this.targetX-this.origin)*pass;
-      b.g.visible=t>=launch&&t<4.85;
-      if(!b.g.visible)continue;
-      b.g.position.set(travel+dir*(fan+.19+.10*Math.sin(hover)+exit*(1.05+i*.22)),
-        1.02+climb*(.73+.15*Math.abs(rank))+.55*curve-.33*pass+exit*(.71+i*.11)+.059*Math.sin(hover),
-        .30+rank*.185*spread+.127*Math.cos(hover)+.27*curve+.42*exit);
-      b.g.rotation.set(-.11-.13*climb+.35*curve-.24*exit,
-        dir*(.22+.77*curve)+rank*.095*(1-pass),dir*(-.28*curve+.21*exit)+.105*Math.cos(hover));
-      const hero=i===2?1.10:1;
-      b.g.scale.setScalar(hero*(.44+.52*climb)*(1-.88*exit));
-      b.rotors.forEach((r,k)=>{r.rotation.y=(k%2?1:-1)*(t*34+i*.48+k*.21);});
-      if(!b.spawned){
-        b.spawned=true;
-        d.fx.particles.emit(b.g.position,{count:7,speed:1.1,color:b.color,life:.25,size:.027,gravity:.4,drag:1.5});
+      const {g,rotors}=this.drones[i],lane=i-2,pair=Math.abs(lane);
+      const launch=.18+.16*pair;
+      g.visible=t>launch&&t<4.95;
+      if(!g.visible)continue;
+      const cur=dronePos(lane,pair,t);
+      const prev=dronePos(lane,pair,t-dtVel);
+      const prev2=dronePos(lane,pair,t-dtVel*2);
+      const vx=(cur.x-prev.x)/dtVel, vz=(cur.z-prev.z)/dtVel;
+      const ax=((cur.x-prev.x)-(prev.x-prev2.x))/(dtVel*dtVel);
+      const az=((cur.z-prev.z)-(prev.z-prev2.z))/(dtVel*dtVel);
+      // Multirotors pitch into acceleration, bank into turns, and wobble briefly after grazing the target.
+      const gyroBump=pair===0?skillSpring(t-3.89,22,7.5):0;
+      const fwdPitch=Math.max(-.68,Math.min(.55,(ax*dir*.028)-.16*pullUp+.14*(t>2.27&&t<3.89?1:0)));
+      const latBank=Math.max(-.52,Math.min(.52,-az*.032+lane*.10*Math.sin(Math.PI*clamp((t-2.8)/1.1))));
+      const yawDir=Math.atan2(dir*vx*.15+dir*.9,vz*.45+.2);
+      g.position.set(cur.x,cur.y+.05*gyroBump,cur.z);
+      g.rotation.set(latBank+.22*gyroBump,dir*(.28+.85*ease(2.08+.07*pair,2.57+.07*pair))+yawDir*.08,dir*(fwdPitch-.30*gyroBump),"YXZ");
+      g.scale.setScalar(pair===0?.63:.54);
+      const thrust=(t>2.27?1.35:1)+Math.max(0,cur.pull)*.35;
+      for(let k=0;k<rotors.length;k++){
+        const spin=k===0||k===3?1:-1;
+        rotors[k].rotation.y=spin*(t*43*thrust+run*run*12+i*.48+k*.87);
       }
     }
     if(!this.hit&&before<3.89&&t>=3.89){
-      this.hit=true;d.targetRig.chestWorld(this.focus);
+      this.hit=true;
       d.audio.thud();d.fx.shockwave(this.focus,0x79e0d7,.35,1.35,true);
       d.fx.particles.emit(this.focus,{count:31,speed:4.1,color:0xffce88,life:.46,size:.040,gravity:2.4,drag:1.3});
       d.cam.shake(.20,.24);d.popup("DRONE SWARM!",this.focus.clone().set(o.x,2.65,.38),"#b4f2e3");
@@ -925,8 +1002,8 @@ class KennethDroneSwarm extends ou {
     }
     const mid=(this.origin+this.targetX)*.5,reveal=ease(1.48,2.52);
     const shot=this.origin+(mid-this.origin)*reveal;
-    d.cam.set(this.camPos.set(shot-dir*(.44-.13*point),2.05+.28*point,
-      3.63+reveal*Math.max(.97,Math.abs(this.targetX-this.origin)*.75)),this.camLook.set(shot,1.55+.25*point,.18),4,43);
+    d.cam.set(this.camPos.set(shot-dir*(.44-.13*point),2.86-.42*reveal,
+      3.84+reveal*Math.max(.97,span*.75)),this.camLook.set(shot,1.79-.28*reveal,.08),4,43);
     if(t>=5)this.done=true;
   }
   dispose(){
@@ -938,7 +1015,7 @@ class KennethDroneSwarm extends ou {
 }
 
 // Original gift-box props and a six-second, game-only cinematic.
-function AbhishekGift(color, ribbon) {
+function AbhishekGift(color, ribbon, index) {
   const box = new x();
   box.name = "abhishek-goodie";
   const paper = new E({
@@ -955,6 +1032,29 @@ function AbhishekGift(color, ribbon) {
     color: 0xfff4ca,
     roughness: .60
   });
+  if(index===1 || index===3){
+    box.name="abhishek-gift-phone";
+    const glass=new E({color:0x10203a,roughness:.26});
+    HetavPart(box,.195,.365,.031,paper);
+    HetavPart(box,.18,.35,.01,glass,0,0,.018);
+    HetavPart(box,.162,.315,.006,new E({color:index===1?0x47caca:0xff9572,emissive:index===1?0x103638:0x45150b}),0,0,.025);
+    HetavPart(box,.057,.012,.004,glass,0,.144,.03);
+    for(let j=0;j<6;j++)HetavPart(box,.034,.034,.004,j%2?paper:tag,(j%3-1)*.049,-.044-.048*Math.floor(j/3),.03);
+    HetavPart(box,.069,.006,.004,glass,0,-.14,.03);
+    for(let j=0;j<2;j++)HetavPart(box,.039,.039,.012,glass,-.06,.137-.05*j,-.02);
+    return box;
+  }
+  if(index===2){
+    box.name="abhishek-gift-headphones";
+    const band=new C(new pe(.148,.021,8,32,Math.PI),paper);
+    box.add(band);
+    for(const side of [-1,1]){
+      HetavPart(box,.034,.107,.037,trim,side*.148,-.038,0);
+      HetavPart(box,.08,.15,.108,paper,side*.134,-.085,0).rotation.z=-side*.19;
+      HetavPart(box,.035,.127,.109,trim,side*.091,-.083,0).rotation.z=-side*.19;
+    }
+    return box;
+  }
   HetavPart(box, .285, .243, .242, paper, 0, -.023, 0);
   HetavPart(box, .307, .058, .259, paper, 0, .119, 0);
   HetavPart(box, .061, .273, .010, trim, 0, .007, .124);
@@ -974,11 +1074,12 @@ class AbhishekAmbassador extends ou {
     this.root.name = "abhishek-ambassador";
     const slots = [[0xa63944, 0xffd879], [0x15765f, 0xffe7a0], [0x323a81, 0x87e6ff], [0xe4852b, 0xffedb0]];
     this.goods = slots.map(([color, ribbon], i) => {
-      const model = AbhishekGift(color, ribbon);
+      const model = AbhishekGift(color, ribbon,i);
       model.visible = false;
       this.root.add(model);
       return {
         model,
+        trail: new SkillRibbon(this.root, ribbon, .079, .31),
         ribbon,
         at: [1.24, 2.04, 2.86, 3.69][i],
         flight: [.76, .85, .85, 1.10][i],
@@ -1015,13 +1116,13 @@ class AbhishekAmbassador extends ou {
       };
     const idle = V(t, s.char.id);
     const present = F(idle, {
-      rShF: 1.64,
+      rShF: 1.06,
       rShO: .23,
-      rEl: 1.71,
+      rEl: 1.23,
       rHand: .64,
-      lShF: 1.27,
+      lShF: .81,
       lShO: .20,
-      lEl: 1.57,
+      lEl: 1.14,
       lHand: .53,
       spineF: .05,
       headF: .02
@@ -1049,14 +1150,21 @@ class AbhishekAmbassador extends ou {
       spineF: .15,
       headF: .15
     });
-    const pulse = Math.max(0, ...this.goods.map(g => smooth(1 - Math.abs(t - g.at) / .26)));
-    this.casterPose = t < .71 ? I(idle, present, smooth(t / .64)) : t < 4.37 ? I(present, toss, pulse) : I(I(present, flourish, smooth((t - 4.37) / .45)), idle, smooth((t - 5.15) / .72));
+    const pulse = Math.max(...this.goods.map(g => skillBeat(t, g.at - .045, .18, .37)));
+    const load = Math.max(...this.goods.map(g => skillBeat(t, g.at - .26, .24, .21)));
+    const finale = skillBeat(t, 4.92, .72, .90);
+    present.rShO += .42 * load;
+    present.spineT -= .31 * load;
+    toss.rWf = -.39;
+    toss.rShF += .33 * smooth((t - 3.20) / .44);
+    flourish.lShF += .55 * finale;
+    flourish.rShF += .37 * finale;
+    const display = I(I(present, toss, pulse), flourish, finale);
+    this.casterPose = I(idle, display, smooth(t / .64) * (1 - smooth((t - 5.15) / .72)));
+    skillStance(this.casterPose, .12 * pulse - .078 * load, .097 * load + .035 * pulse, .19 * pulse - .13 * load);
     if (!this.hit) {
       this.settleTarget(dt);
-      this.targetPose = F(Kl(t, o.char.id), {
-        headF: -.18,
-        spineT: -.09
-      });
+      this.targetPose = skillBrace(t, o.char.id, this.goods);
     } else {
       this.targetPose = null;
       if (o.state !== "frozen") o.update(et(), s.x);
@@ -1068,23 +1176,24 @@ class AbhishekAmbassador extends ou {
         g = b.model,
         last = i === this.goods.length - 1;
       if (t < b.at) {
-        const first = this.goods.findIndex(x => !x.released),
-          slot = i - Math.max(0, first);
-        g.visible = t >= .27 + i * .08;
+        // A continuous hand-off replaces the old one-frame teleport.
+        const previous = this.goods[i - 1];
+        const pass = previous ? smooth((t - previous.at - .22) / .32) : 1;
+        b.pass=pass;
+        const reveal = smooth((t - (previous?previous.at-.05:.21)) / .22);
+        g.visible = reveal > 0;
         if (g.visible) {
-          g.position.copy(slot === 0 ? this.v1 : this.v2);
-          g.position.y += .09 + slot * .105;
-          g.position.z += .07 + slot * .052;
-          g.rotation.set(.06, dir * .19, dir * (-.11 + slot * .14));
-          g.scale.setScalar(smooth((t - .21 - i * .08) / .29) * (.91 - .09 * slot));
+          g.position.copy(this.v2).lerp(this.v1, pass);
+          g.position.y += .145;
+          g.position.x+=dir*.055;
+          g.rotation.set(.06, dir * .19, -dir*.11);
+          g.scale.setScalar(reveal*.92);
         }
         continue;
       }
       if (!b.released) {
         b.released = true;
-        b.from.copy(this.v1);
-        b.from.y += .13;
-        b.from.z += .09;
+        b.from.copy(g.visible?g.position:this.v1);
         d.targetRig.chestWorld(b.to);
         b.to.y += i % 2 * .20 - .06;
         b.to.z += .14;
@@ -1100,34 +1209,55 @@ class AbhishekAmbassador extends ou {
         });
       }
       const u = clamp((t - b.at) / b.flight);
-      g.visible = u < 1;
-      if (g.visible) {
-        g.position.copy(b.from).lerp(b.to, u);
-        g.position.y += Math.sin(Math.PI * u) * (.44 + i * .13);
-        g.position.z += Math.sin(Math.PI * u) * (.24 + i * .04);
-        g.rotation.set(u * (3.8 + i * .45), dir * (.22 + u * 4.1), dir * (.28 - u * (3.6 + i * .20)));
-        g.scale.setScalar(.92 + smooth(u / .65) * .24);
-      } else if (!b.landed) {
-        b.landed = true;
-        d.fx.particles.emit(b.to, {
-          count: last ? 55 : 21,
-          speed: last ? 4.8 : 2.5,
-          color: b.ribbon,
-          life: last ? .80 : .55,
-          size: .058,
-          gravity: 3.0,
-          drag: 1.2
-        });
-        d.fx.shockwave(b.to, b.ribbon, last ? .36 : .15, last ? 1.45 : .62, true);
-        if (last && !this.hit) {
-          this.hit = true;
-          d.audio.thud();
-          d.cam.shake(.23, .29);
-          d.popup("AMBASSADOR KE SAMNE!", this.v3.set(o.x, 2.65, .41), "#ffe09e");
-          this.landSuperHit(o.hp, dir, 3.0, 4.25);
+      const bounceAge = t - b.at - b.flight;
+      g.visible = u < 1 || (b.landed && bounceAge < .46);
+      if (u < 1) {
+        const grav = [5.2, 6.0, 5.6, 4.4][i];
+        const arc = skillBallistic(b.from, b.to, b.flight, u, grav);
+        const zWave = Math.sin(Math.PI * u) * (i % 2 ? .28 : -.17);
+        const vz = Math.PI * Math.cos(Math.PI * u) * (i % 2 ? .28 : -.17) / b.flight;
+        b.vx = arc.vx; b.vy = arc.vy; b.vz = arc.vz + vz;
+        b.speed = Math.hypot(b.vx, b.vy, b.vz);
+        g.position.set(arc.x, arc.y, arc.z + zWave);
+        const pitch = Math.atan2(arc.vy, Math.max(.4, Math.abs(arc.vx)));
+        g.rotation.set(.06 + .16 * Math.sin(Math.PI * u), dir * (.19 + .42 * Math.sin(2 * Math.PI * u)), dir * (pitch * .28 - .11 - u * (i === 0 ? Math.PI * 1.9 : .69)));
+        g.scale.setScalar(.92 + smooth(u / .65) * (last ? .63 : .24));
+      } else {
+        if (!b.landed) {
+          b.landed = true;
+          b.rebound = {
+            x: -dir * (1.15 + i * .26),
+            y: 2.2 + i * .45,
+            z: (i % 2 ? 1.15 : -.85)
+          };
+          d.fx.particles.emit(b.to, {
+            count: last ? 55 : 21,
+            speed: last ? 4.8 : 2.5,
+            color: b.ribbon,
+            life: last ? .80 : .55,
+            size: .058,
+            gravity: 3.0,
+            drag: 1.2
+          });
+          d.fx.shockwave(b.to, b.ribbon, last ? .36 : .15, last ? 1.45 : .62, true);
+          if (last && !this.hit) {
+            this.hit = true;
+            d.audio.thud();
+            d.cam.shake(.23, .29);
+            d.popup("AMBASSADOR KE SAMNE!", this.v3.set(o.x, 2.65, .41), "#ffe09e");
+            this.landSuperHit(o.hp, dir, 3.0, 4.25);
+          }
         }
+        const hit = skillRicochet(b.to, b.rebound.x, b.rebound.y, b.rebound.z, bounceAge, 11.4, .09, .30, 1.9);
+        g.position.set(hit.x, hit.y, hit.z);
+        b.vx = hit.vx; b.vy = hit.vy; b.vz = hit.vz;
+        b.speed = Math.hypot(hit.vx, hit.vy, hit.vz);
+        const spinFade = hit.bounced ? Math.exp(-3.5 * hit.impactAge) : 1;
+        g.rotation.set(.06 + bounceAge * 3.4 * spinFade, dir * (.19 + bounceAge * 4.1 * spinFade), -dir * (bounceAge * (4.4 + i * .7) * spinFade));
+        g.scale.setScalar((last ? 1.55 : 1.16) * Math.max(.001, 1 - smooth((bounceAge - .30) / .16)));
       }
     }
+    for (const b of this.goods) b.trail.sample(t, b.released && !b.landed && b.model.visible ? b.model.position : null);
     const mid = (s.x + o.x) / 2,
       span = Math.abs(s.x - o.x),
       intro = 1 - smooth(t / 1.1);
@@ -1203,7 +1333,8 @@ function AryanLaptop() {
   });
   HetavPart(g, .48, .047, .297, shell, 0, 0, .058);
   const lid = new x();
-  lid.position.set(0, .029, -.083);
+  HetavPart(g,.43,.048,.032,shell,0,.046,-.083);
+  lid.position.set(0, .079, -.083);
   g.add(lid);
   HetavPart(lid, .478, .275, .029, shell, 0, .131, 0);
   HetavPart(lid, .430, .231, .012, board, 0, .132, .021);
@@ -1234,6 +1365,7 @@ class AryanClaudeMax extends ou {
     this.laptop = AryanLaptop();
     this.root.add(this.laptop.g);
     this.mark = AryanBurst();
+    this.trail = new SkillRibbon(this.root, 0xff9166, .11, .23);
     this.mark.g.visible = false;
     this.root.add(this.mark.g);
     this.ghosts = [AryanBurst(), AryanBurst()];
@@ -1274,15 +1406,16 @@ class AryanClaudeMax extends ou {
       tap = Math.sin(t * 31),
       tap2 = Math.sin(t * 29 + 1.5);
     const typing = t > .56 && t < 2.40;
+    // Carry the keyboard at rib height, below the face on either side.
     const work = F(rest, {
-      lShF: 1.23,
-      lShO: .19,
-      lEl: 1.37 + (typing ? .12 * tap : 0),
+      lShF: .82,
+      lShO: .17,
+      lEl: 1.17 + (typing ? .07 * tap : 0),
       lWf: .22,
       lHand: .49,
-      rShF: 1.27,
+      rShF: .84,
       rShO: .18,
-      rEl: 1.35 + (typing ? .13 * tap2 : 0),
+      rEl: 1.19 + (typing ? .11 * tap2 : 0),
       rWf: .24,
       rHand: .5,
       spineF: .13,
@@ -1293,47 +1426,70 @@ class AryanClaudeMax extends ou {
       rShO: .08,
       rEl: .45,
       rHand: .42,
-      lShF: 1.15,
-      lShO: .19,
-      lEl: 1.43,
+      lShF: .71,
+      lShO: .14,
+      lEl: 1.18,
+      lHand: .88,
       spineF: .10,
       spineT: .19,
       headF: -.06
     });
-    this.casterPose = t < .54 ? I(rest, work, ease(t / .52)) : t < 2.35 ? work : t < 3.26 ? I(work, send, ease((t - 2.35) / .44)) : I(send, rest, ease((t - 3.26) / 1.45));
-    d.casterRig.handWorld("r", this.v1);
-    d.casterRig.handWorld("l", this.v2);
+    const charge = skillBeat(t, 2.21, .92, .28);
+    const cast = ease((t - 2.21) / .25) * (1 - ease((t - 3.51) / .82));
+    const ready = ease(t / .52) * (1 - ease((t - 3.84) / .89));
+    work.rShO += .12 * charge;
+    work.rEl += .16 * charge;
+    work.spineT -= .13 * charge;
+    work.headF -= .09 * charge;
+    send.rEl -= .31 * skillBeat(t, 2.48, .21, .35);
+    send.rWr = -.49;
+    send.rShF += .31 * skillBeat(t, 3.07, .59, .62);
+    send.spineF += .13 * skillBeat(t, 2.51, .16, .47);
+    this.casterPose = I(rest, I(work, send, cast), ready);
+    skillStance(this.casterPose, .106 * cast - .079 * charge, .11 * charge + .037 * cast, .19 * cast - .13 * charge);
     const l = this.laptop;
-    l.g.position.copy(this.v1).lerp(this.v2, .50);
-    l.g.position.y -= .07;
-    l.g.position.z += .10;
-    l.g.rotation.set(-.095, dir * .29, .04 * dir);
+    // Support the base with one palm. Give the hinge a crisp spring settle and kick back on launch.
+    const carry=.49-.09*cast;
+    const launchRecoil=skillSpring(t-2.48,26,9.5);
+    l.g.position.set(s.x+dir*(carry-.036*launchRecoil),1.15-.09*charge-.17*cast-.016*Math.abs(launchRecoil),.13);
+    l.g.rotation.set(-.04+.11*launchRecoil,-dir*(Math.PI/2+.25),0,"YXZ");
     l.g.scale.setScalar(Math.max(.001, ease(t / .43) * (1 - ease((t - 4.19) / .57))));
     l.g.visible = t < 4.76;
-    l.lid.rotation.x = -1.48 + ease((t - .10) / .49) * 1.25 - ease((t - 4.10) / .53) * 1.19;
-    l.mark.g.rotation.z = t * .32;
-    l.mark.g.scale.setScalar(.19 + (typing ? Math.max(0, tap) * .027 : 0));
-    const beat = Math.floor((t - .56) * 15);
+    const openSpring=skillSettle(t-.17,15,6.8);
+    const closeEase=1-ease((t-4.02)/.47);
+    l.lid.rotation.x = Math.PI/2-(Math.PI/2+.22)*openSpring*closeEase-.09*launchRecoil;
+    l.mark.g.rotation.z = t * .32 + 3.4 * ease((t - 1.32) / 1.16);
+    l.mark.g.scale.setScalar(.19 + .13 * charge + (typing ? Math.max(0, tap) * .027 : 0));
+    const beat = Math.floor((t - .56) * 7);
     if (typing && beat !== this.keyBeat) {
       this.typed = true;
       this.keyBeat = beat;
     }
-    for (let i = 0; i < l.keys.length; i++) l.keys[i].material = typing && (i === (beat * 5 + 3) % 21 || i === (beat * 3 + 13) % 21) ? l.active : l.keycap;
+    this.press=typing?Math.pow(Math.sin(Math.PI*(t-.56)*7),2)*(1+.18*skillSpring((t-.56)*7-beat,18,6)):0;
+    const keyAt=n=>7*(1+n%2)+[3,4,3,2,3,2][n%6];
+    this.keyIndex=keyAt(Math.max(0,beat));
+    const phase=(t-.56)*7-beat;
+    this.neighborKey=keyAt(Math.max(0,beat+(phase<.5?-1:1)));
+    this.keyTravel=.5*ease(Math.abs(phase-.5)*2);
+    for (let i=0;i<l.keys.length;i++) {
+      const depth=i===this.keyIndex?this.press:0;
+      l.keys[i].material=depth>.45?l.active:l.keycap;
+      l.keys[i].position.y=.028-.004*depth;
+    }
     if (!this.hit) {
       this.settleTarget(dt);
-      this.targetPose = F(Kl(t, o.char.id), {
-        headF: -.17,
-        spineT: -.12
-      });
+      const shield = skillBeat(t, 3.68, .67, .17);
+      this.targetPose = skillStance(F(Kl(t, o.char.id), {
+        headF: -.17 - .21 * cast, spineT: -.12 - .25 * shield,
+        lShF: .8 + .86 * shield, rShF: .9 + .57 * shield
+      }), -.074 * shield, .065 * shield, -.11 * shield);
     } else {
       this.targetPose = null;
       if (o.state !== "frozen") o.update(et(), s.x);
     }
     if (t >= 2.48 && !this.released) {
       this.released = true;
-      l.lid.getWorldPosition(this.from);
-      this.from.y += .18;
-      this.from.z += .07;
+      l.mark.g.getWorldPosition(this.from);
       d.targetRig.chestWorld(this.to);
       this.to.y += .08;
       this.to.z += .17;
@@ -1355,16 +1511,18 @@ class AryanClaudeMax extends ou {
           p = ease(u);
         v.g.visible = raw >= 0 && raw < 1;
         if (!v.g.visible) return;
-        v.g.position.copy(this.from).lerp(this.to, p);
-        v.g.position.y += Math.sin(Math.PI * p) * .58;
-        v.g.position.z += Math.sin(Math.PI * p) * (.24 + lag);
-        v.g.rotation.set(.13 * Math.sin(p * 7), dir * .35 * Math.sin(p * 7), dir * (t * 2.4 + lag));
+        const arc = skillBallistic(this.from, this.to, 1.27, p, 3.2);
+        const orbit = lag ? (lag > .15 ? -1 : 1) * Math.sin(Math.PI * u) * .34 : 0;
+        v.g.position.set(arc.x, arc.y + orbit * Math.sin(u * 8), arc.z + Math.sin(Math.PI * u) * .22 + orbit * Math.cos(u * 8));
+        const tilt = Math.atan2(arc.vy, Math.max(.4, Math.abs(arc.vx))) * .22;
+        v.g.rotation.set(.13 * Math.sin(p * 7) + tilt, dir * .35 * Math.sin(p * 7), dir * (u * 2.4 + 4.4 * u * u + lag));
         v.g.scale.setScalar((.20 + .84 * ease(u / .39)) * shrink * (1 - .61 * ease((u - .88) / .12)));
-        v.arms.forEach((a, i) => a.scale.x = .90 + .20 * Math.sin(t * 11 + i * .65));
+        v.arms.forEach((a, i) => a.scale.x = .90 + .20 * Math.sin(t * 11 + i * .65) + .41 * skillBeat(u, .81, .32, .17));
       };
       show(this.mark, 0, 1.04);
       this.ghosts.forEach((v, i) => show(v, .10 + i * .12, .61 - i * .19));
     }
+    this.trail.sample(t, this.mark.g.visible ? this.mark.g.position : null);
     if (!this.hit && t >= 3.75) {
       this.hit = true;
       d.audio.thud();
@@ -1385,7 +1543,8 @@ class AryanClaudeMax extends ou {
     const mid = (s.x + o.x) / 2,
       span = Math.abs(o.x - s.x),
       zoom = 1 - ease((t - 1.90) / .88);
-    d.cam.set(this.eye.set(mid - dir * (.25 + zoom * .64), 2.27 + zoom * .17, Math.max(4.55, span * .93 + 3.23) - zoom * .46), this.aim.set(mid - dir * zoom * .46, 1.43, .16), 3, 43);
+    const focus=mid+(s.x+dir*.26-mid)*zoom;
+    d.cam.set(this.eye.set(focus-dir*(.25+1.36*zoom),2.27,2.85+(1-zoom)*Math.max(1.7,span*.94)),this.aim.set(focus,1.32,.10),6,43);
     if (t >= 5) this.done = true;
   }
   dispose() {
@@ -1427,6 +1586,9 @@ function TusharCallPhone() {
     emissiveIntensity: .90
   });
   HetavPart(g, .105, .199, .030, dark);
+  HetavPart(g,.109,.203,.009,edge,0,0,-.018);
+  HetavPart(g,.044,.055,.006,dark,.026,.065,-.025);
+  for(const y of [.054,.076])HetavPart(g,.014,.014,.005,screen,.027,y,-.031);
   HetavPart(g, .093, .183, .013, edge, 0, 0, .015);
   HetavPart(g, .083, .164, .009, screen, 0, 0, .024);
   HetavPart(g, .054, .014, .006, led, 0, .037, .031);
@@ -1554,10 +1716,10 @@ class TusharJoshuaAttack extends ou {
     const idle = V(t, s.char.id),
       talk = Math.sin(t * 14);
     const call = F(idle, {
-      rShF: 1.34,
-      rShO: .25,
-      rShT: .79,
-      rEl: 2.30,
+      rShF: 1.41,
+      rShO: -.02,
+      rShT: -.72,
+      rEl: 2.23,
       rHand: .67,
       rWf: -.48,
       lShF: .62,
@@ -1578,37 +1740,51 @@ class TusharJoshuaAttack extends ou {
       spineF: .17,
       headF: -.10
     });
-    const pulse = Math.max(0, ...this.words.map(b => ease(1 - Math.abs(t - b.at) / .33)));
+    const first = skillBeat(t, 1.61, .20, .41);
+    const second = skillBeat(t, 2.56, .22, .67);
+    const inhale = skillBeat(t, 1.35, .46, .26) + skillBeat(t, 2.29, .28, .27);
+    const recoil = skillSpring(t - 1.64, 24, 9.5) + 1.25 * skillSpring(t - 2.59, 22, 8.5);
+    const pulse = first + second;
     const liveCall = I(call, shout, pulse);
-    liveCall.rShF += talk * .045;
-    liveCall.headF += talk * .031;
+    liveCall.spineF += .13 * second - .24 * inhale - .07 * recoil;
+    liveCall.headS -= .19 * inhale;
+    liveCall.lShO += .56 * second + .25 * inhale;
+    liveCall.lShF += .35 * second;
+    liveCall.lWr = .52 * pulse;
+    liveCall.rShF += talk * .045 + .035 * recoil;
+    liveCall.headF += talk * .031 - .06 * recoil;
     this.calling = t >= .46 && t < 3.62;
-    this.casterPose = t < .59 ? I(idle, liveCall, ease(t / .58)) : t < 3.66 ? liveCall : I(liveCall, idle, ease((t - 3.66) / 1.03));
+    this.casterPose = I(idle, liveCall, ease(t / .58) * (1 - ease((t - 3.66) / 1.03)));
+    skillStance(this.casterPose, .09 * first + .137 * second - .07 * inhale - .03 * recoil,
+      .07 * inhale + .044 * pulse, .14 * pulse - .10 * inhale);
     d.casterRig.handWorld("r", this.v1);
     if (d.casterRig.headWorld) d.casterRig.headWorld(this.head);else this.head.copy(this.v1).add(new O(-dir * .08, .19, 0));
     const phone = this.phone.g;
-    phone.position.copy(this.v1).lerp(this.head, ease(t / .60) * .32);
-    phone.position.z += .075;
-    phone.rotation.set(-.09, dir * .24, -dir * (.26 - .12 * ease(t / .63)));
+    phone.position.copy(this.v1);
+    phone.position.x += .011 * recoil;
+    phone.position.y += .048;
+    phone.position.z += dir * .025;
+    phone.rotation.set(-.09 + .08 * recoil, dir * .24, -dir * (.26 - .12 * ease(t / .63) - .07 * recoil));
     phone.visible = t < 4.34;
     phone.scale.setScalar(Math.max(.001, ease(t / .26) * (1 - ease((t - 3.88) / .46))));
     this.phone.led.emissiveIntensity = this.calling ? .67 + Math.abs(talk) * .72 : .38;
     for (const r of this.rings) {
-      const cycle = Math.max(0, t - .51 + r.i * .24),
-        u = cycle % 1.05 / 1.05;
-      r.g.visible = this.calling && t < 1.64;
-      r.g.position.copy(phone.position);
-      r.g.position.y += .10;
+      // The phone rings become pressure waves on each shout.
+      const voice = t >= 1.64;
+      const age = t - (t >= 2.59 ? 2.59 : 1.64) - r.i * .095;
+      const u = voice ? clamp(age / .79) : ((t - .46 + r.i * .24) % 1.05) / 1.05;
+      r.g.visible = this.calling && (!voice || age > 0 && u < 1);
+      r.g.position.copy(voice ? this.head : phone.position);
+      r.g.position.x += voice ? dir * (.13 + u * .68) : 0;
+      r.g.position.y += voice ? -.06 : .10;
       r.g.position.z += .06;
-      r.g.scale.setScalar(.75 + u * 1.56);
-      r.m.opacity = (1 - u) * .47;
+      r.g.rotation.y = voice ? dir * 1.08 : 0;
+      r.g.scale.setScalar(voice ? .62 + u * 4.65 : .75 + u * 1.56);
+      r.m.opacity = voice ? .71 * Math.sin(Math.PI * u) : (1 - u) * .47;
     }
     if (!this.hit) {
       this.settleTarget(dt);
-      this.targetPose = F(Kl(t, o.char.id), {
-        headF: -.16,
-        spineS: -.07
-      });
+      this.targetPose = skillBrace(t, o.char.id, this.words);
     } else {
       this.targetPose = null;
       if (o.state !== "frozen") o.update(et(), s.x);
@@ -1638,41 +1814,51 @@ class TusharJoshuaAttack extends ou {
         });
       }
       const u = clamp((t - b.at) / b.flight),
-        p = ease(u),
+        age = t - b.at - b.flight,
         g = b.g;
-      g.visible = u < 1;
-      if (g.visible) {
-        g.position.copy(b.from).lerp(b.to, p);
-        g.position.y += Math.sin(Math.PI * p) * (.37 + i * .15);
-        g.position.z += Math.sin(Math.PI * p) * (.27 + i * .08);
-        g.rotation.set(.03, dir * .16 * Math.sin(p * 6), dir * (.13 - .22 * p) + Math.sin(t * 11) * .04);
-        g.scale.setScalar((.51 + ease(p / .37) * (.77 + i * .29)) * (1 - .32 * ease((p - .9) / .1)));
-      } else if (!b.landed) {
-        b.landed = true;
-        const color = i ? 0xffd393 : 0x89f8e9;
-        d.fx.particles.emit(b.to, {
-          count: i ? 38 : 17,
-          speed: i ? 4.2 : 2.4,
-          color,
-          life: .53,
-          size: .058,
-          gravity: 2.6,
-          drag: 1.4
-        });
-        d.fx.shockwave(b.to, color, last ? .32 : .17, last ? 1.35 : .72, true);
-        if (last && !this.hit) {
-          this.hit = true;
-          d.audio.thud();
-          d.cam.shake(.2, .25);
-          d.popup("JOSHUA ATTACK!", this.v3.set(o.x, 2.68, .4), "#ffeead");
-          this.landSuperHit(o.hp, dir, 3, 4.15);
+      g.visible = u < 1 || (b.landed && age < .28);
+      if (u < 1) {
+        const arc = skillBallistic(b.from, b.to, b.flight, u, 3.2 + i * .4);
+        g.position.set(arc.x, arc.y, arc.z + Math.sin(Math.PI * u) * (.23 + i * .08));
+        const tilt = Math.atan2(arc.vy, Math.max(.4, Math.abs(arc.vx))) * .22;
+        g.rotation.set(.03, dir * .14 * Math.sin(u * 6), dir * (tilt - .14 * u) + Math.sin(t * 11) * .03);
+        const speedPop = Math.min(.24, Math.abs(arc.vy) * .05);
+        const size = (.16 + skillSettle(u * 4.5, 14, 6) * (.74 + i * .18));
+        g.scale.set(size * (1 + speedPop), size * (1 - speedPop * .5 + .16 * skillBeat(u, .26, .15, .28)), size);
+      } else {
+        if (!b.landed) {
+          b.landed = true;
+          const color = i ? 0xffd393 : 0x89f8e9;
+          d.fx.particles.emit(b.to, {
+            count: i ? 38 : 17,
+            speed: i ? 4.2 : 2.4,
+            color,
+            life: .53,
+            size: .058,
+            gravity: 2.6,
+            drag: 1.4
+          });
+          d.fx.shockwave(b.to, color, last ? .32 : .17, last ? 1.35 : .72, true);
+          if (last && !this.hit) {
+            this.hit = true;
+            d.audio.thud();
+            d.cam.shake(.2, .25);
+            d.popup("JOSHUA ATTACK!", this.v3.set(o.x, 2.68, .4), "#ffeead");
+            this.landSuperHit(o.hp, dir, 3, 4.15);
+          }
         }
+        const hit = skillRicochet(b.to, -dir * .75, 1.35, .65, age, 9.5, .22, .25, 2.8);
+        g.position.set(hit.x, hit.y, hit.z);
+        g.rotation.set(age * 2.2, dir * .3 * age, -dir * age * 1.9);
+        const fade = Math.max(.001, 1 - ease(age / .28));
+        g.scale.set((.9 + i * .18) * (1 + .28 * age), (.9 + i * .18) * fade, (.9 + i * .18) * fade);
       }
     }
     const mid = (s.x + o.x) / 2,
       span = Math.abs(s.x - o.x),
       focus = 1 - ease((t - .97) / 1.31);
-    d.cam.set(this.camera.set(mid - dir * (.25 + focus * .53), 2.11 + focus * .17, Math.max(4.64, span * .94 + 3.27) - focus * .4), this.look.set(mid - dir * focus * .45, 1.46, .16), 3, 44);
+    const center=mid+(s.x+dir*.19-mid)*focus;
+    d.cam.set(this.camera.set(center+dir*(.84*focus-.2),2.11-.28*focus,2.61+(1-focus)*Math.max(2.03,span*.97)),this.look.set(center,1.46,.16),6,44);
     if (t >= 5) this.done = true;
   }
   dispose() {
@@ -2039,6 +2225,8 @@ class DhruvEncore extends ou {
     this.root = new x();
     this.root.name = "dhruv-encore";
     this.mic = DhruvMic();
+    this.micUp = new O(0, 1, 0);
+    this.micAim = new O();
     this.root.add(this.mic);
     this.floor = new x();
     this.floor.name = "dhruv-concert-floor";
@@ -2140,11 +2328,11 @@ class DhruvEncore extends ou {
       lift = ease(t / .54),
       fall = ease((t - 4.07) / .86);
     const singing = F(idle, {
-      rShF: 1.35,
-      rShO: .15,
-      rShT: .43,
-      rEl: 2.11,
-      rHand: .73,
+      rShF: 1.14,
+      rShO: -.24,
+      rShT: -.82,
+      rEl: 1.64,
+      rHand: .32,
       rWf: -.37,
       lShF: .81 + .62 * crescendo,
       lShO: .46,
@@ -2156,14 +2344,30 @@ class DhruvEncore extends ou {
       headT: .20,
       headS: -.09 + .027 * Math.sin(t * 12)
     });
-    this.casterPose = I(idle, singing, lift * (1 - fall));
+    const sway = Math.sin((t - .35) * Math.PI * 2.5);
+    const sing = lift * (1 - fall);
+    const accent = Math.max(...this.waves.map(b => skillBeat(t, b.at, .21, .40)));
+    const high = skillBeat(t, 3.79, .94, .59);
+    singing.lShF += .47 * accent + .72 * high;
+    singing.lShO += .26 * sway + .31 * high;
+    singing.lWr = -.38 * accent;
+    singing.headF -= .15 * high;
+    singing.spineS = .13 * sway;
+    singing.spineF += .13 * accent - .14 * high;
+    this.casterPose = I(idle, singing, sing);
+    skillStance(this.casterPose, sing * (.071 * sway - .075 * high),
+      sing * (.038 * (1 - sway) + .043 * accent), .14 * sway * sing);
     d.casterRig.handWorld("r", this.v1);
     if (d.casterRig.headWorld) d.casterRig.headWorld(this.head);else this.head.copy(this.v1).add(new O(-dir * .07, .14, 0));
-    this.mic.position.copy(this.v1).lerp(this.head, .25 * lift * (1 - fall));
-    this.mic.position.y += .026;
-    this.mic.position.z += .056;
-    this.mic.rotation.set(.25, dir * .22, -dir * (.33 + crescendo * .26));
-    this.mic.scale.setScalar(Math.max(.001, ease(t / .23) * (1 - ease((t - 4.46) / .44))));
+    // Anchor the grip to the hand, steering the grille toward the mouth
+    // through the singer's head tilts and side-to-side weight transfers.
+    this.mic.position.copy(this.v1);
+    this.micAim.copy(this.head);
+    this.micAim.x += dir * .115;
+    this.micAim.y -= .045;
+    this.micAim.sub(this.mic.position).normalize();
+    this.mic.quaternion.setFromUnitVectors(this.micUp, this.micAim);
+    this.mic.scale.setScalar(Math.max(.001, 1.32 * ease(t / .23) * (1 - ease((t - 4.46) / .44))));
     this.mic.visible = t < 4.90;
     const show = ease(t / .63) * (1 - ease((t - 4.34) / .56));
     this.floor.position.set(s.x, .022, .06);
@@ -2171,33 +2375,45 @@ class DhruvEncore extends ou {
       rim,
       mat
     }, i) => {
-      mat.opacity = show * (.35 + .16 * Math.sin(t * 9 - i * .78));
-      rim.scale.setScalar(1 + .08 * Math.sin(t * 6 + i) + crescendo * .24);
+      mat.opacity = show * (.31 + .13 * Math.sin(t * 9 - i * .78) + .21 * accent);
+      rim.scale.setScalar(1 + .08 * Math.sin(t * 6 + i) + crescendo * .24 + .19 * accent);
     });
     const center = (s.x + o.x) * .5;
     this.equalizer.position.set(center, .40, -.74);
+    this.barLevels ??= new Float32Array(this.bars.length).fill(.54);
+    this.barVel ??= new Float32Array(this.bars.length);
     this.bars.forEach(({
       g,
       m
     }, i) => {
-      const h = .54 + Math.abs(Math.sin(t * (7 + i % 3) + i * .68)) * (1.35 + crescendo * 1.04);
+      const targetH = .48 + Math.abs(Math.sin(t * (7 + i % 3) + i * .68)) * (1.35 + crescendo * 1.04 + accent * .98);
+      if (targetH > this.barLevels[i]) {
+        // Fast attack upward on audio peaks, smooth gravity decay downward.
+        this.barLevels[i] += (targetH - this.barLevels[i]) * Math.min(1, dt * 18);
+        this.barVel[i] = 0;
+      } else {
+        this.barVel[i] += dt * 7.8;
+        this.barLevels[i] = Math.max(targetH, this.barLevels[i] - this.barVel[i] * dt);
+      }
+      const h = this.barLevels[i];
       g.scale.y = h;
       g.position.y = h * .087;
       m.opacity = show * (.40 + crescendo * .19);
     });
     this.notes.forEach((n, i) => {
       const p = (t * .57 + i / 6) % 1;
-      n.visible = t > .63 && t < 4.42;
-      n.position.set(s.x + dir * (.14 + p * .87) + Math.cos(p * 6 + i) * .27, 1.31 + p * .96, .25 + Math.sin(i + t * 2) * .21);
-      n.rotation.z = Math.sin(i + t * 3.0) * .27;
-      n.scale.setScalar(.19 + Math.sin(Math.PI * p) * .48);
+      const drift = ease((t - .47) / .34) * (1 - ease((t - 4.02) / .45));
+      n.visible = drift > 0;
+      const swirl = p * 7.2 + i * 1.3;
+      const radius = .16 + .24 * p + .14 * accent;
+      n.position.set(s.x + dir * (.14 + p * .82 + .34 * high) + Math.cos(swirl) * radius,
+        1.25 + p * 1.28 + .16 * accent + .06 * Math.sin(swirl * 2), .25 + Math.sin(swirl) * radius * .72);
+      n.rotation.z = Math.sin(swirl) * .35;
+      n.scale.setScalar(drift * Math.sin(Math.PI * p) * (.74 + .24 * accent));
     });
     if (!this.hit) {
       this.settleTarget(dt);
-      this.targetPose = F(Kl(t, o.char.id), {
-        headF: -.15,
-        spineS: -dir * .08
-      });
+      this.targetPose = skillBrace(t, o.char.id, this.waves);
     } else {
       this.targetPose = null;
       if (o.state !== "frozen") o.update(et(), s.x);
@@ -2217,36 +2433,43 @@ class DhruvEncore extends ou {
         b.to.z += .18;
       }
       const u = cap((t - b.at) / b.flight),
+        age = t - b.at - b.flight,
         p = ease(u);
-      b.g.visible = u < 1;
-      if (b.g.visible) {
-        b.g.position.copy(b.from).lerp(b.to, p);
-        b.g.position.y += Math.sin(Math.PI * p) * (.20 + i * .14);
-        b.g.position.z += Math.sin(Math.PI * p) * .22;
+      b.g.visible = u < 1 || (b.landed && age < .34);
+      if (u < 1) {
+        const arc = skillBallistic(b.from, b.to, b.flight, p, 3.0 + i * .5);
+        b.g.position.set(arc.x, arc.y, arc.z + Math.sin(Math.PI * p) * .20);
         b.g.rotation.set(.1 * Math.sin(t * 5), dir * (.45 + .41 * p), dir * (.10 + .26 * p + i * .20));
-        b.g.scale.setScalar((.56 + 1.3 * ease(p / .62)) * b.strength * (1 - .46 * ease((p - .88) / .12)));
-        b.m.opacity = .84 * (1 - .41 * p);
-        b.thin.opacity = .53 * (1 - .45 * p);
+        b.g.scale.setScalar((.56 + 1.3 * ease(p / .62)) * b.strength);
+        b.m.opacity = .84 * (1 - .25 * p);
+        b.thin.opacity = .53 * (1 - .30 * p);
         b.note.rotation.z = dir * .47 * Math.sin(t * 4);
-      } else if (!b.landed) {
-        b.landed = true;
-        d.fx.particles.emit(b.to, {
-          count: last ? 38 : 13,
-          speed: last ? 4 : 1.8,
-          color: b.color,
-          life: .55,
-          size: .052,
-          gravity: 1.8,
-          drag: 1.4
-        });
-        d.fx.shockwave(b.to, b.color, last ? .31 : .15, last ? 1.47 : .67, true);
-        if (last && !this.hit) {
-          this.hit = true;
-          d.audio.thud();
-          d.cam.shake(.20, .25);
-          d.popup("HIGH NOTE ENCORE!", this.v3.set(o.x, 2.65, .42), "#ffd098");
-          this.landSuperHit(o.hp, dir, 3.0, 4.22);
+      } else {
+        if (!b.landed) {
+          b.landed = true;
+          d.fx.particles.emit(b.to, {
+            count: last ? 38 : 13,
+            speed: last ? 4 : 1.8,
+            color: b.color,
+            life: .55,
+            size: .052,
+            gravity: 1.8,
+            drag: 1.4
+          });
+          d.fx.shockwave(b.to, b.color, last ? .31 : .15, last ? 1.47 : .67, true);
+          if (last && !this.hit) {
+            this.hit = true;
+            d.audio.thud();
+            d.cam.shake(.20, .25);
+            d.popup("HIGH NOTE ENCORE!", this.v3.set(o.x, 2.65, .42), "#ffd098");
+            this.landSuperHit(o.hp, dir, 3.0, 4.22);
+          }
         }
+        const expand = ease(age / .34);
+        b.g.position.copy(b.to);
+        b.g.scale.setScalar(b.strength * (1.86 + expand * 1.15));
+        b.m.opacity = .63 * (1 - expand) ** 2;
+        b.thin.opacity = .37 * (1 - expand) ** 2;
       }
     }
     const span = Math.abs(s.x - o.x),
@@ -2270,121 +2493,6 @@ class DhruvEncore extends ou {
 function dHrStop(audio) {
   const decoded = audio.clipBuffers?.get(DHRUV_SCORE);
   if (audio.clip?.src?.includes(DHRUV_SCORE) || decoded && audio.bufClip?.src?.buffer === decoded) audio.stopClip?.(.16);
-}
-// Stylized in-game hatchback. The visual is only a cinematic prop.
-function sarthakHatchback() {
-  const car = new x(), wheels = [];
-  car.name = "sarthak-maruti-800";
-  const body = new E({color:0x62a79d, roughness:.51, metalness:.12});
-  const dark = new E({color:0x212932, roughness:.8});
-  const glass = new E({color:0x415e79, roughness:.28, metalness:.16});
-  const trim = new E({color:0xdbd6c5, roughness:.42, metalness:.23});
-  const head = new E({color:0xffebbe, emissive:0xffcf6b, emissiveIntensity:.26});
-  const tail = new E({color:0xcd5439, emissive:0xb22413, emissiveIntensity:.20});
-  const box = (w,h,l,m,a,b,c) => {
-    const mesh = new C(new T(w,h,l),m);
-    mesh.position.set(a,b,c);
-    car.add(mesh);
-    return mesh;
-  };
-  box(1.97,.30,.85,body,0,.31,0);
-  box(.64,.10,.80,body,.66,.49,0);
-  box(1.01,.30,.72,glass,-.20,.626,0);
-  box(.98,.095,.69,body,-.22,.785,0);
-  for (const side of [-1,1]) {
-    box(.039,.27,.029,body,-.19,.641,side*.365);
-    box(.089,.033,.035,trim,-.26,.485,side*.437);
-    box(.035,.104,.155,head,.994,.414,side*.299);
-    box(.035,.101,.125,tail,-.994,.421,side*.322);
-    for (const axle of [-.65,.65]) {
-      const wheel = new x();
-      wheel.position.set(axle,.191,side*.427);
-      const tire = new C(new D(.189,.189,.122,18),dark);
-      const hub = new C(new D(.102,.102,.128,12),trim);
-      tire.rotation.x=hub.rotation.x=Math.PI/2;
-      wheel.add(tire,hub);car.add(wheel);wheels.push(wheel);
-      for (const q of [-1,1]) {
-        const spoke = new C(new T(.12,.018,.006),dark);
-        spoke.rotation.z=q*Math.PI/4;spoke.position.z=side*.066;
-        wheel.add(spoke);
-      }
-    }
-  }
-  box(.076,.112,.88,dark,1.00,.229,0);
-  box(.076,.112,.88,dark,-1.00,.229,0);
-  box(.04,.082,.34,dark,1.001,.393,0);
-  box(.035,.076,.191,trim,1.046,.299,0);
-  return {car,wheels};
-}
-class SarthakCampusCruise extends ou {
-  constructor(d) {
-    super(d);
-    this.root = new x();
-    this.root.name = "sarthak-campus-cruise";
-    const prop = sarthakHatchback();
-    this.car=prop.car;this.wheels=prop.wheels;
-    this.car.visible=false;this.root.add(this.car);d.scene.add(this.root);
-    this.eye=new O();this.look=new O();this.point=new O();
-    this.hit=false;this.called=false;this.rolling=false;this.landed=false;
-    this.finishX=d.target.x;
-  }
-  parryOpen() { return this.t >= 2.10 && this.t < 2.42; }
-  step(dt) {
-    const t=this.t=Math.min(5,this.t+dt+1e-10),d=this.d,s=d.caster,o=d.target;
-    const dir=s.x<=this.finishX?1:-1;
-    const cap=v=>Math.max(0,Math.min(1,v));
-    const ease=v=>{const p=cap(v);return p*p*(3-2*p);};
-    const p=cap((t-.80)/3.55);
-    const mid=(s.x+this.finishX)*.5;
-    const start=Math.max(4.1,Math.abs(this.finishX-s.x)+1.2);
-    const before=cap((t-.80)/(2.42-.80));
-    const after=cap((t-2.42)/(4.35-2.42));
-    const dx=t<2.42 ? -start+(start-.78)*ease(before) : -.78+4.85*after;
-    const ramp=Math.sin(Math.PI*cap((t-1.98)/1.08));
-    const lift=.93*ramp;
-    const idle=V(t,s.char.id);
-    const windup=F(idle,{rShF:1.05,rShT:.23,rEl:.56,lShF:.62,lEl:1.14,headT:.22,spineF:.095});
-    const flag=F(idle,{rShF:1.53,rShO:.18,rEl:.22,lShF:.59,lEl:1.28,headF:-.13,spineT:.18});
-    this.casterPose=I(idle,I(windup,flag,ease((t-1.22)/.58)),ease(t/.40)*(1-ease((t-4.07)/.8)));
-    if(t>.38&&!this.called){this.called=true;d.speech("caster","Gaddi se udha dunga!");}
-    if(t>1.10&&!this.rolling){this.rolling=true;d.audio.whoosh();}
-    this.car.visible=t>=.80&&t<4.35;
-    this.car.position.set(this.finishX+dir*dx,.025+lift,.36);
-    this.car.rotation.set(0,dir===1?0:Math.PI,dir*.29*Math.cos(Math.PI*cap((t-1.98)/1.08))*Math.min(1,ramp*2));
-    this.car.scale.setScalar(.88+ .09*ease(p/.28));
-    for(const wheel of this.wheels) wheel.rotation.z=-dir*dx/.189;
-    if(!this.hit) {
-      this.settleTarget(dt);
-      this.targetPose=F(Kl(t,o.char.id),{headF:-.13,spineF:-.12,lEl:1.45,rEl:1.40});
-      if(t>=2.42) {
-        this.hit=true;
-        this.landSuperHit(o.hp,dir,3.1,5.4);
-        this.point.set(this.finishX,.92,.26);
-        d.fx.hitSpark(this.point,2,false,dir);
-        d.fx.particles.emit(this.point,{count:30,speed:3.7,color:0xffce78,life:.56,size:.045,gravity:3,drag:1.6});
-        d.fx.shockwave(this.point,0xffce78,.26,1.22,true);
-        d.cam.shake(.21,.27);d.audio.thud();
-        d.popup("GADDI SE UDHA DUNGA!",this.point.set(this.finishX,2.58,.42),"#fff0a8");
-      }
-    } else {
-      this.targetPose=null;
-      if (o.state!=="frozen") o.update(et(),s.x);
-    }
-    if(!this.landed&&t>=3.06){
-      this.landed=true;
-      d.fx.dust(this.point.set(this.car.position.x,.05,.36),.7);
-      d.audio.thud();
-    }
-    const sway=ease((t-1.12)/1.22);
-    d.cam.set(this.eye.set(mid+dir*(sway*.36-.48),2.14,Math.max(5.20,Math.abs(this.finishX-s.x)*.77+3.45)),this.look.set(mid+dir*sway*.26,1.29,.16),3,44);
-    if(t>=5)this.done=true;
-  }
-  dispose() {
-    this.root.removeFromParent();
-    const geometry=new Set(), materials=new Set();
-    this.root.traverse(o=>{if(o.geometry) geometry.add(o.geometry);if(o.material) materials.add(o.material);});
-    geometry.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());
-  }
 }
 var superMoveRegistry = {
   nikhil: NikhilCanteenChaos,

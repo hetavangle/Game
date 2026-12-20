@@ -1,14 +1,23 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {LOCAL_FIGHTERS,LOCAL_STAGE,isLocalFighter,nextLocalFighter} from '../src/engine/rules/local-lineup.js';
-test('local picker contains only the intended twelve fighters in order',()=>{
- assert.deepEqual(LOCAL_FIGHTERS,['deepam_schoolboy','shade','hetav','kenneth','abhishek','aryan','tushar','dwayne','dhruv_singer','sarthak','nikhil','ayush']);
- assert.equal(nextLocalFighter('deepam_schoolboy'),'shade');
+import {LOCAL_FIGHTERS,LOCAL_STAGE,ROSTER_THUMB_INDEX,isLocalFighter,nextLocalFighter} from '../src/engine/rules/local-lineup.js';
+test('local picker contains only the intended thirteen fighters in order',()=>{
+ assert.deepEqual(LOCAL_FIGHTERS,['hetav','kenneth','shade','abhishek','aryan','tushar','dwayne','dhruv_singer','sarthak','nikhil','ayush','deepam_schoolboy','rishi']);
+ assert.equal(nextLocalFighter('hetav'),'kenneth');
+ assert.equal(nextLocalFighter('kenneth'),'shade');
+ assert.equal(nextLocalFighter('shade'),'abhishek');
  assert.equal(nextLocalFighter('dhruv_singer'),'sarthak');
  assert.equal(nextLocalFighter('sarthak'),'nikhil');
  assert.equal(nextLocalFighter('nikhil'),'ayush');
  assert.equal(nextLocalFighter('ayush'),'deepam_schoolboy');
+ assert.equal(nextLocalFighter('deepam_schoolboy'),'rishi');
+ assert.equal(nextLocalFighter('rishi'),'hetav');
+ assert.equal(ROSTER_THUMB_INDEX.rishi,undefined);
+ assert.equal(ROSTER_THUMB_INDEX.deepam_schoolboy,0);
+ assert.equal(ROSTER_THUMB_INDEX.shade,1);
+ assert.equal(ROSTER_THUMB_INDEX.hetav,2);
+ assert.equal(ROSTER_THUMB_INDEX.kenneth,3);
  assert.equal(isLocalFighter('modi'),false);
  assert.equal(isLocalFighter('mbapu'),false);
  assert.equal(LOCAL_STAGE,'pcce');

@@ -12,11 +12,12 @@ export const projectRoot=fileURLToPath(new URL('../',import.meta.url));
 export const engineDirectory='src/engine';
 const marker='__ENGINE_REV__';
 const parseWith=(source,name)=>parse(source,{sourceType:'module',sourceFilename:name,allowUndeclaredExports:true});
-const options={compact:true,minified:true,comments:true,sourceMaps:true,jsescOption:{minimal:true}};
+const emitSourceMaps=process.env.GAME_SOURCEMAPS==='1';
+const options={compact:true,minified:true,comments:true,sourceMaps:emitSourceMaps,jsescOption:{minimal:true}};
 const norm=(source)=>source.replaceAll('\r\n','\n');
 const sha=(hash, name, content)=>hash.update(name).update('\0').update(content).update('\0');
 
-export function compileGameSource(root=projectRoot,{overrides=new Map()}={}){
+export function compileGameSource(root=projectRoot,{overrides=new Map(),sourceMaps=emitSourceMaps}={}){
   const read=(relative)=>norm(overrides.get(relative)??fs.readFileSync(path.join(root,engineDirectory,relative),'utf8'));
   const manifest=JSON.parse(read('files.json'));
   const html=read('document.html');
@@ -44,9 +45,10 @@ export function compileGameSource(root=projectRoot,{overrides=new Map()}={}){
     const program=parts[0];
     program.program.body=parts.flatMap(part=>part.program.body);
     if(parts.slice(1).some(part=>part.program.directives.length))throw new Error('Unexpected module directive: '+file);
-    const compiled=generate(program,options,inputs);
-    outputs.set('public/assets/'+file,Buffer.from(compiled.code+'\n//# sourceMappingURL='+file+'.map\n'));
-    outputs.set('public/assets/'+file+'.map',Buffer.from(JSON.stringify(compiled.map)+'\n'));
+    const compiled=generate(program,{...options,sourceMaps},inputs);
+    const suffix=sourceMaps?'\n//# sourceMappingURL='+file+'.map\n':'\n';
+    outputs.set('public/assets/'+file,Buffer.from(compiled.code+suffix));
+    if(sourceMaps)outputs.set('public/assets/'+file+'.map',Buffer.from(JSON.stringify(compiled.map)+'\n'));
   }
   emitJS(manifest.entry,gameSections);
   for(const [name,file,source] of chunkSources)emitJS(file,[[name,source]]);

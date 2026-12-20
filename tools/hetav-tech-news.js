@@ -16,45 +16,42 @@ function HetavPhone(){
   for(let i=0;i<3;i++)HetavPart(root,.046,.009,.006,key,0,.10-i*.029,.019);
   return root;
 }
-function HetavLaptop(){
-  const root=new x();root.name="hetav-laptop";
-  const shell=new E({color:0x616c87,metalness:.42,roughness:.51});
-  const panel=new E({color:0x142137,roughness:.55});
-  const light=new E({color:0x4ce0ff,emissive:0x226f9a,emissiveIntensity:.66,roughness:.42});
-  HetavPart(root,.39,.041,.265,shell,0,.01,.06);
-  const hinge=new x();hinge.name="hetav-laptop-hinge";hinge.position.set(0,.03,-.072);hinge.rotation.x=-.24;root.add(hinge);
-  HetavPart(hinge,.39,.245,.025,shell,0,.122,0);
-  HetavPart(hinge,.337,.182,.009,panel,0,.126,.016);
-  for(let i=0;i<3;i++)HetavPart(hinge,.22-.04*i,.015,.006,light,-.026,.177-i*.047,.022);
-  for(let row=0;row<3;row++)HetavPart(root,.285,.006,.012,panel,0,.033,-.022+row*.045);
-  return {root,hinge};
-}
-const hetavGadgetRigs=new WeakMap();
-function HetavTrackAttack(fighter,rig,phase){
-  if(fighter.char.id!=="hetav"||!rig?.root||!rig.hands)return;
-  let p=hetavGadgetRigs.get(rig);
-  if(!p){
-    const phone=HetavPhone(), laptop=HetavLaptop();
-    p={phone,laptop,v:new O(),worldQ:new Ve(),invRootQ:new Ve(),offset:new Ve()};
-    phone.visible=false;laptop.root.visible=false;
-    rig.root.add(phone,laptop.root);hetavGadgetRigs.set(rig,p);
+const hetavGadgetRigs = new WeakMap();
+function HetavTrackAttack(fighter, rig, phase) {
+  if (fighter.char.id !== "hetav" || !rig?.root || !rig.hands) return;
+  let p = hetavGadgetRigs.get(rig);
+  if (!p) {
+    const phone = HetavPhone();
+    p = {
+      phone,
+      v: new O(),
+      worldQ: new Ve(),
+      invRootQ: new Ve(),
+      offset: new Ve()
+    };
+    phone.visible = false;
+    rig.root.add(phone);
+    hetavGadgetRigs.set(rig, p);
   }
-  const move=fighter.attack?.def?.id;
-  const has=!!move&&phase==="fight"&&(fighter.state==="attack"||fighter.state==="jump")&&move!=="landing";
-  const laptop=has&&/^(kick|uppercut|roundhouse|finisher|special2|sweep|airKick)$/.test(move);
-  p.phone.visible=has&&!laptop;p.laptop.root.visible=!!laptop;
-  if(!has)return;
-  const hand=rig.hands.r;
-  if(!hand){p.phone.visible=false;p.laptop.root.visible=false;return}
-  const prop=laptop?p.laptop.root:p.phone;
-  rig.root.updateWorldMatrix(true,false);
-  hand.getWorldPosition(p.v);hand.getWorldQuaternion(p.worldQ);
+  const move = fighter.attack?.def?.id;
+  const has = !!move && phase === "fight" && (fighter.state === "attack" || fighter.state === "jump") && move !== "landing";
+  const emptyHanded = /^(kick|uppercut|roundhouse|finisher|special2|sweep|airKick)$/.test(move);
+  p.phone.visible = has && !emptyHanded;
+  if (!p.phone.visible) return;
+  const hand = rig.hands.r;
+  if (!hand) {
+    p.phone.visible = false;
+    return;
+  }
+  const prop = p.phone;
+  rig.root.updateWorldMatrix(true, false);
+  hand.getWorldPosition(p.v);
+  hand.getWorldQuaternion(p.worldQ);
   rig.root.worldToLocal(p.v);
   rig.root.getWorldQuaternion(p.invRootQ).invert();
   prop.position.copy(p.v);
-  p.offset.setFromAxisAngle(new O(0,1,0),laptop?.45:-.22);
+  p.offset.setFromAxisAngle(new O(0, 1, 0), -.22);
   prop.quaternion.copy(p.invRootQ).multiply(p.worldQ).multiply(p.offset);
-  if(laptop)p.laptop.hinge.rotation.x=fighter.attackPhase==="startup"?-.75:-.21;
 }
 function HetavHeadline(text,accent){
   const root=new x();root.name="hetav-tech-headline";
@@ -86,8 +83,8 @@ function HetavHeadline(text,accent){
 class HetavTechNews extends ou {
   constructor(d){
     super(d);this.root=new x();this.root.name="hetav-latest-tech-news";
-    this.phone=HetavPhone();this.laptop=HetavLaptop();
-    this.root.add(this.phone,this.laptop.root);
+    this.phone=HetavPhone();
+    this.root.add(this.phone);
     const labels=["BREAKING TECH","NEW UPDATE","TRENDING NOW"],colors=[0x49e9ff,0xa47aff,0x61ffb0];
     this.tiles=labels.map((text,i)=>{
       const node=HetavHeadline(text,colors[i]);node.visible=false;this.root.add(node);
@@ -106,11 +103,7 @@ class HetavTechNews extends ou {
     const pulse=Math.max(...this.tiles.map(b=>Math.max(0,1-Math.abs(t-b.launch)/.13)));
     this.casterPose=t<.6?I(idle,report,ease(t/.52)):t<1.30?I(report,send,ease(pulse)):I(send,idle,ease((t-1.30)/.62));
     d.casterRig.handWorld("r",this.phone.position);
-    d.casterRig.handWorld("l",this.laptop.root.position);
     this.phone.rotation.set(.08,dir*.22,-dir*.28);
-    this.laptop.root.rotation.set(.10,dir*.15,.1);
-    this.laptop.hinge.rotation.x=-1.16+ease(t/.40)*.89;
-    this.laptop.root.visible=t<1.68;
     this.phone.visible=t<1.38;
     if(!this.impact){
       this.settleTarget(dt);

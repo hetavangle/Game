@@ -5,13 +5,15 @@ import path from 'node:path';
 import {parse} from '@babel/parser';
 import {compileGameSource, projectRoot, engineDirectory} from './compile-runtime.mjs';
 
-test('runtime is generated from editable sections with debugger mappings',()=>{
+test('runtime is generated from editable sections with opt-in debugger mappings',()=>{
   const manifest=JSON.parse(fs.readFileSync(path.join(projectRoot,engineDirectory,'files.json')));
   const pathName='public/assets/'+manifest.entry;
-  const map=JSON.parse(fs.readFileSync(path.join(projectRoot,pathName+'.map'),'utf8'));
+  const {outputs}=compileGameSource(projectRoot,{sourceMaps:true});
+  const map=JSON.parse(outputs.get(pathName+'.map').toString('utf8'));
   assert.equal(map.sources.length,manifest.runtimeOrder.length);
   assert(map.sources.some(source=>source.endsWith('06-move-clips-and-hit-timing.js')));
   assert(map.sourcesContent.some(source=>source.includes('fighterMoveClips')));
+  assert.equal(fs.existsSync(path.join(projectRoot,pathName+'.map')),false);
   assert.doesNotThrow(()=>parse(fs.readFileSync(path.join(projectRoot,pathName),'utf8'),{sourceType:'module'}));
 });
 

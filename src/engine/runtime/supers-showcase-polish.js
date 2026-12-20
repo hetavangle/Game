@@ -98,6 +98,24 @@ class TusharShowcase extends TusharJoshuaAttack {
     }
     this.phone.g.rotation.z+=dir*.41*hang;
   }
+  afterVisuals(){
+    const rig=this.d.casterRig, phone=this.phone.g,t=this.t,dir=this.d.caster.facing||1;
+    if(!phone.visible||!rig.reachGrip)return;
+    const call=showcaseEase(t,.14,.63)*(1-showcaseEase(t,3.58,4.24));
+    const side=dir>0?"r":"l";
+    rig.headWorld(this.head);
+    this.head.add(this.v2.set(dir*.028,-.034,.16));
+    rig.handWorld(side,this.v1);
+    this.v1.y+=.06;
+    this.v1.lerp(this.head,call);
+    this.v1.z+=.095*Math.sin(Math.PI*call);
+    this.v2.copy(this.v1).sub(phone.position);
+    this.connection.position.add(this.v2);
+    if(t<1.64)for(const ring of this.rings)ring.g.position.add(this.v2);
+    phone.position.copy(this.v1);
+    phone.rotation.set(.06,dir*(.24+2.76*call),dir*(.33*call-.18));
+    rig.reachGrip(side,this.v2.copy(this.v1).add(this.v3.set(dir*.039,-.105,.034)),call,this.v3.set(-dir*.35,1,0));
+  }
   dispose(){showcaseRelease(this.connection);super.dispose();}
 }
 
@@ -196,6 +214,20 @@ class DhruvShowcase extends DhruvEncore {
     this.spot.material.opacity=showcaseEase(t,.15,.60)*(1-showcaseEase(t,4.17,4.66))*(.84+.16*sustain);
     this.spot.scale.setScalar(1+.14*sustain);
   }
+  afterVisuals(){
+    const rig=this.d.casterRig,dir=this.d.caster.facing||1,t=this.t;
+    if(!this.mic.visible||!rig.reachGrip)return;
+    const sing=showcaseEase(t,.14,.66)*(1-showcaseEase(t,3.95,4.52));
+    const belt=showcasePulse(t,2.68,3.29,3.92);
+    rig.headWorld(this.head);
+    this.head.add(this.v2.set(dir*(.132+.033*belt),-.065,.042));
+    this.v1.copy(this.head).add(this.v2.set(dir*.085,-.185,.063));
+    rig.reachGrip("r",this.v1,sing,this.v3.set(dir*.8,1,-.3));
+    rig.handWorld("r",this.mic.position);
+    this.mic.position.add(this.v2.set(dir*.045,.052,-.015).multiplyScalar(sing));
+    this.micAim.subVectors(this.head,this.mic.position).normalize();
+    this.mic.quaternion.setFromUnitVectors(this.micUp,this.micAim);
+  }
   dispose(){showcaseRelease(this.spot);super.dispose();}
 }
 
@@ -224,6 +256,17 @@ class NikhilShowcase extends NikhilCanteenChaos {
     showcasePose(this.casterPose,"headF",.18*inspect-.08*heave);
     showcasePose(this.casterPose,"spineT",-.12*inspect+.15*heave);
     showcasePose(this.casterPose,"lWf",.25*inspect);
+    // Drive both throws from the legs, then let the opponent reel after the table.
+    const prepare=showcasePulse(t,3.88,4.10,4.28)+showcasePulse(t,4.51,4.84,5.06);
+    const release=showcasePulse(t,4.10,4.30,4.55)+showcasePulse(t,4.84,5.09,5.53);
+    if(t>4.10 && t<5.54)
+      skillStance(this.casterPose,.117*release-.074*prepare,.094*prepare+.032*release,.18*release-.14*prepare);
+    if(this.targetPose) {
+      const recoil=showcasePulse(t,5.04,5.12,5.48);
+      showcasePose(this.targetPose,"headF",-.31*recoil);
+      showcasePose(this.targetPose,"spineF",-.33*recoil);
+      skillStance(this.targetPose,-.11*recoil,.067*recoil,.27*recoil);
+    }
     this.bill.visible=t>3.31 && t<4.96;
     if(this.bill.visible){
       this.bill.position.set(this.seat+dir*(.63+.41*drift),.86+.21*handOff+.27*Math.sin(Math.PI*drift)-.78*drift,.31+.37*drift);
@@ -258,17 +301,36 @@ class AyushShowcase extends AyushTrustMeBro {
     showcasePose(this.casterPose,"headS",.13*glance-.09*alarm);
     showcasePose(this.casterPose,"spineF",.11*glance-.17*alarm);
     showcasePose(this.casterPose,"rWf",-.23*glance);
+    const stomp=showcasePulse(t,3.55,3.91,4.33);
+    skillStance(this.casterPose,.055*glance-.086*alarm,.06*glance+.13*stomp,.12*glance-.14*alarm);
+    if(this.targetPose) {
+      const duck=showcasePulse(t,3.29,3.86,4.1);
+      showcasePose(this.targetPose,"lShF",1.44*duck);
+      showcasePose(this.targetPose,"rShF",1.41*duck);
+      skillStance(this.targetPose,-.065*duck,.21*duck,.16*duck);
+    }
     this.pile.rotation.z+=dir*wobble*.095*Math.sin(t*24);
     this.stamp.visible=t>3.19 && t<3.90;
     if(this.stamp.visible){
       const approach=showcaseEase(t,3.19,3.35);
       this.stamp.position.copy(this.pile.position);
-      this.stamp.position.y+=.23+(1-approach)*.31;
-      this.stamp.position.z+=.33;
+      this.stamp.position.y+=.46+(1-approach)*.31;
+      this.stamp.position.z+=.62;
       this.stamp.rotation.z=-.20-.22*(1-approach);
       this.stamp.scale.setScalar(.92+showcasePulse(t,3.24,3.37,3.57)*.19);
-      this.stamp.material.opacity=approach*(1-showcaseEase(t,3.70,3.90));
+      this.stamp.material.opacity=approach*(1-showcaseEase(t,3.82,3.90));
     }
+  }
+  afterVisuals(){
+    if(!this.buzzer.visible||!this.d.casterRig.reachGrip)return;
+    const t=this.t,rig=this.d.casterRig;
+    let down=0;
+    for(const beat of this.snoozePulse)down+=showcasePulse(t,beat-.17,beat,beat+.21);
+    this.button.getWorldPosition(this.v1);
+    this.v1.y+=.105+.25*(1-down);
+    this.v1.x-=this.dir*(.055+.07*(1-down));
+    this.v1.z+=.035;
+    rig.reachGrip("r",this.v1,showcaseEase(t,.47,.81)*(1-showcaseEase(t,2.56,2.88)),this.v2.set(this.dir,-.22,0));
   }
   dispose(){showcaseRelease(this.stamp);super.dispose();}
 }

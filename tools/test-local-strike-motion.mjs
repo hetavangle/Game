@@ -17,7 +17,7 @@ const attacks=[
  {id:"airKick",startup:6,active:6,recovery:8},
  {id:"uppercut",startup:0,active:3,recovery:15}
 ];
-test("eleven profiles stay smooth and keep the authored first impact key",()=>{
+test("twelve profiles stay smooth and keep the authored first impact key",()=>{
  const unique=new Set();
  for(const id of LOCAL_FIGHTERS.filter(id=>id!=="shade")){
   unique.add(JSON.stringify(cue(id,{def:attacks[0],frame:2},clip)));
@@ -39,7 +39,7 @@ test("eleven profiles stay smooth and keep the authored first impact key",()=>{
    assert.ok(Math.abs(previous-clip.end)<1e-9);
   }
  }
- assert.equal(unique.size,11);
+ assert.equal(unique.size,12);
 });
 test("Shade, grabs and specials outside the normal fight phase use unchanged presentation",()=>{
  const raw=read("src/engine/runtime/07-commentary-and-effects.js");

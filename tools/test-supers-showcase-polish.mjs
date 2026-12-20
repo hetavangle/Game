@@ -24,8 +24,9 @@ const idle=()=>({spineF:0,spineT:0,headF:0,headT:0,headS:0,rShF:0,rEl:0,rWf:0,lW
 const pose=(a,b)=>({...a,...b});
 const blend=(a,b,k)=>Object.fromEntries([...new Set([...Object.keys(a),...Object.keys(b)])].map(key=>[key,(a[key]??0)*(1-k)+(b[key]??0)*k]));
 const doc={createElement:()=>({getContext:()=>ctx})};
-new Function(...keys,base+read("nikhil-canteen.js")+read("ayush-deadline.js")+read("supers-showcase-polish.js"))(
-  Fixture,Group,Mesh,Box,Material,Vec,Torus,Cylinder,Circle,ink,texture,"srgb",doc,idle,pose,()=>({}),blend,idle,blank,registry
+new Function(...keys,"L",read("skill-motion.js")+base+read("nikhil-canteen.js")+read("ayush-deadline.js")+read("supers-showcase-polish.js"))(
+  Fixture,Group,Mesh,Box,Material,Vec,Torus,Cylinder,Circle,ink,texture,"srgb",doc,idle,pose,()=>({}),blend,idle,blank,registry,
+  v=>Math.min(1,Math.max(0,v))
 );
 const specs={tushar:["connection",5],dwayne:["scope",5],dhruv_singer:["spot",5],nikhil:["bill",7.4],ayush:["stamp",5]};
 for(const [id,[prop,duration]] of Object.entries(specs)){

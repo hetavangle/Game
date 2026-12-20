@@ -1,6 +1,6 @@
 # Hetav (local fighter)
 
-Open the local game preview and choose Play As > Hetav (the fifth tile in Chapter 1, after Shade). Press J for the phone strike, K for a laptop heavy attack, and L when Shakti is full for **Latest Tech News**. The super launches three fictional headline cards through the arena and uses the existing meter, damage and parry rules.
+Open the local game preview and choose Play As > Hetav (the fifth tile in Chapter 1, after Shade). Press J for the phone strike, K for Headline Kick, and L when Shakti is full for **Latest Tech News**. The super sends two paper planes and an unfolding newspaper across the arena and uses the existing meter, damage and parry rules.
 
 The active source is meshy-model-20261219-1413.glb. It was static and includes its own textures; the playable asset preserves them. The source file in Downloads is unchanged. The playable model at public/models/hetav.glb has a 22-bone fitted humanoid rig, normalized weights, and 26 retargeted game clips. The game mesh was reduced from the high-resolution export before rigging. Desktop and mobile asset paths both resolve to the animated GLB. Hetav's portrait is rendered from that character, not a donor face.
 

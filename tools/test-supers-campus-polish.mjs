@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import {g as Geometry,h as Attribute,G as Basic} from '../public/assets/three-JO4bes34.js';
 import {test} from "node:test";
 import {N as Group,W as Mesh,m as Box,q as Material,xt as Vec,w as Cylinder,_t as Torus,rt as Quaternion} from "../public/assets/three-JO4bes34.js";
 
@@ -16,14 +17,17 @@ const originals=source.slice(source.indexOf("class DeepamBookStorm"),source.inde
  +source.slice(source.indexOf("// Fictional quadcopter props"),source.indexOf("// Fictional off-network phone call"));
 const registry={shade:Symbol("untouched"),sarthak:Symbol("untouched")};
 new Function("ou","x","C","T","E","O","D","pe","Ve","V","F","I","Kl","et","superMoveRegistry",
-  originals+"\n"+polish)(SuperFixture,Group,Mesh,Box,Material,Vec,Cylinder,Torus,Quaternion,()=>({}),
-  (base,values)=>({...base,...values}),(a,b,t)=>t>.5?b:a,()=>({}),()=>({}),registry);
+  "we","Ee","h","B","L",
+  fs.readFileSync(new URL("../src/engine/runtime/skill-motion.js",import.meta.url),"utf8")+"\n"+originals+"\n"+polish)(
+  SuperFixture,Group,Mesh,Box,Material,Vec,Cylinder,Torus,Quaternion,()=>({rootY:0,rootZ:0,hipsT:0,chestT:0}),
+  (base,values)=>({...base,...values}),(a,b,t)=>t>.5?b:a,()=>({}),()=>({}),registry,
+  Geometry,Attribute,Basic,()=>({}),v=>Math.min(1,Math.max(0,v)));
 
 const checks={
   deepam_schoolboy:{seconds:5,observe:m=>m.flyleaves.some(f=>f.rotation.z>.1)},
-  hetav:{seconds:5,observe:m=>m.tiles.some((b,i)=>b.node.visible&&m.headlineRules[i].scale.x>.1&&m.headlineRules[i].scale.x<.99)},
+  hetav:{seconds:5,observe:m=>m.paper.visible && m.paper.scale.x>1 && m.tiles.slice(0,2).every(b=>b.landed) && !m.impact},
   kenneth:{seconds:5,observe:m=>m.drones.every(b=>b.g.visible)&&m.drones[2].g.position.y>2.07},
-  abhishek:{seconds:6,observe:m=>m.streamers.some(r=>r[0].rotation.x<-.6)},
+  abhishek:{seconds:6,observe:m=>m.streamers[0][0].rotation.x<-.6&&m.goods[1].model.name==="abhishek-gift-phone"&&m.goods[2].model.name==="abhishek-gift-headphones"},
   aryan:{seconds:5,observe:m=>m.compileBar.scale.x>.3&&m.compileBar.scale.x<.8}
 };
 test("Shade and Sarthak registry entries remain untouched",()=>{

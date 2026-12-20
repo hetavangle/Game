@@ -1518,6 +1518,7 @@ html.touch #touch .actions button.super {
   color: #ffffff8c;
   background: #3c3c3c73;
   border-color: #ffffff59;
+  position: relative;
 }
 html.touch #touch .actions button.active {
   filter: brightness(1.5);
@@ -5065,6 +5066,10 @@ html.touch #touch .actions button.super2.active {
   background-image: url("/faces/roster-thumbs.webp?v=roster-fast-v1");
   background-size: 600% 200%;
   background-repeat: no-repeat;
+}
+.cs-tile[data-tile="aryan"] .cs-roster-thumb,
+img[src*="faces/aryan.webp"] {
+  filter: url("#aryan-portrait");
 }
 .cs-tile img, .cs-roster-thumb {
   object-fit: cover;

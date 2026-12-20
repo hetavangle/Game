@@ -54,7 +54,8 @@ function skillRicochet(origin, vx, vy, vz, age, gravity = 11.5, floorY = .08, bo
     if (age > hitT) {
       bounced = true;
       impactAge = age - hitT;
-      const slide = damp(hitT) + .62 * damp(impactAge);
+      // Slide starts at the remaining horizontal speed, not launch speed.
+      const slide = damp(hitT) + .62 * Math.exp(-drag * hitT) * damp(impactAge * 2.2) / 2.2;
       const hitVy = Math.abs(vy - gravity * hitT) * bounce;
       const y2 = floorY + hitVy * impactAge - .5 * gravity * impactAge * impactAge;
       y = Math.max(floorY, y2);
@@ -85,6 +86,21 @@ function skillRicochet(origin, vx, vy, vz, age, gravity = 11.5, floorY = .08, bo
   };
 }
 
+function skillContactPitch(shot, gravity) {
+  const end = skillBallistic(shot.from, shot.to, shot.flight, 1, gravity);
+  return Math.atan2(end.vy, Math.max(.4, Math.abs(end.vx)));
+}
+
+// Integrate angular speed after contact. Starting at the terminal flight
+// angles keeps a tumbling prop continuous even on a skipped render frame.
+function skillTumble(node, hit, age, dir, tilt, yaw, roll, spin) {
+  const time = hit.bounced
+    ? age - hit.impactAge + (1 - Math.exp(-4 * hit.impactAge)) / 4
+    : age;
+  node.rotation.set(tilt + time * 3.4,
+    dir * (yaw + time * 4.1), dir * (roll - time * spin));
+}
+
 // Keep both soles planted while the pelvis moves over the lead or rear foot.
 // B is the same two-leg IK solver used by V, the fighter's guard pose.
 function skillStance(pose, shift, dip, twist) {
@@ -100,7 +116,7 @@ function skillStance(pose, shift, dip, twist) {
 // Flinch on the early contacts only. The combat simulation owns the final
 // hit, shield, knockout and parry. Never change the defender's world position.
 function skillBrace(t, id, shots, clock = 1) {
-  let impact = 0, turn = 0, brace = 0;
+  let impact = 0, turn = 0, brace = 0, head = 0, settle = 0;
   for (let i = 0; i < shots.length; i++) {
     const shot = shots[i];
     const age = (t - ((shot.at ?? shot.launch) + (shot.flight ?? shot.fly))) / clock;
@@ -108,18 +124,22 @@ function skillBrace(t, id, shots, clock = 1) {
     if (i === shots.length - 1 || age < 0) continue;
     const hit = skillBeat(age, .055, .055, .31);
     impact += hit;
+    // Chest takes the contact first. Head follows, then knees catch the weight.
+    head += skillBeat(age, .103, .082, .27);
+    settle += skillBeat(age, .225, .14, .25);
     turn += i % 2 ? -hit : hit;
   }
   const p = I(V(t, id), Kl(t, id), skillEase(t / (.48 * clock)));
   p.spineF += .15 * brace - .32 * impact;
   p.spineT += .32 * turn;
-  p.headF += .16 * brace - .22 * impact;
+  p.headF += .16 * brace - .27 * head + .07 * settle;
   p.headS -= .18 * turn;
   p.lShF += .41 * brace - .24 * impact;
   p.rShF += .37 * brace - .24 * impact;
   p.lShO += .25 * impact;
   p.rShO += .25 * impact;
-  return skillStance(p, -.075 * impact, .04 * brace, .12 * turn);
+  p.spineF += .095 * settle;
+  return skillStance(p, -.084 * impact - .025 * settle, .04 * brace + .055 * settle, .12 * turn);
 }
 
 // One indexed strip per moving object. History is in world space, so the
@@ -204,7 +224,7 @@ const skillColors = {
   deepam_schoolboy: 0xffd16b, shade: 0x60ddff, hetav: 0x54fcdf,
   kenneth: 0x6affcc, abhishek: 0xffab59, aryan: 0xff9260,
   tushar: 0xffdb73, dwayne: 0x70fb8e, dhruv_singer: 0xdca1ff,
-  nikhil: 0xffb669, ayush: 0xff7270, sarthak: 0x67d9c5, rishi: 0xf7bd60
+  nikhil: 0xffb669, ayush: 0xff7270, sarthak: 0x67d9c5, rishi: 0xf7bd60, akash: 0xdb6a75, taksh: 0x479c83, shishir: 0xb67c64
 };
 
 // Sample after the rig's clip has advanced. Only allocate when a fighter

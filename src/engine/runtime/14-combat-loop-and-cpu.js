@@ -942,7 +942,7 @@ var VD = [`easy`, `normal`, `hard`],
         portrait: this.ctx.portraits[n.char.id],
         accent: n.char.accent,
         side: this.screenSide(e)
-      }), o.sfx(`cutin_slash`, .9)) : a.superBanner(n.char, this.ctx.portraits[n.char.id], this.screenSide(e), n.char.id === "shade" || n.char.id === "dwayne" ? 910 : n.char.id === `nitin` ? 1e3 : 1700);
+      }), o.sfx(`cutin_slash`, .9)) : a.superBanner(n.char, this.ctx.portraits[n.char.id], this.screenSide(e), n.char.id === "shade" || n.char.id === "dwayne" || n.char.id === "taksh" ? 910 : n.char.id === `nitin` ? 1e3 : 1700);
       a.setVignette(!0), s.setMood(.65);
       let p = r ? r.clip : qn[n.char.id];
       p && o.playClip(p, r ? 1 : ir[n.char.id] ?? 1, !!r), this.ctx.news.event({
@@ -1168,10 +1168,14 @@ var VD = [`easy`, `normal`, `hard`],
       };
       if (this.phase === `super` && this.superMove) {
         let t = e === this.superCaster ? this.superMove.casterPose : this.superMove.targetPose;
-        if (t) return {
-          pose: t,
-          rate: 12
-        };
+        if (t) {
+          // Let short throws and flinches register before their release
+          // frames. Ease into a cinematic from the previous fighting pose.
+          const move = this.superMove;
+          const local = skillColors[this.fighters[this.superCaster].char.id];
+          const rate = e === this.superCaster ? 24 : 32;
+          return {pose:t, rate:local ? 12+(rate-12)*skillEase((move.t ?? 0)/.32) : 12};
+        }
       }
       if (this.phase === `grapple` && this.grapple) {
         let t = e === this.grappleSide ? this.grapple.attPose : this.grapple.defPose;

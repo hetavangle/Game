@@ -1820,7 +1820,7 @@ var Ym = [2.9, 5.9],
 
 // These fighters use the same retargeted clip library as Dhruv.
 // Register the clip set and the actual collision timings together.
-for (const id of ["sarthak", "nikhil", "ayush", "rishi"]) {
+for (const id of ["sarthak", "nikhil", "ayush", "rishi", "akash", "taksh", "shishir"]) {
   fighterMoveClips[id] = th[id] = fighterMoveClips.dhruv_singer;
   fighterHitTimings[id] = Qm[id] = fighterHitTimings.dhruv_singer;
 }

@@ -885,6 +885,9 @@ var bp = `/`,
     mbapu: xp(`mbapu.glb`),
     ravi: xp(`ravi.glb`),
     rishi: up(bp, `rishi.glb`).split("?")[0] + "?v=rishi-1249-v1",
+    akash: up(bp, `akash.glb`).split("?")[0] + "?v=akash-1449-v1",
+    taksh: up(bp, `taksh.glb`).split("?")[0] + "?v=taksh-1546-v1",
+    shishir: up(bp, `shishir.glb`).split("?")[0] + "?v=shishir-1606-v1",
     ayush: up(bp, `ayush.glb`).split("?")[0] + "?v=rig-fix-v1",
     nikhil: up(bp, `nikhil.glb`).split("?")[0] + "?v=rig-fix-v1",
     sarthak: up(bp, `sarthak.glb`).split("?")[0] + "?v=rig-fix-v1",
@@ -916,6 +919,9 @@ var bp = `/`,
     mbapu: up(bp, `mbapu.glb`),
     ravi: up(bp, `ravi.glb`),
     rishi: up(bp, `rishi.glb`).split("?")[0] + "?v=rishi-1249-v1",
+    akash: up(bp, `akash.glb`).split("?")[0] + "?v=akash-1449-v1",
+    taksh: up(bp, `taksh.glb`).split("?")[0] + "?v=taksh-1546-v1",
+    shishir: up(bp, `shishir.glb`).split("?")[0] + "?v=shishir-1606-v1",
     ayush: up(bp, `ayush.glb`).split("?")[0] + "?v=rig-fix-v1",
     nikhil: up(bp, `nikhil.glb`).split("?")[0] + "?v=rig-fix-v1",
     sarthak: up(bp, `sarthak.glb`).split("?")[0] + "?v=rig-fix-v1",
@@ -1449,15 +1455,28 @@ var lm = new Ve(),
     }
     // Solve after pose blending, in world units. Rotate the arm bones without
     // stretching them, keeping the elbow below and outside the shoulder.
-    reachGrip(side, goal, weight=1, fingerDirection=null) {
+    reachGrip(side, goal, weight=1, fingerDirection=null, thumbDirection=null) {
       if(weight<=0)return;
       const prefix=side==="r"?"Right":"Left";
       const upper=this.j[prefix+"Arm"].bone, lower=this.j[prefix+"ForeArm"].bone;
       const s=this.gripScratch??=Array.from({length:9},()=>new O());
       const [a,b,c,axis,pole,elbow,from,to,tip]=s;
       upper.getWorldPosition(a);lower.getWorldPosition(b);this.handWorld(side,c);
+      // handWorld measures the middle knuckle. Rotating the wrist after
+      // solving to that point would pull the grip away from the prop.
+      const wrist=fingerDirection && this.hands[side];
+      const palm=this.gripPalm??=new O();
+      if(wrist){
+        wrist.getWorldPosition(tip);
+        palm.subVectors(c,tip);
+        c.copy(tip);
+        tip.copy(goal).addScaledVector(to.copy(fingerDirection).normalize(),-palm.length());
+        if(palm.lengthSq()>1e-9) {
+          palm.normalize().applyQuaternion(wrist.getWorldQuaternion(this.gripParent??=new Ve()).invert());
+        } else palm.set(0,1,0);
+      } else tip.copy(goal);
       const u=a.distanceTo(b),v=b.distanceTo(c);
-      tip.copy(c).lerp(goal,weight);
+      tip.lerp(c,1-weight);
       axis.subVectors(tip,a);
       const dist=Math.max(Math.abs(u-v)+.001,Math.min(u+v-.001,axis.length()));
       if(!axis.lengthSq()||u<.001||v<.001)return;
@@ -1476,16 +1495,36 @@ var lm = new Ve(),
         joint.quaternion.premultiply(turn.setFromUnitVectors(from,to));
       };
       aim(upper,a,b,elbow);
-      lower.getWorldPosition(b);this.handWorld(side,c);
+      lower.getWorldPosition(b);
+      if(wrist)wrist.getWorldPosition(c);
+      else this.handWorld(side,c);
       aim(lower,b,c,tip);
-      const wrist=this.hands[side];
-      if(wrist&&fingerDirection){
+      if(wrist){
         wrist.parent.getWorldQuaternion(parent).invert();
-        from.set(0,1,0).applyQuaternion(wrist.quaternion);
+        from.copy(palm).applyQuaternion(wrist.quaternion);
         to.copy(fingerDirection).normalize().applyQuaternion(parent);
         turn.setFromUnitVectors(from,to);
         turn.slerp(this.gripIdentity??=new Ve(),1-weight);
         wrist.quaternion.premultiply(turn);
+        // Align the index-to-pinky line around the grip axis without
+        // disturbing the position of the middle knuckle.
+        const fingers=this.fingers?.[side];
+        if(thumbDirection){
+          if(fingers?.[0]?.[0] && fingers[3]?.[0]){
+            fingers[0][0].bone.getWorldPosition(from);
+            fingers[3][0].bone.getWorldPosition(to);
+            from.sub(to);
+          } else {
+            // Campus meshes have rigid hands. In the bind pose the thumb
+            // faces forward, along local -X on the left and +X on the right.
+            from.set(side==="l"?-1:1,0,0).applyQuaternion(wrist.getWorldQuaternion(turn));
+          }
+          axis.copy(fingerDirection).normalize();
+          from.projectOnPlane(axis).normalize();
+          to.copy(thumbDirection).projectOnPlane(axis).normalize();
+          const angle=Math.atan2(axis.dot(tip.crossVectors(from,to)),from.dot(to));
+          wrist.quaternion.premultiply(turn.setFromAxisAngle(axis.applyQuaternion(parent),angle*weight));
+        }
       }
     }
     headWorld(e) {

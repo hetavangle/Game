@@ -24,6 +24,14 @@ for(const dir of [-1,1]) for(const mode of ["normal","parry"]) test("Nikhil cant
     caster:{x:-1.25*dir,facing:dir,char:{id:"nikhil"}},target:{x:1.25*dir,hp:100,state:"frozen",char:{id:"ravi"},update:noop},
     casterRig:{handWorld:(k,v)=>v.set(-1.14*dir,1.19,.16),headWorld:v=>v.set(-1.37*dir,1.30,.10)}};
   const m=new Canteen(d);
+  let heldFrames=0;
+  d.casterRig.reachGrip=(side,goal,weight)=>{
+    if(side!==(dir>0?"r":"l") || weight<.99)return;
+    const local=m.cup.worldToLocal(goal.clone());
+    const palm=local.addScaledVector(new Vec(0,0,-dir),.074);
+    assert.ok(palm.distanceTo(new Vec(.06,.055,0))<.045,"palm tracks the handle");
+    heldFrames++;
+  };
   let seated=false,sipping=false,tableAir=false,chairAir=false,tableBeforeChair=false,steam=false;
   for(let i=0;i<490&&!m.done;i++){
     if(mode==="parry"&&m.parryOpen())m.parried=true;
@@ -35,6 +43,7 @@ for(const dir of [-1,1]) for(const mode of ["normal","parry"]) test("Nikhil cant
     chairAir||=m.chairFlight&&m.chair.position.y>1;
     tableBeforeChair||=m.tableImpact&&!m.chairImpact;
   }
+  assert.ok(heldFrames>100);
   assert(m.done&&seated&&sipping&&steam&&tableAir&&chairAir&&tableBeforeChair);
   if(mode==="normal"){assert.equal(m.t,7.4);assert.equal(m.hits,1);assert.equal(d.target.hp,70);assert.equal(d.target.launch.dir,dir);}
   else {assert.equal(d.target.hp,100);assert.equal(m.parries,1);}

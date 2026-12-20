@@ -1,6 +1,6 @@
 # PCCE Showdown
 
-A campus-themed 3D fighting game for the browser. Pick from 13 fighters in the local build, each with their own super, and take on the CPU at the PCCE Goa arena.
+A campus-themed 3D fighting game for the browser. Pick from 16 fighters in the local build, each with their own super, and take on the CPU at the PCCE Goa arena.
 
 **[Play PCCE Showdown](https://fightkaro-clone.vercel.app/)**
 

@@ -45,6 +45,10 @@ for(const [id,[prop,duration]] of Object.entries(specs)){
       if(mode==="interrupt" && move.t>=.67)break;
       if(mode==="parry" && move.parryOpen())move.parried=true;
       move.step(1/60);move.afterVisuals?.();
+      for (const item of move.words ?? move.waves ?? []) {
+        if (item.landed && move.t-item.at-item.flight < .04)
+          assert.ok(item.g.visible,"word or wave disappeared during impact");
+      }
       if(rect.visible && rect.material.opacity>.22){
         visible=true;
         seen.push(rect.position.x);

@@ -13,8 +13,8 @@ if SHOTS:
 FIGHTERS = {
     'deepam_schoolboy': 1.19, 'shade': 1.85,
     'hetav': 3.29, 'kenneth': 2.91,
-    'abhishek': 4.22, 'aryan': 3.24,
-    'tushar': 2.97, 'dwayne': 4.16, 'dhruv_singer': 3.37, 'nikhil': 4.65, 'ayush': 3.56, 'sarthak': 2.30
+    'abhishek': 4.22, 'aryan': 1.85,
+    'tushar': 2.97, 'dwayne': 1.74, 'dhruv_singer': 3.37, 'nikhil': 2.48, 'ayush': 3.56, 'sarthak': 2.30, 'rishi': 2.65, 'akash': 3.83, 'taksh': 4.26
 }
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -101,7 +101,7 @@ window.skillCheck = (side, capture) => {
       while(!move.done) tick();
       check(move.parried===parry, 'parry status');
       check(target.hp===(parry?100:70) && hits===(parry?0:1),'hp '+target.hp+' hits '+hits);
-      check(parry || frames===(caster.char.id==='abhishek'?360:caster.char.id==='nikhil'?444:300),'duration '+frames);
+      check(parry || frames===(['abhishek','rishi'].includes(caster.char.id)?360:['nikhil','akash'].includes(caster.char.id)?444:caster.char.id==='taksh'?378:300),'duration '+frames);
       X.finishSuper();
       check(!move.root.parent,'move remained in scene');
       return frames;
@@ -145,7 +145,7 @@ def main():
         page.goto(base+'/?cine=0', wait_until='domcontentloaded')
         page.wait_for_function('!!window.skillLaunch && !!window.__game')
         for _ in range(45):
-            for selector in ['#legal-ok', 'text=Play as a guest', '#cine-skip', '#title .logo']:
+            for selector in ['text=Play as a guest', '#cine-skip', '#title .logo']:
                 if page.locator(selector).last.is_visible():
                     page.locator(selector).last.dispatch_event('click')
             if page.locator('[data-tile="shade"]').first.is_visible():

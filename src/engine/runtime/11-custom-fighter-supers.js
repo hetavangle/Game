@@ -108,6 +108,11 @@ class DeepamBookStorm extends ou {
     const throwBeat = Math.max(...this.books.map(b => skillBeat(t, b.at - .022, .082, .113)));
     const finish = smooth((t - 1.025) / .082);
     const extend = Math.max(throwBeat, finish);
+    const follow = Math.max(...this.books.map(b=>skillBeat(t,b.at+.048,.055,.116)));
+    release.spineT += .16*follow;
+    release.headF += .065*follow;
+    release.rEl += .18*follow;
+    release.rShO -= .17*follow;
     const ready = smooth(t / .54) * (1 - smooth((t - 1.27) / .54));
     release.rWf = -.38 * extend;
     release.rShF += .26 * finish;
@@ -134,7 +139,7 @@ class DeepamBookStorm extends ou {
         o.visible = reveal > 0;
         d.casterRig.handWorld("l",o.position);
         o.position.lerp(hand,pass);
-        o.position.y+=.082+(2-i)*.108*(1-pass);
+        o.position.y+=.082+.075*Math.sin(Math.PI*pass)+(2-i)*.108*(1-pass);
         o.position.x+=dir*.05;
         o.rotation.set(.1,dir*.38,dir*(-.12*pass));
         o.scale.setScalar(reveal);
@@ -159,15 +164,16 @@ class DeepamBookStorm extends ou {
       }
       const u = (t - b.at) / b.flight;
       const bounceAge = t - b.at - b.flight;
-      o.visible = u < 1 || (b.landed && bounceAge < .46);
+      const gravity=7.2+i*.9;
+      o.visible = bounceAge < .46;
       if (u < 1) {
-        const arc = skillBallistic(b.from, b.to, b.flight, u, 7.2 + i * .9);
+        const arc = skillBallistic(b.from, b.to, b.flight, u, gravity);
         const zSway = Math.sin(Math.PI * u) * (i === 1 ? -.18 : .24);
         o.position.set(arc.x, arc.y, arc.z + zSway);
         b.vy = arc.vy;
         b.speed = Math.hypot(arc.vx, arc.vy, arc.vz);
         const pitch = Math.atan2(arc.vy, Math.max(.4, Math.abs(arc.vx)));
-        o.rotation.set(.12 + .18 * Math.sin(Math.PI * u), dir * (.38 + u * Math.PI * (i === 2 ? 2 : 1)), dir * (pitch * .36 - .12 - u * (i === 1 ? -.84 : .72)));
+        o.rotation.set(.12 + .18 * Math.sin(Math.PI * u), dir * (.38 + u * Math.PI * (i === 2 ? 2 : 1)), dir * (pitch * .36 * skillEase(u/.18) - .12 - u * (i === 1 ? -.84 : .72)));
         o.scale.setScalar(1);
       } else {
         if (!b.landed) {
@@ -199,8 +205,9 @@ class DeepamBookStorm extends ou {
         o.position.set(hit.x, hit.y, hit.z);
         b.vy = hit.vy;
         b.speed = Math.hypot(hit.vx, hit.vy, hit.vz);
-        const spinFade = hit.bounced ? Math.exp(-3.4 * hit.impactAge) : 1;
-        o.rotation.set(.12 + bounceAge * (3.8 * spinFade), dir * (.38 + Math.PI * (i === 2 ? 2 : 1) + bounceAge * 4.5 * spinFade), -dir * (bounceAge * (5.2 + i * 1.1) * spinFade));
+        const pitch = b.contactPitch ??= skillContactPitch(b,gravity);
+        skillTumble(o,hit,bounceAge,dir,.12,.38+Math.PI*(i===2?2:1),
+          pitch*.36-.12-(i===1?-.84:.72), i===1?-5.8:5.2+i);
         o.scale.setScalar(Math.max(.001, 1 - smooth((bounceAge - .30) / .16)));
       }
     }
@@ -981,16 +988,19 @@ class KennethDroneSwarm extends ou {
       const az=((cur.z-prev.z)-(prev.z-prev2.z))/(dtVel*dtVel);
       // Multirotors pitch into acceleration, bank into turns, and wobble briefly after grazing the target.
       const gyroBump=pair===0?skillSpring(t-3.89,22,7.5):0;
-      const fwdPitch=Math.max(-.68,Math.min(.55,(ax*dir*.028)-.16*pullUp+.14*(t>2.27&&t<3.89?1:0)));
+      const fwdPitch=Math.max(-.68,Math.min(.55,(ax*dir*.028)-.16*pullUp+.14*ease(2.18,2.38)*(1-ease(3.75,3.99))));
       const latBank=Math.max(-.52,Math.min(.52,-az*.032+lane*.10*Math.sin(Math.PI*clamp((t-2.8)/1.1))));
       const yawDir=Math.atan2(dir*vx*.15+dir*.9,vz*.45+.2);
       g.position.set(cur.x,cur.y+.05*gyroBump,cur.z);
       g.rotation.set(latBank+.22*gyroBump,dir*(.28+.85*ease(2.08+.07*pair,2.57+.07*pair))+yawDir*.08,dir*(fwdPitch-.30*gyroBump),"YXZ");
       g.scale.setScalar(pair===0?.63:.54);
-      const thrust=(t>2.27?1.35:1)+Math.max(0,cur.pull)*.35;
+      // Integrate the throttle ramp so the propellers never jump phase.
+      const ramp=clamp((t-2.10)/.34);
+      const spinTime=t+.35*(.34*ramp*ramp*ramp*(1-.5*ramp)+Math.max(0,t-2.44))
+        +.35*(.75*cur.pull*cur.pull*.5+Math.max(0,t-4.64));
       for(let k=0;k<rotors.length;k++){
         const spin=k===0||k===3?1:-1;
-        rotors[k].rotation.y=spin*(t*43*thrust+run*run*12+i*.48+k*.87);
+        rotors[k].rotation.y=spin*(spinTime*43+run*run*12+i*.48+k*.87);
       }
     }
     if(!this.hit&&before<3.89&&t>=3.89){
@@ -1155,7 +1165,11 @@ class AbhishekAmbassador extends ou {
     const finale = skillBeat(t, 4.92, .72, .90);
     present.rShO += .42 * load;
     present.spineT -= .31 * load;
-    toss.rWf = -.39;
+    const follow = Math.max(...this.goods.map(b=>skillBeat(t,b.at+.09,.12,.22)));
+    toss.rWf = -.39-.21*follow;
+    toss.spineT += .16*follow;
+    toss.rShO -= .19*follow;
+    toss.rEl += .14*follow;
     toss.rShF += .33 * smooth((t - 3.20) / .44);
     flourish.lShF += .55 * finale;
     flourish.rShF += .37 * finale;
@@ -1184,7 +1198,7 @@ class AbhishekAmbassador extends ou {
         g.visible = reveal > 0;
         if (g.visible) {
           g.position.copy(this.v2).lerp(this.v1, pass);
-          g.position.y += .145;
+          g.position.y += .145 + .105*Math.sin(Math.PI*pass);
           g.position.x+=dir*.055;
           g.rotation.set(.06, dir * .19, -dir*.11);
           g.scale.setScalar(reveal*.92);
@@ -1210,17 +1224,17 @@ class AbhishekAmbassador extends ou {
       }
       const u = clamp((t - b.at) / b.flight);
       const bounceAge = t - b.at - b.flight;
-      g.visible = u < 1 || (b.landed && bounceAge < .46);
+      const gravity=[5.2,6,5.6,4.4][i];
+      g.visible = bounceAge < .46;
       if (u < 1) {
-        const grav = [5.2, 6.0, 5.6, 4.4][i];
-        const arc = skillBallistic(b.from, b.to, b.flight, u, grav);
+        const arc = skillBallistic(b.from, b.to, b.flight, u, gravity);
         const zWave = Math.sin(Math.PI * u) * (i % 2 ? .28 : -.17);
         const vz = Math.PI * Math.cos(Math.PI * u) * (i % 2 ? .28 : -.17) / b.flight;
         b.vx = arc.vx; b.vy = arc.vy; b.vz = arc.vz + vz;
         b.speed = Math.hypot(b.vx, b.vy, b.vz);
         g.position.set(arc.x, arc.y, arc.z + zWave);
         const pitch = Math.atan2(arc.vy, Math.max(.4, Math.abs(arc.vx)));
-        g.rotation.set(.06 + .16 * Math.sin(Math.PI * u), dir * (.19 + .42 * Math.sin(2 * Math.PI * u)), dir * (pitch * .28 - .11 - u * (i === 0 ? Math.PI * 1.9 : .69)));
+        g.rotation.set(.06 + .16 * Math.sin(Math.PI * u), dir * (.19 + .42 * Math.sin(2 * Math.PI * u)), dir * (pitch * .28 * skillEase(u/.18) - .11 - u * (i === 0 ? Math.PI * 1.9 : .69)));
         g.scale.setScalar(.92 + smooth(u / .65) * (last ? .63 : .24));
       } else {
         if (!b.landed) {
@@ -1252,8 +1266,8 @@ class AbhishekAmbassador extends ou {
         g.position.set(hit.x, hit.y, hit.z);
         b.vx = hit.vx; b.vy = hit.vy; b.vz = hit.vz;
         b.speed = Math.hypot(hit.vx, hit.vy, hit.vz);
-        const spinFade = hit.bounced ? Math.exp(-3.5 * hit.impactAge) : 1;
-        g.rotation.set(.06 + bounceAge * 3.4 * spinFade, dir * (.19 + bounceAge * 4.1 * spinFade), -dir * (bounceAge * (4.4 + i * .7) * spinFade));
+        const pitch = b.contactPitch ??= skillContactPitch(b,gravity);
+        skillTumble(g,hit,bounceAge,dir,.06,.19,pitch*.28-.11-(i===0?Math.PI*1.9:.69),4.4+i*.7);
         g.scale.setScalar((last ? 1.55 : 1.16) * Math.max(.001, 1 - smooth((bounceAge - .30) / .16)));
       }
     }
@@ -1816,7 +1830,7 @@ class TusharJoshuaAttack extends ou {
       const u = clamp((t - b.at) / b.flight),
         age = t - b.at - b.flight,
         g = b.g;
-      g.visible = u < 1 || (b.landed && age < .28);
+      g.visible = age < .28;
       if (u < 1) {
         const arc = skillBallistic(b.from, b.to, b.flight, u, 3.2 + i * .4);
         g.position.set(arc.x, arc.y, arc.z + Math.sin(Math.PI * u) * (.23 + i * .08));
@@ -2435,7 +2449,7 @@ class DhruvEncore extends ou {
       const u = cap((t - b.at) / b.flight),
         age = t - b.at - b.flight,
         p = ease(u);
-      b.g.visible = u < 1 || (b.landed && age < .34);
+      b.g.visible = age < .34;
       if (u < 1) {
         const arc = skillBallistic(b.from, b.to, b.flight, p, 3.0 + i * .5);
         b.g.position.set(arc.x, arc.y, arc.z + Math.sin(Math.PI * p) * .20);

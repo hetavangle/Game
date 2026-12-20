@@ -417,6 +417,9 @@ function Th(e, t) {
   return wh = Ch(e, t), wh;
 }
 var fighterDisplayNames = {
+    shishir: `SHISHIR`,
+    taksh: `TAKSH`,
+    akash: `AKASH`,
     rishi: `RISHI`,
     ayush: `AYUSH`,
     nikhil: `NIKHIL`,
@@ -448,6 +451,9 @@ var fighterDisplayNames = {
     ...Da(e => e.nameplate)
   },
   fighterShortNames = {
+    shishir: `Shishir`,
+    taksh: `Taksh`,
+    akash: `Akash`,
     rishi: `Rishi`,
     ayush: `Ayush`,
     nikhil: `Nikhil`,
@@ -587,6 +593,9 @@ function zh(e, t = Math.random) {
   }
 }
 var superCommentary = {
+    shishir: { hype: `PONYTAIL ATTACK!`, spin: `That hair tie held.`, ticker: `Campus notice: hair ties are now match equipment.` },
+    taksh: { hype: `POSTER DUNK!`, spin: `He bit on the fake.`, ticker: `Campus Hoops: Taksh takes it all the way to the rim.` },
+    akash: { hype: `BOWLED OVER!`, spin: `There go the bails!`, ticker: `Campus XI: Akash loses his wicket and his temper.` },
     rishi: { hype: `LITTI CHOKHA EXPRESS!`, spin: `He’s still plating it.`, ticker: `Canteen counter: order 001 is ready.` },
     ayush: { hype: `TRUST ME BRO!`, spin: `He snoozed the deadline again.`, ticker: `Campus portal update: the late submissions are coming down fast.` },
     nikhil: { hype: `CANTEEN CHAOS!`, spin: `He actually finished the chai first.`, ticker: `Chai Club turns the courtyard into an express canteen.` },
@@ -714,6 +723,9 @@ var superCommentary = {
     ...Da(e => e.superLines)
   },
   Vh = {
+    shishir: [`Still tied.`, `Rematch after a hair check?`],
+    taksh: [`Count it.`, `That’s going on the highlight reel.`],
+    akash: [`How’s that for a return?`, `Same time at nets tomorrow?`],
     rishi: [`Parcel bhi bana doon?`, `Next order, please.`],
     ayush: [`The upload was nearly done.`, `I thought it was due tomorrow.`],
     nikhil: [`We were between tea breaks.`, `Time for another cutting chai.`],
@@ -756,6 +768,9 @@ function Hh(e, t, n, r = Math.random) {
       yogi: `DOZER DADA FLATTENS SANSAD!`,
       nitin: `TOLL MAN PAVES OVER SANSAD!`,
       mbapu: `MBAPU CALMS THE SANSAD!`,
+      shishir: `SHISHIR WINS WITH A FULL TURN!`,
+      taksh: `TAKSH THROWS IT DOWN!`,
+      akash: `AKASH SENDS THE BAT FLYING!`,
       rishi: `RISHI SENDS THE CANTEEN SPECIAL!`,
       ayush: `AYUSH SUBMITS AT THE LAST SECOND!`,
       nikhil: `NIKHIL CLEARS THE CANTEEN!`,
@@ -787,6 +802,9 @@ function Hh(e, t, n, r = Math.random) {
       yogi: `DOZER DADA WINS BY A WHISKER!`,
       nitin: `TOLL MAN WINS IN THE FAST LANE!`,
       mbapu: `MBAPU WINS WITH SABAR & SHANTI!`,
+      shishir: `SHISHIR CUTS IT CLOSE!`,
+      taksh: `TAKSH BEATS THE BUZZER!`,
+      akash: `AKASH WINS ON THE LAST BALL!`,
       rishi: `RISHI CLEARS THE COUNTER!`,
       ayush: `AYUSH WINS AFTER THREE EXTENSIONS!`,
       nikhil: `NIKHIL WINS AT LAST ORDERS!`,
@@ -818,6 +836,9 @@ function Hh(e, t, n, r = Math.random) {
   };
 }
 var Uh = {
+  shishir: [`One second. Hair tie.`, `Okay. Ready.`],
+  taksh: [`You guarding me?`, `First to eleven?`],
+  akash: [`One ball. Your best.`, `Bowl when you’re ready.`],
   rishi: [`Aaj ka special? Litti chokha.`, `Ghee extra?`],
   ayush: [`Trust me bro, I’ll complete the work.`, `Just five more minutes.`],
   nikhil: [`Chai before everything.`, `The kettle is on.`],

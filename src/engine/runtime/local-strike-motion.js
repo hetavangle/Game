@@ -13,6 +13,9 @@ const localStrikeStyles = Object.freeze({
   sarthak:          [.30,.26,.051,.20,.17,.23], // planted heavy strikes
   nikhil:           [.17,.12,.023,.12,.16,.16], // upright and economical
   rishi:            [.21,.23,.033,.17,.13,.19], // short windup, brisk follow-through
+  shishir:          [.28,.20,.031,.27,.16,.17], // turn through the shoulders
+  taksh:            [.18,.24,.030,.19,.20,.20], // short guard and quick snap
+  akash:            [.25,.24,.042,.24,.14,.21], // coil and drive through the front foot
   ayush:            [.30,.17,.036,.15,.10,.26]  // late commitment
 });
 const localStrikeLeg = /kick|sweep|roundhouse|stomp|special2|finisher/i;

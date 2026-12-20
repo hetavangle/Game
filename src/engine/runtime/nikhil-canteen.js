@@ -117,6 +117,7 @@ class NikhilCanteenChaos extends ou {
     this.tableFlight=false; this.chairFlight=false;
     this.audioStarted=false;
     this.cupHeld=false;
+    this.thumbUp=new O(0,1,0);
     this.root.visible=false;
   }
   parryOpen() { return this.t >= 5.48 && this.t < NIKHIL_CANTEEN.chairHit; }
@@ -161,7 +162,7 @@ class NikhilCanteenChaos extends ou {
     const neutral=V(t,s.char.id);
     const seated=F(neutral,{rootY:-.43,rootZ:.025,...B(-.43,.38,.41),lThO:.12,rThO:.12,
       hipsT:0,spineF:.07,headT:-.12,headF:.04+.16*sip,rShF:.42+.63*reach+.12*sip,
-      rEl:.86+.46*reach+.31*sip,rShO:.17,rHand:.45+.35*reach,lShF:.63,lEl:1.18,lShO:.19});
+      rEl:.86+.46*reach+.31*sip,rShO:.17,rHand:.64-(dir>0?.39:.17)*reach,lHand:.64-(dir>0?.17:.39)*reach,lShF:.63,lEl:1.18,lShO:.19});
     const lift=F(neutral,{rootY:-.12,spineF:.14-throw1*.20-throw2*.12,spineT:.18*(throw1-throw2),
       rShF:.72+1.07*throw1+.95*throw2,rEl:1.73-.98*(throw1+throw2),rShO:.23,lShF:.79+1.1*throw1,
       lEl:1.77-.89*throw1,lShO:.30,headF:-.12*throw2});
@@ -272,11 +273,12 @@ class NikhilCanteenChaos extends ou {
       this.cup.position.y+=.075*Math.sin(Math.PI*lift);
       const near=dir>0?"r":"l",far=dir>0?"l":"r";
       const grip=ease(1.07,1.46)*(1-ease(3.42,3.77));
-      this.hand.copy(this.cup.position).add(this.point.set(-dir*.105,.025,.083));
-      rig.reachGrip?.(near,this.hand,grip,this.point.set(dir,.25,-.18));
+      // Follow the tilted handle and base in cup space throughout the sip.
+      this.cup.localToWorld(this.hand.set(.081,.022,dir*.082));
+      rig.reachGrip?.(near,this.hand,grip,this.point.set(dir,.32,-.20),this.thumbUp);
       // The second palm comes under the cup once it clears the saucer.
-      this.hand.copy(this.cup.position).add(this.point.set(-dir*.062,-.048,-.052));
-      rig.reachGrip?.(far,this.hand,ease(1.31,1.79)*(1-ease(3.05,3.53)),this.point.set(dir,.16,.42));
+      this.cup.localToWorld(this.hand.set(-.046,-.044,dir*.072));
+      rig.reachGrip?.(far,this.hand,ease(1.31,1.79)*(1-ease(3.05,3.53)),this.point.set(dir,.28,.26),this.thumbUp);
     }
     for(let i=0;i<this.steam.length;i++){
       const {v,m}=this.steam[i],p=(t*.69+i/this.steam.length)%1;

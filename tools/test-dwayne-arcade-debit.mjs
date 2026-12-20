@@ -30,6 +30,10 @@ for (const dir of [-1,1]) for (const kind of ["normal","parry","shield","interru
    speech:(who,text)=>events.push(who+":"+text),arena:{setLook:x=>events.push(x?"look":"restore")}
   };
   const m=new registry.dwayne(fixture);
+  const wrists=new Map();
+  fixture.casterRig.reachGrip=(side,goal,weight)=>{
+    if(weight>.99) wrists.set(side,m.laptop.worldToLocal(goal.clone()));
+  };
   let seated=false, typed=false, phone=false, alert=false, frames=0, firstPhone=0, firstAlert=0,readFrames=0;
   if(kind==="shield")m.interceptShield=()=>true;
   for(;frames<310&&!m.done;frames++){
@@ -39,6 +43,11 @@ for (const dir of [-1,1]) for (const kind of ["normal","parry","shield","interru
    seated||=m.casterPose?.rootY<-.38;
    typed||=m.keyboardLight.visible&&Math.abs(m.lid.rotation.x)<.2;
    if(m.t>=.96 && m.t<=2.54){
+    for(const side of ["l","r"]){
+      const wrist=wrists.get(side);
+      assert.ok(wrist && wrist.y>.10 && wrist.y<.16);
+      assert.ok(side==="l"?wrist.x<0:wrist.x>0);
+    }
     const seat=new Vec(m.casterTf.x,0,m.casterTf.z);
     const keyboard=m.laptop.getWorldPosition(new Vec());
     const hinge=m.lid.getWorldPosition(new Vec());

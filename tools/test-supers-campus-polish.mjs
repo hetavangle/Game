@@ -49,6 +49,14 @@ for(const [id,check] of Object.entries(checks))for(const dir of [-1,1])for(const
     for(;frames<380&&!m.done;frames++){
       if(parry&&m.parryOpen())m.parried=true;
       m.step(1/60);
+      for (const item of m.books ?? m.goods ?? []) {
+        if (item.landed && m.t-item.at-item.flight < .04) {
+          const prop=item.book??item.model;
+          assert.ok(prop.visible,"no missing frame at contact");
+          assert.ok(item.lastOrientation.angleTo(prop.quaternion)<.36,"no sudden flip on rebound");
+        }
+        item.lastOrientation=(item.book??item.model).quaternion.clone();
+      }
       animated||=check.observe(m);
       handY+=.03; m.afterVisuals?.(); handY-=.03;
     }

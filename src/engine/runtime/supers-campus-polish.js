@@ -93,7 +93,7 @@ function campusUpdateHandoff(move,items){
   if(next>=0){
     const pass=items[next].pass;
     const take=Math.sin(Math.PI*pass)**2;
-    rig.reachGrip?.("r",move.v1.set(x,y+(books?(2-next)*.108:0),.08+dir*.04),take,move.v2.set(dir,.05,0));
+    rig.reachGrip?.("r",move.v1.set(x,y+.072*take+(books?(2-next)*.108:0),.08+dir*.04),take,move.v2.set(dir,.05,0));
   }
   for(const side of ["l","r"]){
     const previous=side==="r"?move.rightHand:move.leftHand;

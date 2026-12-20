@@ -144,6 +144,9 @@ class DwayneArcadeDebit extends ou {
     this.other=d.target.x;
     this.casterTf={x:this.home,y:0,z:0,yaw:this.dir*(Math.PI/2-.24)};
     this.eye=new O();this.aim=new O();this.hand=new O();this.focus=new O();
+    this.thumbDirection=new O();
+    this.keyGoal=new O();
+    this.keyDirection=new O();
     this.castHit=false;this.spoke=false;this.key=0;this.lookMix=-1;this.phaseName="arrival";
     this.phone.visible=false;this.alert.visible=false;this.root.visible=false;
   }
@@ -258,6 +261,28 @@ class DwayneArcadeDebit extends ou {
   afterVisuals(){
     if(!this.root.visible)return;
     const t=this.t, dir=this.dir;
+    const rig=this.d.casterRig;
+    const weight=dwayneEase(t,.68,.94)*(1-dwayneEase(t,2.65,3.09));
+    if(weight && rig.reachGrip){
+      // Each hand travels to its next row during the upstroke. Key times
+      // match the keycap depression and click in step().
+      const keys=DWAYNE_LEDGER.keys;
+      this.laptop.updateWorldMatrix(true,false);
+      this.keyDirection.set(0,-.48,-1).transformDirection(this.laptop.matrixWorld);
+      for(let i=0;i<2;i++){
+        let index=i;
+        while(index+2<keys.length && t>keys[index]+.05)index+=2;
+        const key=n=>this.keyCaps[((n+1)%3)*8+(i===0?2:5)].position;
+        const goal=this.keyGoal.copy(key(index));
+        if(index>=2)goal.lerp(key(index-2),1-dwayneEase(t,keys[index-2]+.05,keys[index]-.045));
+        const press=dwayneEase(t,keys[index]-.075,keys[index])*(1-dwayneEase(t,keys[index],keys[index]+.05));
+        goal.y+=.109-.036*press;
+        goal.z+=.143;
+        this.laptop.localToWorld(goal);
+        this.thumbDirection.set(i===0?1:-1,0,0).transformDirection(this.laptop.matrixWorld);
+        rig.reachGrip(i===0?"l":"r",goal,weight,this.keyDirection,this.thumbDirection);
+      }
+    }
     if(this.alert.visible && this.d.cam.camera) this.alert.quaternion.copy(this.d.cam.camera.quaternion);
     if(this.phone.visible){
       this.d.targetRig.handWorld("l",this.hand);

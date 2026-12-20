@@ -2442,6 +2442,42 @@ var ro = class {
         "colors": [16166278, 16768949, 7552595]
       }
     },
+    shishir: {
+      id:"shishir", name:"Shishir", fullName:"Shishir", party:"Hair Tie Club", accent:"#b67c64",
+      look:{...io,scale:1,glasses:false,beardStyle:"none",hair:2220060,top:11184564,pants:2829369,shoes:14934697},
+      modelHeight:1,headScale:1,walkFwd:2.33,walkBack:1.81,jumpV:7.60,jumpVx:2.57,damageMul:1,fightClips:true,
+      moveNames:{jab:"QUICK TURN!",cross:"SIDE PART!",kick:"FULL TURN!",uppercut:"HEAD START!"},
+      superName:"PONYTAIL ATTACK",
+      superDesc:"Shishir fixes his hair tie, winds up and swings his ponytail through a full turn.",
+      introLine:"One second. Hair tie.",
+      winLine:"Still tied.",
+      facePhoto:"faces/shishir.webp?v=shishir-portrait-v2",
+      dance:{label:"HAIR TIE!",colors:[11959396,16113351,5189942]}
+    },
+    taksh: {
+      id:"taksh", name:"Taksh", fullName:"Taksh", party:"Campus Hoops", accent:"#479c83",
+      look:{...io,scale:1,glasses:true,beardStyle:"none",hair:2564380,top:14209988,pants:2829369,shoes:14934697},
+      modelHeight:1,headScale:1,walkFwd:2.31,walkBack:1.80,jumpV:7.58,jumpVx:2.55,damageMul:1,fightClips:true,
+      moveNames:{jab:"QUICK PASS!",cross:"BOX OUT!",kick:"FAST BREAK!",uppercut:"TIP OFF!"},
+      superName:"POSTER DUNK",
+      superDesc:"Taksh sells a crossover, takes off and throws down a one-handed dunk over his defender.",
+      introLine:"You guarding me?",
+      winLine:"Count it.",
+      facePhoto:"faces/taksh.webp?v=taksh-portrait-v2",
+      dance:{label:"SWISH!",colors:[4693123,15724698,12483904]}
+    },
+    akash: {
+      id:"akash", name:"Akash", fullName:"Akash", party:"Campus XI", accent:"#db6a75",
+      look:{...io,scale:1,glasses:true,beardStyle:"none",hair:2497811,top:13258343,pants:3094328,shoes:14868188},
+      modelHeight:1,headScale:1,walkFwd:2.26,walkBack:1.75,jumpV:7.7,jumpVx:2.52,damageMul:1,fightClips:true,
+      moveNames:{jab:"QUICK SINGLE!",cross:"OFF DRIVE!",kick:"CREASE CUT!",uppercut:"UPPER CUT!"},
+      superName:"BOWLED OVER",
+      superDesc:"Bowled out, Akash loses his temper and hurls his bat at the celebrating bowler.",
+      introLine:"One ball. Your best.",
+      winLine:"How’s that for a return?",
+      facePhoto:"faces/akash.webp?v=akash-portrait-v2",
+      dance:{label:"SHOT!",colors:[14377118,16047017,10921016]}
+    },
     rishi: {
       id:"rishi", name:"Rishi", fullName:"Rishi", party:"Ghee Crew", accent:"#f7bd60",
       look:{...io,scale:1,glasses:false,beardStyle:"none",hair:2433069,top:3811891,pants:2500660,shoes:14538441},

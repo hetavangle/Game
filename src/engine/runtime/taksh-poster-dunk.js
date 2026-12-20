@@ -148,10 +148,12 @@ class TakshPosterDunk extends ou {
     const steps=Math.sin(4*Math.PI*recover);
     const retreat=.115*Math.sin(2*Math.PI*recover);
     const front=.205-shift+.29*lead+.44*plantFoot-run+retreat;
-    const back=-.205-shift+.73*rear-run-retreat;
+    const back=-.205-shift+.53*rear+.20*ease(3.32,3.65)-run-retreat;
     const frontY=.058*leadLift+.062*Math.max(0,-steps);
     const backY=.066*rearLift+.062*Math.max(0,steps);
-    const height=-.085-.033*feint*feint-.022*gather-.054*plant-.069*land+.042*extension;
+    const loadHeight=-.085-.033*feint*feint-.022*gather-.054*plant-.069*land+.042*extension;
+    // Reserve a slight knee bend even at maximum stride.
+    const height=Math.min(loadHeight,Math.sqrt(.889**2-Math.max(front*front,back*back))-.9);
     const base=V(t,d.caster.char.id);
     const legs=B(height,front,back,frontY,backY);
     // Let the trailing heel lift slightly instead of folding the ankle

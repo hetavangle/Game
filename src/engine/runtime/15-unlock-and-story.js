@@ -1136,6 +1136,8 @@ var Rk = `title`,
   Xk = `/`,
   Zk = `?v=20261101_smooth`,
   fighterPortraits = {
+    shaurya: `/faces/shaurya.webp?v=shaurya-2202-v1`,
+    hrushikesh: `/faces/hrushikesh.webp?v=hrushikesh-2147-v1`,
     shishir: `/faces/shishir.webp?v=shishir-portrait-v2`,
     taksh: `/faces/taksh.webp?v=taksh-portrait-v2`,
     akash: `/faces/akash.webp?v=akash-portrait-v2`,

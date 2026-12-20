@@ -5081,6 +5081,13 @@ img[src*="faces/aryan.webp"] {
   pointer-events: none;
   display: block;
 }
+.cs-face .cs-face-closeup {
+  height: 77%;
+  object-fit: contain;
+  object-position: center;
+  background: #18252c;
+  transform: none;
+}
 .cs-tile[data-tile="putin"] {
   --face-zoom: 1.2;
 }

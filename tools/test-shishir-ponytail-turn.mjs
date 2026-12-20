@@ -36,7 +36,13 @@ for(const dir of [-1,1])for(const mode of ["normal","parry","buffered","interrup
   for(let i=0;i<430&&!m.done;i++){
     if(mode==="interrupted"&&m.t>=2.1)break;
     if(mode==="parry"&&m.parryOpen())m.parried=true;
+    const yaw=m.casterTf.yaw, time=m.t;
     m.step(1/60);m.afterVisuals();
+    if(time<timeline.hit && m.hit && !m.parried){
+      assert.ok((m.casterTf.yaw-yaw)*dir>.09,"turn stalled before contact");
+      const cheek=m.impactPt.clone().add(new Vec(-dir*.04,-.11,.08));
+      assert.ok(m.end.distanceTo(cheek)<.06,"ponytail missed the cheek");
+    }
     snapped||=m.snapped;
     trailSeen||=m.coreTrail.mesh.visible;
     assert.ok(m.end.distanceTo(m.anchor)<1.53,"ponytail stays within its visual range");

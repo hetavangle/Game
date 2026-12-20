@@ -417,6 +417,8 @@ function Th(e, t) {
   return wh = Ch(e, t), wh;
 }
 var fighterDisplayNames = {
+    shaurya: `SHAURYA`,
+    hrushikesh: `HRUSHIKESH`,
     shishir: `SHISHIR`,
     taksh: `TAKSH`,
     akash: `AKASH`,
@@ -451,6 +453,8 @@ var fighterDisplayNames = {
     ...Da(e => e.nameplate)
   },
   fighterShortNames = {
+    shaurya: `Shaurya`,
+    hrushikesh: `Hrushikesh`,
     shishir: `Shishir`,
     taksh: `Taksh`,
     akash: `Akash`,
@@ -593,7 +597,9 @@ function zh(e, t = Math.random) {
   }
 }
 var superCommentary = {
-    shishir: { hype: `PONYTAIL ATTACK!`, spin: `That hair tie held.`, ticker: `Campus notice: hair ties are now match equipment.` },
+    shaurya: { hype: `MERE PAAS CLAUDE PRO MAX HAI!`, spin: `Prompt sent.`, ticker: `Team Terminal: Shaurya hit Enter before anyone could close the lid.` },
+    hrushikesh: { hype: `COMPLAINT ESCALATION!`, spin: `He skipped straight to the principal.`, ticker: `Campus Desk: the complaint has reached the principal’s office.` },
+    shishir: { hype: `DUMBBELL THROW!`, spin: `That counts as a rep.`, ticker: `The campus gym is missing a 50 kg dumbbell.` },
     taksh: { hype: `POSTER DUNK!`, spin: `He bit on the fake.`, ticker: `Campus Hoops: Taksh takes it all the way to the rim.` },
     akash: { hype: `BOWLED OVER!`, spin: `There go the bails!`, ticker: `Campus XI: Akash loses his wicket and his temper.` },
     rishi: { hype: `LITTI CHOKHA EXPRESS!`, spin: `He’s still plating it.`, ticker: `Canteen counter: order 001 is ready.` },
@@ -615,11 +621,7 @@ var superCommentary = {
       spin: `That call really carried.`,
       ticker: `Tushar turns two JOSHUA shouts into comic-book knockback.`
     },
-    aryan: {
-      hype: `MERE PAAS CLAUDE PRO MAX HAI!`,
-      spin: `He typed all that before the opponent blinked.`,
-      ticker: `Aryan sends a sunburst through the arena.`
-    },
+    aryan: { hype: `PLACEMENT DAY!`, spin: `Did he take the whole bundle?`, ticker: `Campus Clash fiction: Aryan’s imaginary ₹12 crore offer is in.` },
     abhishek: {
       hype: `AMBASSADOR KE SAMNE! Goodies sabke liye!`,
       spin: `That is one generous delegation.`,
@@ -723,7 +725,9 @@ var superCommentary = {
     ...Da(e => e.superLines)
   },
   Vh = {
-    shishir: [`Still tied.`, `Rematch after a hair check?`],
+    shaurya: [`Prompt complete.`, `Should I start a new chat?`],
+    hrushikesh: [`I CC’d the principal.`, `No further action needed.`],
+    shishir: [`Personal best.`, `Spot me next time?`],
     taksh: [`Count it.`, `That’s going on the highlight reel.`],
     akash: [`How’s that for a return?`, `Same time at nets tomorrow?`],
     rishi: [`Parcel bhi bana doon?`, `Next order, please.`],
@@ -733,7 +737,7 @@ var superCommentary = {
     dhruv_singer: [`The mic still works.`, `One more verse.`],
     dwayne: [`Fake terminal, real scoreboard.`, `Time for another round.`],
     tushar: [`That call went to voicemail.`, `Must be a bad line.`],
-    aryan: [`Time for a better prompt.`, `That was not in the context window.`],
+    aryan: [`Offer accepted.`, `Does that count as a signing bonus?`],
     abhishek: [`Next time, gift receipt bhi lana.`, `That one was not on the guest list.`],
     kenneth: [`Back to the hangar.`, `We will be back in the air.`],
     hetav: [`Battery saver kicked in.`, `The patch will fix this.`],
@@ -768,7 +772,9 @@ function Hh(e, t, n, r = Math.random) {
       yogi: `DOZER DADA FLATTENS SANSAD!`,
       nitin: `TOLL MAN PAVES OVER SANSAD!`,
       mbapu: `MBAPU CALMS THE SANSAD!`,
-      shishir: `SHISHIR WINS WITH A FULL TURN!`,
+      shaurya: `SHAURYA HITS ENTER!`,
+      hrushikesh: `HRUSHIKESH CLOSES THE CASE!`,
+      shishir: `SHISHIR SETS A PERSONAL BEST!`,
       taksh: `TAKSH THROWS IT DOWN!`,
       akash: `AKASH SENDS THE BAT FLYING!`,
       rishi: `RISHI SENDS THE CANTEEN SPECIAL!`,
@@ -778,7 +784,7 @@ function Hh(e, t, n, r = Math.random) {
       dhruv_singer: `DHRUV TAKES THE STAGE!`,
       dwayne: `DWAYNE OPENS THE MATCH LEDGER!`,
       tushar: `TUSHAR IS ON THE LINE!`,
-      aryan: `ARYAN HITS ENTER!`,
+      aryan: `ARYAN ACCEPTS THE OFFER!`,
       abhishek: `ABHISHEK DELIVERS IN STYLE!`,
       kenneth: `KENNETH TAKES THE SKY!`,
       hetav: `HETAV MAKES HEADLINES!`,
@@ -802,6 +808,8 @@ function Hh(e, t, n, r = Math.random) {
       yogi: `DOZER DADA WINS BY A WHISKER!`,
       nitin: `TOLL MAN WINS IN THE FAST LANE!`,
       mbapu: `MBAPU WINS WITH SABAR & SHANTI!`,
+      shaurya: `SHAURYA WINS ON THE LAST PROMPT!`,
+      hrushikesh: `HRUSHIKESH FILES THE FINAL APPEAL!`,
       shishir: `SHISHIR CUTS IT CLOSE!`,
       taksh: `TAKSH BEATS THE BUZZER!`,
       akash: `AKASH WINS ON THE LAST BALL!`,
@@ -812,7 +820,7 @@ function Hh(e, t, n, r = Math.random) {
       dhruv_singer: `DHRUV WINS WITH THE ENCORE!`,
       dwayne: `DWAYNE CLOSES THE LAPTOP!`,
       tushar: `TUSHAR ENDS THE CALL!`,
-      aryan: `ARYAN COMPLETES THE PROMPT!`,
+      aryan: `ARYAN WINS THE FINAL ROUND!`,
       abhishek: `ABHISHEK WINS AT THE RECEPTION!`,
       kenneth: `KENNETH CLEARED FOR VICTORY!`,
       hetav: `HETAV WINS THE NEWS CYCLE!`,
@@ -836,7 +844,9 @@ function Hh(e, t, n, r = Math.random) {
   };
 }
 var Uh = {
-  shishir: [`One second. Hair tie.`, `Okay. Ready.`],
+  shaurya: [`Mere paas Claude Pro Max hai.`, `Give me one prompt.`],
+  hrushikesh: [`I’d like to file a complaint.`, `Do you have the HOD’s number?`],
+  shishir: [`Just one rep.`, `Okay. Ready.`],
   taksh: [`You guarding me?`, `First to eleven?`],
   akash: [`One ball. Your best.`, `Bowl when you’re ready.`],
   rishi: [`Aaj ka special? Litti chokha.`, `Ghee extra?`],
@@ -846,7 +856,7 @@ var Uh = {
   dhruv_singer: [`Mic ready.`, `Mic check.`],
   dwayne: [`Terminal ready.`, `Poori duniya ko hack kar dunga!`],
   tushar: [`Phone ready.`, `Hello? Joshua?`],
-  aryan: [`Laptop ready.`, `Mere paas Claude Pro Max hai.`],
+  aryan: [`From mock tests to placement day.`, `The offer letter came in.`],
   abhishek: [`Sabko goodies milenge.`, `Ambassador ke samne, zara tameez se!`],
   kenneth: [`Clear for takeoff.`, `Bring on the swarm.`],
   hetav: [`Did you get the notification?`, `Refresh the page.`],

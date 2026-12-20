@@ -28,7 +28,8 @@ const checks={
   hetav:{seconds:5,observe:m=>m.paper.visible && m.paper.scale.x>1 && m.tiles.slice(0,2).every(b=>b.landed) && !m.impact},
   kenneth:{seconds:5,observe:m=>m.drones.every(b=>b.g.visible)&&m.drones[2].g.position.y>2.07},
   abhishek:{seconds:6,observe:m=>m.streamers[0][0].rotation.x<-.6&&m.goods[1].model.name==="abhishek-gift-phone"&&m.goods[2].model.name==="abhishek-gift-headphones"},
-  aryan:{seconds:5,observe:m=>m.compileBar.scale.x>.3&&m.compileBar.scale.x<.8}
+  aryan:{seconds:5,observe:m=>m.compileBar.scale.x>.3&&m.compileBar.scale.x<.8},
+  shaurya:{seconds:5,observe:m=>m.compileBar.scale.x>.3&&m.compileBar.scale.x<.8}
 };
 test("Shade and Sarthak registry entries remain untouched",()=>{
   assert.equal(typeof registry.shade,"symbol");

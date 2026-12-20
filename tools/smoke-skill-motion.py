@@ -13,8 +13,8 @@ if SHOTS:
 FIGHTERS = {
     'deepam_schoolboy': 1.19, 'shade': 1.85,
     'hetav': 3.29, 'kenneth': 2.91,
-    'abhishek': 4.22, 'aryan': 1.85,
-    'tushar': 2.97, 'dwayne': 1.74, 'dhruv_singer': 3.37, 'nikhil': 2.48, 'ayush': 3.56, 'sarthak': 2.30, 'rishi': 2.65, 'akash': 3.83, 'taksh': 4.26
+    'abhishek': 4.22, 'aryan': 4.73, 'shaurya': 1.85,
+    'tushar': 2.97, 'dwayne': 1.74, 'dhruv_singer': 3.37, 'nikhil': 2.48, 'ayush': 3.56, 'sarthak': 2.30, 'rishi': 2.65, 'akash': 3.83, 'taksh': 4.26, 'shishir': 3.39
 }
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -94,14 +94,14 @@ window.skillCheck = (side, capture) => {
       X.updateVisuals(st,st);
       for (const pose of [move.targetPose,move.casterPose])
         if(pose) check(Object.values(pose).every(Number.isFinite),'bad pose at '+move.t);
-      check(++frames<460,'timeout');
+      check(++frames<490,'timeout');
     };
     while(!move.done && (!grab || move.t < capture)) tick();
     const finish = () => {
       while(!move.done) tick();
       check(move.parried===parry, 'parry status');
       check(target.hp===(parry?100:70) && hits===(parry?0:1),'hp '+target.hp+' hits '+hits);
-      check(parry || frames===(['abhishek','rishi'].includes(caster.char.id)?360:['nikhil','akash'].includes(caster.char.id)?444:caster.char.id==='taksh'?378:300),'duration '+frames);
+      check(parry || frames===(caster.char.id==='aryan'?465:['abhishek','rishi'].includes(caster.char.id)?360:['nikhil','akash'].includes(caster.char.id)?444:caster.char.id==='taksh'?378:caster.char.id==='shishir'?390:300),'duration '+frames);
       X.finishSuper();
       check(!move.root.parent,'move remained in scene');
       return frames;

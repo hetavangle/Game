@@ -28,7 +28,7 @@ const SHISHIR_LOOK = Object.freeze({
 
 const SHISHIR_HAIR_NODES = 9;
 const SHISHIR_HAIR_SEG_REST = .072; // 8 * .072 = .576m rest length
-const SHISHIR_HAIR_SEG_WHIP = .095; // 8 * .095 = .760m peak dynamic crack length
+const SHISHIR_HAIR_SEG_WHIP = .105;
 const SHISHIR_HAIR_RING_SEGS = 14;
 const SHISHIR_HAIR_RADIAL = 10;
 
@@ -224,13 +224,13 @@ class ShishirPonytailTurn extends ou {
     this.startHome = d.caster.x;
     this.startOther = d.target.x;
 
-    // Close martial-arts whip range with crisp negative space between silhouettes (~0.96m).
+    // Keep the rival inside the fully extended ponytail's reach.
     const span = (this.startOther - this.startHome) * this.dir;
     const setupHalf = Math.max(1.06, Math.min(1.48, span * .5));
     const mid = Math.min(5.9 - setupHalf, Math.max(-5.9 + setupHalf, (this.startHome + this.startOther) / 2));
     this.setupHome = mid - this.dir * setupHalf;
     this.other = mid + this.dir * Math.max(.48, Math.min(.96, span * .5));
-    this.strikeHome = Math.max(-6.0, Math.min(6.0, this.other - this.dir * .96));
+    this.strikeHome = Math.max(-6.0, Math.min(6.0, this.other - this.dir * .84));
 
     this.root = new x();
     this.root.name = "shishir-ponytail-turn";
@@ -514,9 +514,11 @@ class ShishirPonytailTurn extends ou {
     }
 
     // Subtle crisp whip-crack arc across rival cheek height at peak strike (no teleporting!).
-    const crackMix = shishirBeat(t, 4.58, f.hit, 4.92);
+    const crackMix = shishirBeat(t, 4.48, f.hit, 4.96);
     if (crackMix > .01) {
-      const targetHead = this.d.targetRig.headWorld(this.tmp);
+      // Release along the original tangent instead of chasing the launched rival.
+      if (!this.hit) this.d.targetRig.headWorld(this.impactPt);
+      const targetHead = this.impactPt;
       const aimX = targetHead.x - this.dir * .04;
       const aimY = targetHead.y - .11;
       const aimZ = targetHead.z + .08;
@@ -528,11 +530,14 @@ class ShishirPonytailTurn extends ou {
       this.tmp2.add(this.anchor);
       for (let i = 1; i < SHISHIR_HAIR_NODES; i++) {
         const u = i / (SHISHIR_HAIR_NODES - 1);
-        const bow = Math.sin(u * Math.PI) * .16 * crackMix;
+        const bow = Math.sin(u * Math.PI) * (.091 + .07 * (1 - crackMix));
         const targetX = this.anchor.x + (this.tmp2.x - this.anchor.x) * u;
         const targetY = this.anchor.y + (this.tmp2.y - this.anchor.y) * u + bow;
         const targetZ = this.anchor.z + (this.tmp2.z - this.anchor.z) * u + bow * .55;
-        this.nodes[i].lerp(this.tmp.set(targetX, targetY, targetZ), crackMix * (.35 + .55 * u));
+        const correction = this.tmp.set(targetX, targetY, targetZ).sub(this.nodes[i]);
+        correction.multiplyScalar((1 - Math.pow(1 - crackMix, h * 60)) * (.55 + .45 * u));
+        this.nodes[i].add(correction);
+        this.prevNodes[i].add(correction);
       }
     }
 
@@ -580,7 +585,7 @@ class ShishirPonytailTurn extends ou {
 
       // Pinch tight inside scrunchy -> lush mid-volume swell -> sleek tapered feather tip.
       const baseR = (.030 + .026 * Math.sin(Math.min(1, u * 1.45) * Math.PI * .72)) * (1 - u * .76);
-      const rW = baseR * (1.26 + .20 * whipFlare * u);
+      const rW = baseR * (1.20 - .37 * whipFlare * u);
       const rH = baseR * (.76 + .06 * Math.sin(u * Math.PI));
 
       for (let j = 0; j <= radial; j++) {
@@ -686,9 +691,11 @@ class ShishirPonytailTurn extends ou {
     const roll = shishirBeat(t, 1.86, 2.18, 2.48);
     const approach = shishirEase(t, 2.18, f.stepIn);
     const retreat = shishirEase(t, 5.26, 6.18);
-    const coil = shishirBeat(t, 2.94, f.coil, 4.02);
-    const spin1 = shishirEase(t, f.spinStart, f.hit);
-    const spin2 = shishirEase(t, f.hit + .04, 5.38);
+    const coil = shishirBeat(t, 2.94, 3.92, 4.48);
+    // Pass through contact at peak speed, then brake into a short overshoot.
+    const turn = shishirEase(t, f.spinStart, 5.42);
+    const brake = shishirBeat(t, 4.91, 5.33, 5.63);
+    const pivot = shishirBeat(t, 4.04, 4.67, 5.16);
     const whipSnap = shishirBeat(t, 4.24, f.hit, 5.14);
     const check = shishirBeat(t, 5.36, f.check, 6.02);
     const landDip = shishirBeat(t, 4.98, f.land, 5.32);
@@ -733,9 +740,10 @@ class ShishirPonytailTurn extends ou {
     const inLiftR = Math.max(0, -inStride) * .11;
     const outLiftL = Math.max(0, outStride) * .10;
     const outLiftR = Math.max(0, -outStride) * .10;
-    const stride = .16 * inStride - .14 * outStride;
-    const rootY = -.08 - .14 * coil - .08 * whipSnap - .11 * landDip - .025 * roll + .035 * (Math.abs(inStride) + Math.abs(outStride));
-    const legs = B(rootY, .23 + stride, -.23 - stride, inLiftL + outLiftL, inLiftR + outLiftR);
+    const stride = .115 * inStride - .115 * outStride;
+    const rootY = -.09 - .075 * coil + .045 * pivot - .065 * landDip - .025 * roll;
+    const legs = B(rootY, .215 + stride - .16 * pivot, -.215 - stride + .09 * pivot,
+      .64 * (inLiftL + outLiftL), .64 * (inLiftR + outLiftR) + .085 * pivot);
 
     // Kinetic-chain athletic pose: closed fighting fists during coil/spin, fierce stare at rival!
     const combatGuard = shishirEase(t, 2.18, 2.75) * (1 - shishirEase(t, 5.20, 5.65));
@@ -743,12 +751,12 @@ class ShishirPonytailTurn extends ou {
     const pose = F(base, {
       rootY,
       ...legs,
-      hipsT: -.18 - .36 * coil + .50 * whipSnap - .14 * landDip,
-      spineF: .10 + .12 * fixHold + .24 * coil + .22 * whipSnap + .14 * landDip + .05 * check,
-      spineT: -.12 * fixHold - .52 * coil + .74 * whipSnap - .16 * landDip + .12 * check,
+      hipsT: dir * (-.16 - .28 * coil + .22 * pivot - .14 * landDip),
+      spineF: .10 + .12 * fixHold + .24 * coil - .18 * whipSnap + .19 * landDip + .05 * check,
+      spineT: dir * (-.12 * fixHold - .48 * coil + .24 * whipSnap - .26 * brake + .12 * check),
       spineS: .08 * fixHold - .10 * coil + .12 * whipSnap,
       headF: .12 * fixHold - .08 * roll + .14 * coil + .14 * whipSnap + .08 * check,
-      headT: .16 * roll + .34 * coil - .36 * whipSnap - .14 * check,
+      headT: dir * (.16 * roll + .34 * coil - .24 * whipSnap - .14 * check),
       headS: .10 * fixHold - .14 * whipSnap + .08 * check,
       rShF: .74 + 1.04 * fixHold + .16 * tiePull2 - .28 * coil + .36 * whipSnap + .80 * check,
       rShO: .24 + .44 * fixHold + .26 * coil + .18 * whipSnap + .18 * check,
@@ -756,8 +764,8 @@ class ShishirPonytailTurn extends ou {
       rWf: .38 * fixHold - .10 * snapBump,
       rHand: .48 + .32 * (tiePull1 + tiePull2) + .44 * combatGuard,
       lShF: .62 + 1.12 * fixHold + .16 * tiePull1 + .46 * coil - .14 * whipSnap,
-      lShO: .22 + .42 * fixHold + .28 * coil + .16 * whipSnap,
-      lEl: 1.42 + .42 * fixHold + .18 * coil - .22 * whipSnap,
+      lShO: .22 + .42 * fixHold + .58 * coil + .92 * brake,
+      lEl: 1.42 + .42 * fixHold - .46 * coil - .83 * brake,
       lHand: .46 + .34 * (tiePull1 + tiePull2) + .42 * combatGuard
     });
     if (dir < 0) {
@@ -770,14 +778,12 @@ class ShishirPonytailTurn extends ou {
 
     // Grounded world motion: step from startHome -> setupHome -> strikeHome -> back to startHome.
     const setupMix = shishirEase(t, .18, .92);
-    const pivotHop = .085 * Math.sin(Math.PI * shishirClamp((t - f.spinStart) / 1.12));
     const walkInX = this.startHome + (this.setupHome - this.startHome) * setupMix;
     const fightX = walkInX + (this.strikeHome - walkInX) * approach;
     this.casterTf.x = fightX + (this.startHome - fightX) * retreat;
-    this.casterTf.y = Math.max(0, pivotHop);
+    this.casterTf.y = 0;
     this.casterTf.z = .08 * Math.sin(Math.PI * shishirClamp((t - f.spinStart) / 1.12));
-    // Crisp 360° whip spin (wind-back -> snappy 285° whip crack -> 75° follow-through landing).
-    this.casterTf.yaw = dir * (Math.PI / 2 - .22 - .56 * coil + Math.PI * 2 * (spin1 * .79 + spin2 * .21));
+    this.casterTf.yaw = dir * (Math.PI / 2 - .22 - .56 * coil + Math.PI * 2 * turn + .18 * brake);
 
     // Rival steps into mark and reacts honestly as Shishir closes inside whip distance.
     if (!this.hit) {
@@ -788,13 +794,13 @@ class ShishirPonytailTurn extends ou {
       const rivalBase = V(t, o.char.id);
       this.targetPose = F(rivalBase, {
         rootY: -.06 - .08 * brace,
-        spineF: -.10 * brace,
-        headF: -.12 * tense - .10 * brace,
+        spineF: .18 * brace,
+        headF: -.08 * tense + .09 * brace,
         headT: -.16 * tense,
-        lShF: .60 + .68 * brace,
-        lEl: 1.48 + .26 * brace,
-        rShF: .54 + .54 * brace,
-        rEl: 1.56 + .20 * brace
+        lShF: .60 + .22 * brace,
+        lEl: 1.48 - .16 * brace,
+        rShF: .54 + .28 * brace,
+        rEl: 1.56 - .17 * brace
       });
     } else {
       this.targetPose = null;
@@ -809,14 +815,15 @@ class ShishirPonytailTurn extends ou {
       this.landSuperHit(hp, dir, 3.15, 4.25);
       if (o.hp < hp) o.x = this.other;
       if (!this.parried && !this.done) {
-        this.targetChest(this.impactPt);
-        this.impactPt.x = this.other - dir * .08;
-        this.impactPt.y += .28;
-        this.impactPt.z += .12;
+        d.targetRig.headWorld(this.impactPt);
+        this.tmp.copy(this.impactPt);
+        this.tmp.x -= dir * .04;
+        this.tmp.y -= .11;
+        this.tmp.z += .08;
         d.flash?.("rgba(255,232,196,.22)", 80);
         // Pass noWave=true so hitSpark emits crisp directional sparks WITHOUT the chunky beige donut!
-        d.fx.hitSpark(this.impactPt, 1.18, true, dir);
-        d.fx.particles?.emit(this.impactPt, { count: 16, speed: 4.5, color: 0xffe4bc, life: .34, size: .028, gravity: 2.8, drag: 1.9 });
+        d.fx.hitSpark(this.tmp, 1.18, true, dir);
+        d.fx.particles?.emit(this.tmp, { count: 16, speed: 4.5, color: 0xffe4bc, life: .34, size: .028, gravity: 2.8, drag: 1.9 });
         d.fx.dust?.(this.tmp.set(this.other, .04, .12), .68);
         d.audio.slap?.(1.0);
         d.audio.thud?.();

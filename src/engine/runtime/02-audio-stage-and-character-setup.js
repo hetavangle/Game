@@ -2326,8 +2326,8 @@ var ro = class {
       "id": "aryan",
       "name": "Aryan",
       "fullName": "Aryan",
-      "party": "Team Terminal",
-      "accent": "#f6ad86",
+      "party": "Placement Season",
+      "accent": "#e5b84e",
       "look": {
         ...io,
         "scale": 1,
@@ -2347,18 +2347,18 @@ var ro = class {
       "damageMul": 1,
       "fightClips": true,
       "moveNames": {
-        "jab": "QUICK KEY!",
-        "cross": "DOUBLE TAP!",
-        "kick": "HARD RESET!",
-        "uppercut": "ENTER KEY!"
+        "jab": "QUICK APTITUDE!",
+        "cross": "SHORTLIST!",
+        "kick": "CAMPUS ROUND!",
+        "uppercut": "FINAL ROUND!"
       },
-      "superName": "MERE PAAS CLAUDE PRO MAX HAI",
-      "superDesc": "Aryan flips open his laptop, types a prompt, and sends a terracotta Claude-inspired sunburst across the arena.",
-      "introLine": "Mere paas Claude Pro Max hai.",
-      "winLine": "Prompt complete.",
+      "superName": "PLACEMENT DAY",
+      "superDesc": "Quest Educare, JEE Advanced, IIT Bombay: Aryan reveals a fictional ₹12 crore offer and throws the whole bundle.",
+      "introLine": "From mock tests to placement day.",
+      "winLine": "Offer accepted.",
       "facePhoto": "faces/aryan.webp?v=aryan-v1443",
       "dance": {
-        "label": "PROMPT COMPLETE!",
+        "label": "OFFER ACCEPTED!",
         "colors": [16166278, 16768949, 7552595]
       }
     },
@@ -2442,17 +2442,41 @@ var ro = class {
         "colors": [16166278, 16768949, 7552595]
       }
     },
+    shaurya: {
+      id:"shaurya", name:"Shaurya", fullName:"Shaurya", party:"Team Terminal", accent:"#e0a971",
+      look:{...io,scale:1,glasses:false,beardStyle:"none",hair:2169377,top:3300048,pants:2437160,shoes:14671091},
+      modelHeight:1,headScale:1,walkFwd:2.26,walkBack:1.76,jumpV:7.60,jumpVx:2.52,damageMul:1,fightClips:true,
+      moveNames:{jab:"QUICK KEY!",cross:"DOUBLE TAP!",kick:"HARD RESET!",uppercut:"ENTER KEY!"},
+      superName:"MERE PAAS CLAUDE PRO MAX HAI",
+      superDesc:"Shaurya opens his laptop, types a prompt and sends a terracotta sunburst across the arena.",
+      introLine:"Mere paas Claude Pro Max hai.",
+      winLine:"Prompt complete.",
+      facePhoto:"faces/shaurya.webp?v=shaurya-2202-v1",
+      dance:{label:"PROMPT COMPLETE!",colors:[16166278,16768949,7552595]}
+    },
+    hrushikesh: {
+      id:"hrushikesh", name:"Hrushikesh", fullName:"Hrushikesh", party:"Grievance Desk", accent:"#bb8066",
+      look:{...io,scale:1,glasses:false,beardStyle:"none",hair:2040079,top:3621985,pants:2468657,shoes:13288392},
+      modelHeight:1,headScale:1,walkFwd:2.26,walkBack:1.80,jumpV:7.61,jumpVx:2.48,damageMul:1,fightClips:true,
+      moveNames:{jab:"FOLLOW UP!",cross:"FILED!",kick:"ESCALATE!",uppercut:"FINAL NOTICE!"},
+      superName:"COMPLAINT ESCALATION",
+      superDesc:"Teacher, HOD, principal. Hrushikesh goes all the way up the chain, and a stern teacher arrives to settle it.",
+      introLine:"I’d like to file a complaint.",
+      winLine:"I CC’d the principal.",
+      facePhoto:"faces/hrushikesh.webp?v=hrushikesh-2147-v1",
+      dance:{label:"CASE CLOSED!",colors:[12288102,15391690,7673939]}
+    },
     shishir: {
-      id:"shishir", name:"Shishir", fullName:"Shishir", party:"Hair Tie Club", accent:"#b67c64",
+      id:"shishir", name:"Shishir", fullName:"Shishir", party:"Campus Gym", accent:"#b67c64",
       look:{...io,scale:1,glasses:false,beardStyle:"none",hair:2220060,top:11184564,pants:2829369,shoes:14934697},
       modelHeight:1,headScale:1,walkFwd:2.33,walkBack:1.81,jumpV:7.60,jumpVx:2.57,damageMul:1,fightClips:true,
       moveNames:{jab:"QUICK TURN!",cross:"SIDE PART!",kick:"FULL TURN!",uppercut:"HEAD START!"},
-      superName:"PONYTAIL ATTACK",
-      superDesc:"Shishir fixes his hair tie, winds up and swings his ponytail through a full turn.",
-      introLine:"One second. Hair tie.",
-      winLine:"Still tied.",
+      superName:"DUMBBELL THROW",
+      superDesc:"Shishir struggles to lift a 50 kg dumbbell, resets his grip and hurls it at his rival.",
+      introLine:"Just one rep.",
+      winLine:"Personal best.",
       facePhoto:"faces/shishir.webp?v=shishir-portrait-v2",
-      dance:{label:"HAIR TIE!",colors:[11959396,16113351,5189942]}
+      dance:{label:"GYM TIME!",colors:[11959396,16113351,5189942]}
     },
     taksh: {
       id:"taksh", name:"Taksh", fullName:"Taksh", party:"Campus Hoops", accent:"#479c83",

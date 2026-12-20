@@ -230,5 +230,6 @@ Object.assign(superMoveRegistry, {
   hetav: HetavTechNews,
   kenneth: KennethFormationPass,
   abhishek: AbhishekCeremonialDelivery,
-  aryan: AryanCompileAndSend
+  aryan: AryanCompileAndSend,
+  shaurya: AryanCompileAndSend
 });

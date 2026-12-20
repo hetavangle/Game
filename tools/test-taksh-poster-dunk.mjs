@@ -15,11 +15,14 @@ class Fixture{
 
 const read=name=>readFileSync(new URL("../src/engine/runtime/"+name+".js",import.meta.url),"utf8");
 const registry={};
+const rig=read("03-mode-data-and-rig-pose");
+const solveLegs=new Function("yt","gt","_t","vt",
+  rig.slice(rig.indexOf("function Ml("),rig.indexOf("var Nl ="))+"\nreturn B;")(.97,.45,.45,.07);
 const times=new Function("ou","x","C","T","E","O","pe","D","w","V","F","I","et","B","superMoveRegistry",
   read("taksh-poster-dunk")+"\nreturn TAKSH_DUNK;")(
   Fixture,Group,Mesh,Box,Standard,Vec,Torus,Cylinder,Sphere,()=>({}),
   (base,delta)=>({...base,...delta}),(_,pose)=>pose,noop,
-  ()=>({lThF:0,rThF:0,lKn:0,rKn:0,lAnk:0,rAnk:0}),registry);
+  solveLegs,registry);
 assert.deepEqual(Object.keys(registry),["taksh"]);
 
 for(const dir of [-1,1])for(const mode of ["normal","parry","buffered-parry","interrupted","close","wide"]){
@@ -48,6 +51,11 @@ for(const dir of [-1,1])for(const mode of ["normal","parry","buffered-parry","in
     }
     const prev=move.t;
     move.step(1/hz);move.afterVisuals();
+    for(const side of ["l","r"]){
+      const knee=move.casterPose[side+"Kn"];
+      assert.ok(knee>.20 && knee<1.34,"locked or folded knee at "+move.t);
+      assert.ok(Math.abs(move.casterPose[side+"Ank"])<.9,"ankle folded at "+move.t);
+    }
     const p=move.ball.position;
     if(prev>0)assert.ok(p.distanceTo(last)<13/hz,"ball jumped at "+move.t);
     if(move.t<times.impact)assert.equal(d.target.hp,100);

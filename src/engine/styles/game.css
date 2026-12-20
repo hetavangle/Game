@@ -255,8 +255,17 @@ button {
   height: 100%;
 }
 #hud .meter.ready .meter-bar {
-  animation: 1.1s ease-in-out infinite glow-breathe;
-  box-shadow: 0 0 14px #ffd000b3;
+  animation: 1.1s ease-in-out infinite meter-glow;
+  box-shadow: 0 0 12px #ffd00099;
+}
+@keyframes meter-glow {
+  0%,
+  to {
+    box-shadow: 0 0 6px #ffd00059;
+  }
+  50% {
+    box-shadow: 0 0 18px #ffd000e6;
+  }
 }
 #hud .meter.ready .meter-label {
   color: #fff35a;
@@ -3753,8 +3762,11 @@ html.touch #title .touch-help {
   }
 }
 #cinema.on ~ #touch,
-html.super-view #touch {
+html.super-view #touch,
+html.touch.super-view body.in-battle #touch,
+html.touch body.in-battle #cinema.on ~ #touch {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
 }
 #support-btn {

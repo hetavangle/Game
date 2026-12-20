@@ -786,7 +786,7 @@ for (let e of [`#budget-meter`, `#touch-budget`]) document.querySelector(e).addE
 });
 document.querySelectorAll(`#hud .meter`).forEach(el => {
   let fire = ev => {
-    if (!el.classList.contains(`you`) || !X || X.phase !== `fight`) return;
+    if (!el.classList.contains(`you`) || !X || X.paused || X.phase !== `fight`) return;
     let f = X.fighters?.[X.playerSide];
     if (!f || f.meter < 100) return;
     ev.stopPropagation(), gk.queueSuper(!1);

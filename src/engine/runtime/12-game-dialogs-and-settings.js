@@ -1157,7 +1157,6 @@ function gT(e) {
           }), cT(), e.track(`controls_reset`), e.redraw());
         }), t.append(n);
       }
-      t.append(P(`p`, `st-note`, `Your layout is saved on this device.${i ? ` SUPER 2 only shows when your fighter has a Super Style switched on.` : ``} BUDGET only shows in fights against Mbapu.`));
     }
   };
 }

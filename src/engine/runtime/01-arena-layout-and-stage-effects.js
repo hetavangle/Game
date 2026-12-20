@@ -204,23 +204,33 @@ function an(e, t, n) {
 }
 var on = [{
     pool: `neutral`,
-    text: `VOTE!`,
-    bg: `#ffffff`,
-    fg: `#c0392b`
+    text: `PCCE GOA!`,
+    bg: `#fff7e6`,
+    fg: `#13293d`
   }, {
     pool: `neutral`,
-    text: `JAI HIND`,
-    bg: `#ffd23f`,
-    fg: `#1a237e`
-  }, {
-    pool: `neutral`,
-    text: `SUNO!`,
-    bg: `#ff9933`,
+    text: `75% MIN!`,
+    bg: `#c2552d`,
     fg: `#ffffff`
   }, {
     pool: `neutral`,
-    text: `BADLAV`,
-    bg: `#138808`,
+    text: `NO BUNK!`,
+    bg: `#f5b841`,
+    fg: `#13293d`
+  }, {
+    pool: `neutral`,
+    text: `VIVA DAY!`,
+    bg: `#0d7c74`,
+    fg: `#fff7e6`
+  }, {
+    pool: `neutral`,
+    text: `CANTEEN!`,
+    bg: `#13293d`,
+    fg: `#ffd56b`
+  }, {
+    pool: `neutral`,
+    text: `GO PCCE!`,
+    bg: `#157f4b`,
     fg: `#ffffff`
   }, {
     pool: `modi`,

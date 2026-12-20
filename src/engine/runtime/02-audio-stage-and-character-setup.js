@@ -2451,7 +2451,7 @@ var ro = class {
       superDesc:"Shaurya opens his laptop, types a prompt and sends a terracotta sunburst across the arena.",
       introLine:"Mere paas Claude Pro Max hai.",
       winLine:"Prompt complete.",
-      facePhoto:"faces/shaurya.webp?v=shaurya-2202-v1",
+      facePhoto:"faces/shaurya.webp?v=shaurya-portrait-v2",
       dance:{label:"PROMPT COMPLETE!",colors:[16166278,16768949,7552595]}
     },
     hrushikesh: {
@@ -2463,7 +2463,7 @@ var ro = class {
       superDesc:"Teacher, HOD, principal. Hrushikesh goes all the way up the chain, and a stern teacher arrives to settle it.",
       introLine:"I’d like to file a complaint.",
       winLine:"I CC’d the principal.",
-      facePhoto:"faces/hrushikesh.webp?v=hrushikesh-2147-v1",
+      facePhoto:"faces/hrushikesh.webp?v=hrushikesh-portrait-v2",
       dance:{label:"CASE CLOSED!",colors:[12288102,15391690,7673939]}
     },
     shishir: {

@@ -187,10 +187,6 @@ var IA = `p1`,
     let r = document.createElement(e);
     return t && (r.className = t), n && (r.textContent = n), r;
   };
-const ROSTER_FACE_CLOSEUPS = Object.freeze({
-  hrushikesh: "/faces/hrushikesh-roster-face.webp?v=face-v1",
-  shaurya: "/faces/shaurya-roster-face.webp?v=face-v1",
-});
 function zA(e) {
   let t = RA(`button`, e === `random` ? `cs-tile random` : Ta(e) ? `cs-tile boss` : `cs-tile`);
   if (t.type = `button`, t.dataset.tile = e, e === `random`) t.style.setProperty(`--accent`, `#ffe3a0`), t.append(RA(`span`, `cs-tile-q`, `?`), RA(`span`, `cs-tile-name`, `RANDOM`));else {
@@ -205,10 +201,8 @@ function zA(e) {
       i.append(thumb);
     } else {
       const img = RA(`img`);
-      const closeup = ROSTER_FACE_CLOSEUPS[e];
-      if (closeup) img.className = "cs-face-closeup";
-      else img.dataset.portrait = e;
-      img.src = closeup ?? fighterPortraits[e];
+      img.dataset.portrait = e;
+      img.src = fighterPortraits[e];
       img.alt = n.name;
       img.draggable = false;
       i.append(img);

@@ -382,7 +382,6 @@ async function LN() {
   NN(.72, .97);
   const warmInitialMatch = () => cj(e).catch(error => console.warn(`[perf] prewarm failed`, error));
   let n = new URLSearchParams(location.search).get(`room`);
-  if (n) await warmInitialMatch();
   for (let e of xa) if (!Ea[e].facePhoto && qp(e)) try {
     fighterPortraits[e] = Lk(e, void 0);
   } catch (t) {
@@ -403,8 +402,11 @@ async function LN() {
     return e && e !== `Player` ? e : null;
   });
   TA(`title`);
-  if (n) { await IN; q(`#on-code`).value = n.toUpperCase(); VM(n); }
-  else {
+  if (n) {
+    await IN;
+    q(`#on-code`).value = n.toUpperCase();
+    void VM(n);
+  } else {
     // Shader warm-up is shared with the fight preflight but should not block the menu.
     const onIdle = () => { if (!document.hidden && (Rk === `title` || Rk === `select`)) void warmInitialMatch(); };
     if (typeof requestIdleCallback === `function`) requestIdleCallback(onIdle,{timeout:1500});

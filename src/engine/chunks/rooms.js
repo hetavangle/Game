@@ -60,7 +60,8 @@ const PEERJS_VERSION = `1.5.5`;
 const PEERJS_PREFIX = `pcce-sd`;
 const OPEN_TIMEOUT_MS = 8000;
 const OFFER_WAIT_MS = 12000;
-const ICE_GATHER_MS = 2500;
+const ICE_GATHER_MS = 4000;
+const ICE_FETCH_MS = 3500;
 const DATA_OPEN_TIMEOUT_MS = 25000;
 const HEARTBEAT_MS = 15000;
 const RESTART_INTERVAL_MS = 1200;
@@ -72,10 +73,40 @@ const DEFAULT_ICE = {
   iceServers: [
     { urls: `stun:stun.l.google.com:19302` },
     { urls: `stun:stun1.l.google.com:19302` },
-    { urls: `stun:stun.cloudflare.com:3478` }
+    { urls: `stun:stun2.l.google.com:19302` },
+    { urls: `stun:stun.cloudflare.com:3478` },
+    { urls: `stun:stun.cloudflare.com:53` }
   ],
   relay: !1
 };
+
+async function fetchIceConfig(signal) {
+  if (typeof fetch != `function` || typeof location > `u` || !/^https?:$/.test(location.protocol)) {
+    return DEFAULT_ICE;
+  }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ICE_FETCH_MS);
+  const onAbort = () => ctrl.abort();
+  signal?.addEventListener(`abort`, onAbort, { once: !0 });
+  try {
+    const res = await fetch(`/api/ice`, {
+      cache: `no-store`,
+      signal: ctrl.signal
+    });
+    if (!res.ok) return DEFAULT_ICE;
+    const data = await res.json();
+    if (!data || !Array.isArray(data.iceServers) || !data.iceServers.length) return DEFAULT_ICE;
+    return {
+      iceServers: data.iceServers,
+      relay: !!data.relay
+    };
+  } catch {
+    return DEFAULT_ICE;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener(`abort`, onAbort);
+  }
+}
 
 var y = class extends Error {
   constructor(t, n) {
@@ -270,8 +301,8 @@ function E(pc, timeoutMs, waitRelay = !1) {
         let hasSrflx = !1;
         const maybeDone = () => {
           if (grace) return;
-          if (waitRelay ? hasRelay && (hasSrflx || performance.now() - started > 1200) : hasSrflx) {
-            grace = window.setTimeout(finish, 250);
+          if (waitRelay ? hasRelay && (hasSrflx || performance.now() - started > 1800) : hasSrflx) {
+            grace = window.setTimeout(finish, waitRelay ? 350 : 500);
           }
         };
         const onCand = ev => {
@@ -400,11 +431,12 @@ var M = class t {
       resolveConnected = resolve;
       rejectConnected = reject;
     });
-    const pc = new RTCPeerConnection(k(DEFAULT_ICE));
+    const ice = await fetchIceConfig(signal);
+    const pc = new RTCPeerConnection(k(ice));
     const peer = new t(`host`, pc, handlers);
     const sid = randomToken(16);
     peer.sid = sid;
-    peer.hasTurn = !1;
+    peer.hasTurn = !!ice.relay;
 
     const cleanup = () => {
       signal?.removeEventListener(`abort`, onAbort);
@@ -437,7 +469,7 @@ var M = class t {
           handlers.log?.(`guest offer (${P(msg.payload.sdp.sdp)})`);
           await pc.setRemoteDescription(msg.payload.sdp);
           await pc.setLocalDescription(await pc.createAnswer());
-          await E(pc, ICE_GATHER_MS, !1);
+          await E(pc, ICE_GATHER_MS, peer.hasTurn);
           if (settled || signal?.aborted || peer.closed) return;
           handlers.log?.(`host answer ready (${P(pc.localDescription?.sdp)})`);
           activeSock?.sendAnswer(msg.src, {
@@ -473,7 +505,7 @@ var M = class t {
       throw Error(`Cancelled`);
     }
     signal?.addEventListener(`abort`, onAbort, { once: !0 });
-    handlers.log?.(`room ${code} created (peerjs STUN only)`);
+    handlers.log?.(`room ${code} created (peerjs ${ice.relay ? `with TURN relay` : `STUN only`})`);
     return { peer, code, connected };
   }
 
@@ -514,10 +546,11 @@ var M = class t {
       rejectAnswer(new y(0, `Lost connection to the online room service. Try again.`));
     };
 
+    const ice = await fetchIceConfig(signal);
     const sock = await openSignalSocket(guestId, signal, { onMessage, onClose });
-    const pc = new RTCPeerConnection(k(DEFAULT_ICE));
+    const pc = new RTCPeerConnection(k(ice));
     const peer = new t(`guest`, pc, handlers);
-    peer.hasTurn = !1;
+    peer.hasTurn = !!ice.relay;
     let answerTimer = 0;
     const onAbort = () => {
       if (!settled) {
@@ -532,7 +565,7 @@ var M = class t {
       const aborted = abortableError(signal);
       if (aborted) throw aborted;
       await pc.setLocalDescription(await pc.createOffer());
-      await E(pc, ICE_GATHER_MS, !1);
+      await E(pc, ICE_GATHER_MS, peer.hasTurn);
       if (signal?.aborted) throw Error(`Cancelled`);
       handlers.log?.(`guest offer ready (${P(pc.localDescription?.sdp)})`);
       answerTimer = window.setTimeout(() => {
@@ -579,7 +612,9 @@ var M = class t {
         else resolve();
       };
       const timer = setTimeout(() => {
-        done(Error(`Could not establish a direct peer-to-peer connection. Try the same Wi-Fi network (some mobile networks block direct connections).`));
+        done(Error(this.hasTurn
+          ? `Could not connect even with the relay server. Check your internet connection and try again.`
+          : `Could not connect across these networks. Try the same Wi-Fi (mobile data / different Wi-Fi needs a TURN relay).`));
       }, timeoutMs);
       const onOpen = () => {
         if (this.ctrl.readyState === `open` && this.input.readyState === `open`) {
@@ -589,7 +624,9 @@ var M = class t {
       };
       const onConn = () => {
         if (this.pc.connectionState === `failed`) {
-          done(Error(`Direct connection failed. Try the same Wi-Fi network (some mobile networks block direct connections without a TURN relay).`));
+          done(Error(this.hasTurn
+            ? `Connection failed even with the relay server. Try again.`
+            : `Direct connection failed across these networks. Try the same Wi-Fi (mobile data / different Wi-Fi needs a TURN relay).`));
         } else if (this.closed) {
           done(Error(`Cancelled`));
         }
@@ -741,7 +778,9 @@ var M = class t {
 
   async refreshIce() {
     try {
-      this.pc.setConfiguration(k(DEFAULT_ICE));
+      const ice = await fetchIceConfig(this.abort.signal);
+      this.hasTurn = !!ice.relay;
+      this.pc.setConfiguration(k(ice));
     } catch {}
   }
 
@@ -779,7 +818,7 @@ var M = class t {
         await this.pc.setLocalDescription({ type: `rollback` }).catch(() => void 0);
       }
       await this.pc.setLocalDescription(await this.pc.createOffer({ iceRestart: !0 }));
-      await E(this.pc, ICE_GATHER_MS, !1);
+      await E(this.pc, ICE_GATHER_MS, this.hasTurn);
       const offerPayload = {
         connectionId,
         type: `data`,
@@ -856,7 +895,7 @@ var M = class t {
       await this.refreshIce();
       await this.pc.setRemoteDescription(offer.sdp);
       await this.pc.setLocalDescription(await this.pc.createAnswer());
-      await E(this.pc, ICE_GATHER_MS, !1);
+      await E(this.pc, ICE_GATHER_MS, this.hasTurn);
       sock.sendAnswer(peerId, {
         connectionId: offer.connectionId,
         type: `data`,

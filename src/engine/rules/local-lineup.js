@@ -18,7 +18,7 @@ export const ROSTER_THUMB_INDEX = Object.freeze({
   ayush: 11,
 });
 export const LOCAL_STAGE = 'pcce';
-export const LOCAL_STAGES = Object.freeze([LOCAL_STAGE, 'pool']);
+export const LOCAL_STAGES = Object.freeze([LOCAL_STAGE, 'pool', 'devfest']);
 export const isLocalFighter = id => LOCAL_FIGHTERS.includes(id);
 export function nextLocalFighter(id) {
   return LOCAL_FIGHTERS[(LOCAL_FIGHTERS.indexOf(id) + 1) % LOCAL_FIGHTERS.length];

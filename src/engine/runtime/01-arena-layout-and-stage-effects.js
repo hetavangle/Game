@@ -8,6 +8,10 @@ var arenaLabels = {
       name: "SWIMMING POOL",
       subtitle: "Poolside deck on sports week"
     },
+    devfest: {
+      name: "DEVFEST GOA",
+      subtitle: "Community tech fest hall"
+    },
     sansad: {
       name: `SANSAD BHAVAN`,
       subtitle: `Parliament at sunset`
@@ -26,6 +30,7 @@ var arenaLabels = {
   Yt = {
     pcce: pcceLight(),
     pool: poolLight(),
+    devfest: devfestLight(),
     sansad: {
       skyTop: 1780314,
       skyMid: 15232828,
@@ -481,11 +486,17 @@ function fn(e) {
   } = e;
   return new y(r);
 }
+// Floor texture and scene builders for every arena except the first.
+const lateArenas = {
+  pool: [poolDeckFloor, poolArena],
+  devfest: [devfestFloor, devfestArena]
+};
 var pn = class {
     constructor(e, t) {
       k(this, `scene`, void 0), k(this, `renderer`, void 0), k(this, `group`, new x()), k(this, `themeGroups`, {
         pcce: new x(),
-        pool: new x()
+        pool: new x(),
+        devfest: new x()
       }), k(this, `flags`, []), k(this, `crowd`, void 0), k(this, `crowdHeads`, void 0), k(this, `crowdData`, []), k(this, `crowdHeights`, void 0), k(this, `placardMeshes`, []), k(this, `holders`, []), k(this, `boredFans`, []), k(this, `phones`, void 0), k(this, `samosas`, void 0), k(this, `flashes`, []), k(this, `leader`, null), k(this, `trailing`, null), k(this, `leadIntensity`, 0), k(this, `boredom`, 0), k(this, `crowdClock`, 0), k(this, `dummy`, new v()), k(this, `sky`, nn()), k(this, `sunDisc`, void 0), k(this, `groundMat`, new E({
         roughness: 1
       })), k(this, `floorMat`, new E({
@@ -493,7 +504,7 @@ var pn = class {
         metalness: .05
       })), k(this, `platformSideMat`, new E({
         roughness: .8
-      })), k(this, `floorTextures`, void 0), k(this, `sun`, void 0), k(this, `hemi`, void 0), k(this, `excitement`, 0), k(this, `mood`, 0), k(this, `reflectRT`, null), k(this, `look`, null), k(this, `lookK`, 0), k(this, `stage`, `sansad`), this.scene = e, this.renderer = t, e.add(this.group), e.fog = new ee(16777215, 30, 80), this.group.add(this.themeGroups.pcce, this.themeGroups.pool), this.group.add(new C(new w(140, 32, 16), this.sky)), this.sunDisc = new C(new ge(4, 32), new h({
+      })), k(this, `floorTextures`, void 0), k(this, `sun`, void 0), k(this, `hemi`, void 0), k(this, `excitement`, 0), k(this, `mood`, 0), k(this, `reflectRT`, null), k(this, `look`, null), k(this, `lookK`, 0), k(this, `stage`, `sansad`), this.scene = e, this.renderer = t, e.add(this.group), e.fog = new ee(16777215, 30, 80), this.group.add(...Object.values(this.themeGroups)), this.group.add(new C(new w(140, 32, 16), this.sky)), this.sunDisc = new C(new ge(4, 32), new h({
         color: 16777215,
         fog: !1
       })), this.group.add(this.sunDisc), this.hemi = new ne(16777215, 4473924, 1), this.group.add(this.hemi), this.sun = new p(16777215, 2.6), this.sun.castShadow = !0;
@@ -512,7 +523,7 @@ var pn = class {
         s = this.platformSideMat,
         c = new C(new T(o, .3, 8), [s, s, this.floorMat, s, s, s]);
       c.position.y = -.15, c.receiveShadow = !0, this.group.add(c);
-      // The pool is built when first chosen (see setStage). Off-roster arenas are never built.
+      // Other arenas are built when first chosen (see setStage). Off-roster arenas are never built.
       pcceCampus(this.themeGroups.pcce);
       let d = ln;
       this.crowd = new _(new Je(.22, .5, 4, 8), fn({
@@ -562,10 +573,11 @@ var pn = class {
     }
     setStage(e) {
       LOCAL_STAGES.includes(e) || (e = LOCAL_STAGE);
-      if (e === "pool" && !this.floorTextures.pool) {
-        this.floorTextures.pool = poolDeckFloor();
-        this.renderer?.initTexture(this.floorTextures.pool);
-        poolArena(this.themeGroups.pool);
+      const build = lateArenas[e];
+      if (build && !this.floorTextures[e]) {
+        this.floorTextures[e] = build[0]();
+        this.renderer?.initTexture(this.floorTextures[e]);
+        build[1](this.themeGroups[e]);
       }
       this.reflectRT?.dispose(), this.reflectRT = null, this.stage = e, N && this.renderer && (this.renderer.shadowMap.needsUpdate = !0);
       let t = this.theme(e);

@@ -1,6 +1,6 @@
 # PCCE Showdown
 
-A campus-themed 3D fighting game for the browser. Pick from 19 fighters in the local build, each with their own super, and take on the CPU at PCCE Goa or the swimming pool. **CHAPTERS** plays a six-part campus story, with progress saved in the browser.
+A campus-themed 3D fighting game for the browser. Pick from 19 fighters in the local build, each with their own super, and take on the CPU at PCCE Goa, the swimming pool or the DevFest hall. **CHAPTERS** plays a six-part campus story, with progress saved in the browser.
 
 **[Play PCCE Showdown](https://fightkaro-clone.vercel.app/)**
 
@@ -32,7 +32,7 @@ The production build is a static site in `dist/`. Source maps are omitted from p
 - `src/engine/runtime/`: combat, animation, physics (`fight-physics.js`, `skill-motion.js`, `local-strike-motion.js`), CPU behavior, and arena effects.
 - `src/engine/files.json`: engine module order.
 - `src/engine/rules/campus-chapters.js`: story chapters, opponents, difficulty and unlock rules. `runtime/campus-story.js` runs them.
-- `src/engine/runtime/pool-arena.js`: swimming pool arena. Arena IDs are listed in `rules/local-lineup.js`.
+- `src/engine/runtime/pool-arena.js`, `devfest-arena.js`: swimming pool and DevFest hall arenas. Arena IDs are listed in `rules/local-lineup.js`.
 - `characters/`: active source fighter models, portraits, audio, and reusable rig templates (`tools/game-build/fighter-assets.mjs` copies them into `public/`).
 - `public/`: served static assets (shared compact `.glb` models across desktop and mobile except `models/mobile/shade.glb`).
 - `tools/`: build, asset preparation, and regression tests.

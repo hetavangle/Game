@@ -15,6 +15,7 @@ const localStrikeStyles = Object.freeze({
   rishi:            [.21,.23,.033,.17,.13,.19], // short windup, brisk follow-through
   shaurya:          [.22,.24,.035,.24,.21,.23], // quick reset to guard
   hrushikesh:       [.21,.26,.037,.21,.23,.20], // guarded follow-through
+  siddhant:         [.23,.21,.034,.20,.15,.20], // even, balanced strikes
   shishir:          [.28,.20,.031,.27,.16,.17], // turn through the shoulders
   taksh:            [.18,.24,.030,.19,.20,.20], // short guard and quick snap
   akash:            [.25,.24,.042,.24,.14,.21], // coil and drive through the front foot

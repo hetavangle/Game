@@ -34,6 +34,7 @@ export const CHAPTERS = Object.freeze([
       fight('akash', 'normal', 'Bowled out this morning, and still holding the bat.'),
       fight('taksh', 'normal', 'He has found a way to dunk at a swimming pool.'),
       fight('shishir', 'normal', 'Fifty kilos of dumbbell. Stay clear of the deep end.'),
+      fight('siddhant', 'normal', 'The newest name on the roster. Watch for the shooting star.'),
     ],
   }),
   chapter({

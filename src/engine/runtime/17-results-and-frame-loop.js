@@ -444,7 +444,7 @@ for (let e of [`pointerdown`, `keydown`, `touchstart`, `wheel`]) window.addEvent
   passive: !0
 });
 var qN = 1e4,
-  JN = `#legal, .support-overlay, .cs-help:not(.hidden), .st-modal, .st-banner`,
+  JN = `#legal, .support-overlay, .cs-help:not(.hidden), .chapters:not(.hidden), .st-modal, .st-banner`,
   YN = !1,
   XN = 0;
 function ZN(e, t) {
@@ -597,7 +597,7 @@ requestAnimationFrame($N), [`localhost`, `127.0.0.1`].includes(location.hostname
     return Zp(e, ok);
   },
   start(e, t = `normal`, n = Vk, r) {
-    FA(e), r && r !== e && (zk = r), Bk = t, fk.setStage(Vk), ij();
+    pickStage(n), FA(e), r && r !== e && (zk = r), Bk = t, fk.setStage(Vk), ij();
   }
 });
 var pP = null;

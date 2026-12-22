@@ -2,6 +2,7 @@
   "entry": "main-_enmwo5C.js",
   "runtimeOrder": [
     "runtime/00-bootstrap-and-campus.js",
+    "runtime/pool-arena.js",
     "runtime/01-arena-layout-and-stage-effects.js",
     "runtime/02-audio-stage-and-character-setup.js",
     "runtime/03-mode-data-and-rig-pose.js",
@@ -33,6 +34,7 @@
     "runtime/14-combat-loop-and-cpu.js",
     "runtime/15-unlock-and-story.js",
     "runtime/16-input-and-match-ui.js",
+    "runtime/campus-story.js",
     "runtime/17-results-and-frame-loop.js"
   ],
   "chunks": {
@@ -57,6 +59,7 @@
     "chunks/vesuvio.js": "vesuvio-Ci-_uBA-.js",
     "chunks/visaRejected.js": "visaRejected-BMRSNSvq.js",
     "rules/attack-rules.js": "attack-rules.js",
+    "rules/campus-chapters.js": "campus-chapters.js",
     "rules/hud-writes.js": "hud-writes.js",
     "rules/local-lineup.js": "local-lineup.js"
   },

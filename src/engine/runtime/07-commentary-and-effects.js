@@ -52,13 +52,17 @@ const walkPace = Object.freeze({forward: .84, back: 1.08});
 function ch(e, t, n, phase) {
   let r = e.stateFrames * st,
     i = rh(e.char.id);
+  const own = (clip, state) => {
+    const cue = stanceCue(e.char.id, state, t);
+    return cue ? {...clip, attackMotion: cue} : clip;
+  };
   switch (e.state) {
     case `walk`:
-      return e.holdingBack && n ? {
+      return e.holdingBack && n ? own({
         name: `block`,
         time: .45,
         fade: .08
-      } : e.moveRel < 0 ? {
+      }, `block`) : own(e.moveRel < 0 ? {
         name: `walk_back`,
         time: e.walkDistance * walkPace.back,
         loop: !0
@@ -66,7 +70,7 @@ function ch(e, t, n, phase) {
         name: `walk_fwd`,
         time: e.walkDistance * walkPace.forward,
         loop: !0
-      };
+      }, `walk`);
     case `crouch`:
       return {
         name: `crouch`,
@@ -90,17 +94,17 @@ function ch(e, t, n, phase) {
         };
       }
     case `hitstun`:
-      return {
+      return own({
         name: `hit`,
         time: Math.min(.42, r * 1.6),
         fade: .04
-      };
+      }, `hitstun`);
     case `blockstun`:
-      return {
+      return own({
         name: e.crouching ? `crouch` : `block`,
         time: .45,
         fade: .05
-      };
+      }, `block`);
     case `knockdown`:
     case `ko`:
       return {
@@ -124,15 +128,15 @@ function ch(e, t, n, phase) {
         fade: .3
       };
     case `idle`:
-      return e.holdingBack && n ? {
+      return e.holdingBack && n ? own({
         name: `block`,
         time: .45,
         fade: .08
-      } : {
+      }, `block`) : own({
         name: i.stance,
         time: t * (i.pace ?? 1),
         loop: !0
-      };
+      }, `idle`);
     default:
       return {
         name: i.stance,
@@ -230,7 +234,7 @@ var superInputFrames = 60,
       this.state !== e && (this.state = e, this.stateFrames = 0);
     }
     forceState(e) {
-      this.state = e, this.stateFrames = 0, e !== `super` && (this.superWindup = 0, this.superFire = !1, this.superWait = 0), (e === `super` || e === `frozen` || e === `ko`) && (this.superBuffer = 0, this.wantsSuper = !1);
+      this.state = e, this.stateFrames = 0, this.rebound = !1, e !== `super` && (this.superWindup = 0, this.superFire = !1, this.superWait = 0), (e === `super` || e === `frozen` || e === `ko`) && (this.superBuffer = 0, this.wantsSuper = !1);
     }
     backOnFeet(e, t) {
       this.facing = t, this.moveRel = e.moveX * this.facing, this.holdingBack = this.moveRel < 0, this.crouching = e.down, this.enter(this.crouching ? `crouch` : `idle`);
@@ -382,7 +386,7 @@ var superInputFrames = 60,
       this.attack = null, this.forceState(`blockstun`), this.stun = e.blockstun, this.vx = t * e.push * .75;
     }
     applyHit(e, t, n) {
-      this.hp = Math.max(0, this.hp - t), this.attack = null, this.comboHits++, this.lastHitHeight = e.height, this.crouching = !1, this.hp <= 0 ? this.knockOut(n, 3.4, 6.5) : e.knockdown || this.airborne ? (this.forceState(`knockdown`), this.vx = n * (e.push + .8), this.vy = Math.max(e.launch, 4.2), this.downFrames = 0, this.grounded = !1) : (this.forceState(`hitstun`), this.stun = this.isBoss ? Math.max(2, Math.round(e.hitstun * .6)) : e.hitstun, this.vx = n * e.push * (this.isBoss ? .7 : 1));
+      this.hp = Math.max(0, this.hp - t), this.attack = null, this.comboHits++, this.lastHitHeight = e.height, this.crouching = !1, this.hp <= 0 ? this.knockOut(n, 3.4, 6.5) : e.knockdown || this.airborne ? (this.forceState(`knockdown`), this.vx = n * (e.push + .8) / (this.char.weight ?? 1), this.vy = Math.max(e.launch, 4.2), this.downFrames = 0, this.grounded = !1) : (this.forceState(`hitstun`), this.stun = this.isBoss ? Math.max(2, Math.round(e.hitstun * .6)) : e.hitstun, this.vx = n * e.push * (this.isBoss ? .7 : 1) / (this.char.weight ?? 1));
     }
     knockOut(e, t, n) {
       this.hp = 0, this.attack = null, this.forceState(`ko`), this.vx = e * t, this.vy = n, this.grounded = !1, this.downFrames = 0;
@@ -421,7 +425,6 @@ function Th(e, t) {
   return wh = Ch(e, t), wh;
 }
 var fighterDisplayNames = {
-    siddhant: `SIDDHANT`,
     shaurya: `SHAURYA`,
     hrushikesh: `HRUSHIKESH`,
     shishir: `SHISHIR`,
@@ -458,7 +461,6 @@ var fighterDisplayNames = {
     ...Da(e => e.nameplate)
   },
   fighterShortNames = {
-    siddhant: `Siddhant`,
     shaurya: `Shaurya`,
     hrushikesh: `Hrushikesh`,
     shishir: `Shishir`,
@@ -603,7 +605,6 @@ function zh(e, t = Math.random) {
   }
 }
 var superCommentary = {
-    siddhant: { hype: `SHOOTING STAR!`, spin: `Straight off the shirt.`, ticker: `Campus Desk: a shooting star has been spotted over PCCE Goa.` },
     shaurya: { hype: `MERE PAAS CLAUDE PRO MAX HAI!`, spin: `Prompt sent.`, ticker: `Team Terminal: Shaurya hit Enter before anyone could close the lid.` },
     hrushikesh: { hype: `COMPLAINT ESCALATION!`, spin: `He skipped straight to the principal.`, ticker: `Campus Desk: the complaint has reached the principal’s office.` },
     shishir: { hype: `DUMBBELL THROW!`, spin: `That counts as a rep.`, ticker: `The campus gym is missing a 50 kg dumbbell.` },
@@ -732,7 +733,6 @@ var superCommentary = {
     ...Da(e => e.superLines)
   },
   Vh = {
-    siddhant: [`Good fight.`, `Best of three?`],
     shaurya: [`Prompt complete.`, `Should I start a new chat?`],
     hrushikesh: [`I CC’d the principal.`, `No further action needed.`],
     shishir: [`Personal best.`, `Spot me next time?`],
@@ -780,7 +780,6 @@ function Hh(e, t, n, r = Math.random) {
       yogi: `DOZER DADA FLATTENS SANSAD!`,
       nitin: `TOLL MAN PAVES OVER SANSAD!`,
       mbapu: `MBAPU CALMS THE SANSAD!`,
-      siddhant: `SIDDHANT SHINES!`,
       shaurya: `SHAURYA HITS ENTER!`,
       hrushikesh: `HRUSHIKESH CLOSES THE CASE!`,
       shishir: `SHISHIR SETS A PERSONAL BEST!`,
@@ -817,7 +816,6 @@ function Hh(e, t, n, r = Math.random) {
       yogi: `DOZER DADA WINS BY A WHISKER!`,
       nitin: `TOLL MAN WINS IN THE FAST LANE!`,
       mbapu: `MBAPU WINS WITH SABAR & SHANTI!`,
-      siddhant: `SIDDHANT WINS AT THE BELL!`,
       shaurya: `SHAURYA WINS ON THE LAST PROMPT!`,
       hrushikesh: `HRUSHIKESH FILES THE FINAL APPEAL!`,
       shishir: `SHISHIR CUTS IT CLOSE!`,
@@ -848,13 +846,12 @@ function Hh(e, t, n, r = Math.random) {
     };
   return {
     masthead: `THE CAMPUS CHRONICLE`,
-    headline: o ? s[e] : c[e],
+    headline: fighterKits[e]?.commentary?.headlines[o ? `sweep` : `close`] ?? (o ? s[e] : c[e]),
     sub: o ? `LANDSLIDE ${i}–${a} · Campus crowd on its feet` : `NAIL-BITER ${i}–${a} · Decided at the final bell`,
     excuse: Oh(Vh[t], r)
   };
 }
 var Uh = {
-  siddhant: [`Ready when you are.`, `Let’s go.`],
   shaurya: [`Mere paas Claude Pro Max hai.`, `Give me one prompt.`],
   hrushikesh: [`I’d like to file a complaint.`, `Do you have the HOD’s number?`],
   shishir: [`Just one rep.`, `Okay. Ready.`],

@@ -94,7 +94,7 @@ var kd = e => typeof e.username == `string` && typeof e.avatar == `string` ? {
   jd,
   Md = () => null;
 function Nd(e = 0) {
-  return window.clearTimeout(jd), jd = void 0, xd ?? (xd = Od(`start`, `POST`, {
+  return !globalThis.__enableCloudApi ? Promise.resolve() : (window.clearTimeout(jd), jd = void 0, xd ?? (xd = Od(`start`, `POST`, {
     avatar: yd?.avatar,
     first: Md() ?? void 0
   }).then(({
@@ -102,7 +102,7 @@ function Nd(e = 0) {
     data: t
   }) => (e === 200 && Cd(kd(t)), e === 200)).catch(() => !1).then(t => {
     xd = null, !t && e < Ad.length ? jd = window.setTimeout(() => void Nd(e + 1), Ad[e]) : t || window.dispatchEvent(new Event(`profile-change`));
-  })), xd;
+  })), xd);
 }
 function Pd() {
   return Nd();

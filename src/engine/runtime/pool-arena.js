@@ -96,7 +96,8 @@ function poolWater(clock) {
         for (int n = 0; n < ${N ? 2 : 4}; n++) {
           float a = t * (1.0 - 3.5 / float(n + 1));
           i = p + vec2(cos(a - i.x) + sin(a + i.y), sin(a - i.y) + cos(a + i.x));
-          c += 1.0 / length(vec2(p.x * .005 / sin(i.x + a), p.y * .005 / cos(i.y + a)));
+          float sx = sin(i.x + a), cy = cos(i.y + a);
+          c += 1.0 / max(length(vec2(p.x * .005 / (sx == 0.0 ? 1e-3 : sx), p.y * .005 / (cy == 0.0 ? 1e-3 : cy))), 1e-3);
         }
         c = 1.17 - pow(c / ${N ? 2 : 4}.0, 1.4);
         return clamp(pow(abs(c), 8.0), 0.0, 1.0);
@@ -122,15 +123,19 @@ function poolWater(clock) {
 // One instanced mesh per shape. Entries are [x, y, z, w, h, d, color, rx, ry, rz].
 function arenaBatch(group, geometry, entries, material = fn({ roughness: .8 })) {
   const mesh = new _(geometry, material, entries.length),
-    item = new v();
+    item = new v(),
+    tint = new Xe();
   entries.forEach(([x, y, z, w, h, d, color, rx, ry, rz], i) => {
     item.position.set(x, y, z);
     item.rotation.set(rx, ry, rz);
     item.scale.set(w, h, d);
     item.updateMatrix();
     mesh.setMatrixAt(i, item.matrix);
-    mesh.setColorAt(i, new Xe(color));
+    mesh.setColorAt(i, tint.setHex(color));
   });
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  mesh.computeBoundingSphere();
   mesh.receiveShadow = true;
   group.add(mesh);
 }

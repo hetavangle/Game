@@ -305,14 +305,22 @@ EN = Qu({
   friendTag: () => Yk(Q ? `Opponent` : `Friend`),
   tap: () => J.uiTap(),
   track: (e, t) => A(e, t)
-}), setInterval(() => {
-  if (!EN) return;
-  EN.refresh();
-  let e = document.querySelector(`#account-btn`),
-    t = Rk !== `battle` && e && !e.hidden ? e.getBoundingClientRect() : null,
-    n = document.querySelector(`#chat-btn`);
-  t && t.width && n ? EN.placeButton(Math.round(innerWidth - t.left + 8), Math.round(t.top + (t.height - n.offsetHeight) / 2)) : EN.placeButton(null, null);
-}, 300);
+}), (() => {
+  let accBtn = null,
+    chatBtn = null,
+    wasActive = !1;
+  setInterval(() => {
+    if (!EN) return;
+    const isActive = !!Z && (Rk === `select` || Rk === `battle` || Rk === `result`);
+    if (!isActive && !wasActive) return;
+    wasActive = isActive;
+    EN.refresh();
+    if (!accBtn || !accBtn.isConnected) accBtn = document.querySelector(`#account-btn`);
+    if (!chatBtn || !chatBtn.isConnected) chatBtn = document.querySelector(`#chat-btn`);
+    const t = isActive && Rk !== `battle` && accBtn && !accBtn.hidden ? accBtn.getBoundingClientRect() : null;
+    t && t.width && chatBtn ? EN.placeButton(Math.round(innerWidth - t.left + 8), Math.round(t.top + (t.height - chatBtn.offsetHeight) / 2)) : EN.placeButton(null, null);
+  }, 300);
+})();
 var DN = {
     lan: `same Wi-Fi`,
     direct: `direct`,

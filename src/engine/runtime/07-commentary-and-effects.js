@@ -45,6 +45,10 @@ function ah(e) {
 }
 var oh = 1.5,
   sh = .8;
+// Clip seconds per arena unit. The recorded feet cover about .8 units a second
+// going forward and .6 going back, but fighters walk faster than that. This
+// follows the ground as far as it can before the steps look rushed.
+const walkPace = Object.freeze({forward: .84, back: 1.08});
 function ch(e, t, n, phase) {
   let r = e.stateFrames * st,
     i = rh(e.char.id);
@@ -56,11 +60,11 @@ function ch(e, t, n, phase) {
         fade: .08
       } : e.moveRel < 0 ? {
         name: `walk_back`,
-        time: t,
+        time: e.walkDistance * walkPace.back,
         loop: !0
       } : {
         name: `walk_fwd`,
-        time: t,
+        time: e.walkDistance * walkPace.forward,
         loop: !0
       };
     case `crouch`:

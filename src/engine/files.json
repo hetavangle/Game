@@ -10,6 +10,7 @@
     "runtime/05-fighter-rendering.js",
     "runtime/06-move-clips-and-hit-timing.js",
     "runtime/local-strike-motion.js",
+    "runtime/fighter-motion.js",
     "runtime/fight-physics.js",
     "runtime/07-commentary-and-effects.js",
     "runtime/08-core-super-moves.js",

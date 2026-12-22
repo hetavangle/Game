@@ -8,7 +8,7 @@ const combat=read("14-combat-loop-and-cpu");
 const movement=read("13-combat-movement-and-scene");
 const {Fighter,Bot,step,allowed,startSuper,blockSuper,finishSuper}=new Function(`
   const st=1/60,j=6,Gm={},k=(obj,key,value)=>obj[key]=value;
-  const wE=()=>[],EE=()=>{},et=()=>({moveX:0,super:false}),BD=()=>{},A=()=>{},OC=()=>({done:false,parried:false,onImpact:null,dispose(){}}),longSuperMove=OC,longSuperStyles={};
+  const wE=()=>[],EE=()=>{},et=()=>({moveX:0,super:false}),BD=()=>{},A=()=>{},OC=()=>({done:false,parried:false,onImpact:null,dispose(){}}),startDirectedSuper=OC,fighterKits={};
   const rs=()=>null,qn={},ir={},Ta=()=>false,YD=150;
   ${read("fight-physics")}
   ${fighter.slice(fighter.indexOf("var superInputFrames ="),fighter.indexOf("  Sh = {"))}

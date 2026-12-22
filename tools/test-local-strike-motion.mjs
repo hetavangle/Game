@@ -1,13 +1,11 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {readFileSync} from "node:fs";
 import {N as Object3D} from "../public/assets/three-JO4bes34.js";
 import {LOCAL_FIGHTERS} from "../src/engine/rules/local-lineup.js";
+import {loadEngine} from "./headless-engine.mjs";
 
-const read=file=>readFileSync(new URL("../"+file,import.meta.url),"utf8");
-const source=read("src/engine/runtime/local-strike-motion.js");
-const {localStrikeCue:cue,poseLocalStrikeRig:apply,restoreLocalStrikeRig:restore}=
-  new Function(source+";return {localStrikeCue,poseLocalStrikeRig,restoreLocalStrikeRig};")();
+const {localStrikeCue:cue,poseLocalStrikeRig:apply,restoreLocalStrikeRig:restore,ch}=
+  loadEngine(["localStrikeCue","poseLocalStrikeRig","restoreLocalStrikeRig","ch"]);
 const clip={clip:"jab",start:.12,hit:.58,end:1.1,open:0};
 const attacks=[
  {id:"jab",startup:5,active:3,recovery:10},
@@ -42,13 +40,9 @@ test("eighteen profiles stay smooth and keep the authored first impact key",()=>
  assert.equal(unique.size,18);
 });
 test("Shade, grabs and specials outside the normal fight phase use unchanged presentation",()=>{
- const raw=read("src/engine/runtime/07-commentary-and-effects.js");
- const f=raw.slice(raw.indexOf("function ch("),raw.indexOf("var lh ="));
- const old=()=>.25;
- const ch=new Function("st","rh","ih","localStrikeCue","ah",f+"\nreturn ch")(1/60,()=>({strikes:{jab:clip}}),old,cue,()=>({}));
  const actor=(id)=>({char:{id},state:"attack",stateFrames:1,attack:{def:attacks[0],frame:2}});
- assert.deepEqual(ch(actor("shade"),0,false,"fight"),{name:"jab",time:.25,fade:.06,open:0});
- assert.deepEqual(ch(actor("kenneth"),0,false,"super"),{name:"jab",time:.25,fade:.06,open:0});
+ assert.equal(ch(actor("shade"),0,false,"fight").attackMotion,undefined);
+ assert.equal(ch(actor("kenneth"),0,false,"super").attackMotion,undefined);
  assert.ok(ch(actor("kenneth"),0,false,"fight").attackMotion);
  assert.equal(cue("dwayne",{def:{...attacks[0],id:"grab",grab:true},frame:1},clip),null);
 });

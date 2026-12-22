@@ -3,6 +3,7 @@
   "runtimeOrder": [
     "runtime/00-bootstrap-and-campus.js",
     "runtime/pool-arena.js",
+    "runtime/devfest-arena.js",
     "runtime/01-arena-layout-and-stage-effects.js",
     "runtime/02-audio-stage-and-character-setup.js",
     "runtime/03-mode-data-and-rig-pose.js",

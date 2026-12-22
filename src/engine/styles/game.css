@@ -11983,6 +11983,12 @@ html.touch .fin-stamp {
     --tile: min(60px, (46vw - 80px) / 7);
   }
 }
+/* The panel is narrower here, so the seven columns have less room. */
+@media (max-width: 1180px) {
+  #select {
+    --tile: calc((min(420px, 44vw) - 80px) / 7);
+  }
+}
 @media (max-height: 520px) and (pointer: fine) {
   #select {
     --tile: max(34px, min(50px, 7.7vw - 6px));

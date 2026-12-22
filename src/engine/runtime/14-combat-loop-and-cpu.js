@@ -672,14 +672,14 @@ var VD = [`easy`, `normal`, `hard`],
       if (e.grab === `break`) {
         this.tmp.set(e.x, 1.9, .3);
         let t = this.ctx.toScreen(this.tmp);
-        a.popup(`THROW BREAK!`, t.x, t.y, `#7fd6ff`), n.block(), this.hitStop = 6;
+        a.popup(`THROW BREAK!`, t.x, t.y, `#7fd6ff`), n.block(), this.hitStop = hitStopFrames(e);
         return;
       }
       if (e.blocked) {
         this.ctx.news.event({
           kind: `block`,
           attacker: e.attacker.char.id
-        }), n.block(), this.hitStop = 3, r.shake(.03, .12);
+        }), n.block(), this.hitStop = hitStopFrames(e), feelHit(this, e), r.shake(.03, .12);
         return;
       }
       e.attacker.char.id === `mbapu` && t.particles.emit(this.tmp, {
@@ -689,7 +689,7 @@ var VD = [`easy`, `normal`, `hard`],
         life: .45,
         size: .22,
         drag: 2
-      }), n.hit(o), e.defender.side === this.playerSide && Lt(e.knockdown ? 70 : 28), this.hitStop = e.knockdown ? 8 : 5, r.shake(.05 + o * .09, .18), i.cheer(.25 + o * .3);
+      }), n.hit(o), e.defender.side === this.playerSide && Lt(e.knockdown ? 70 : 28), this.hitStop = hitStopFrames(e), feelHit(this, e), r.shake(.05 + o * .09, .18), i.cheer(.25 + o * .3);
       let s = e.attacker.char.moveNames[e.moveId];
       if (this.ctx.news.event({
         kind: `hit`,
@@ -899,7 +899,7 @@ var VD = [`easy`, `normal`, `hard`],
           fx: l,
           scene: u
         } = this.ctx;
-      n.meter = 0, n.clearSuperState(), n.attack = null, n.vx = 0, n.holdingBack = !1, n.forceState(`super`), this.parryHeld = !0, i.clearSuperState(), i.attack = null, i.vx = 0, i.vy = 0, i.holdingBack = !1, i.forceState(`frozen`), this.ctx.input.clearTouchButtons?.(), this.superCaster = e, this.superMove = (r ? OC : longSuperMove)({
+      n.meter = 0, n.clearSuperState(), n.attack = null, n.vx = 0, n.holdingBack = !1, n.forceState(`super`), this.parryHeld = !0, i.clearSuperState(), i.attack = null, i.vx = 0, i.vy = 0, i.holdingBack = !1, i.forceState(`frozen`), this.ctx.input.clearTouchButtons?.(), this.superCaster = e, this.superMove = (r ? OC : startDirectedSuper)({
         scene: u,
         cam: c,
         fx: l,
@@ -942,7 +942,7 @@ var VD = [`easy`, `normal`, `hard`],
         portrait: this.ctx.portraits[n.char.id],
         accent: n.char.accent,
         side: this.screenSide(e)
-      }), o.sfx(`cutin_slash`, .9)) : a.superBanner(n.char, this.ctx.portraits[n.char.id], this.screenSide(e), longSuperStyles[n.char.id] ? 910 : n.char.id === `nitin` ? 1e3 : 1700);
+      }), o.sfx(`cutin_slash`, .9)) : a.superBanner(n.char, this.ctx.portraits[n.char.id], this.screenSide(e), fighterKits[n.char.id] ? 910 : n.char.id === `nitin` ? 1e3 : 1700);
       a.setVignette(!0), s.setMood(.65);
       let p = r ? r.clip : qn[n.char.id];
       p && o.playClip(p, r ? 1 : ir[n.char.id] ?? 1, !!r), this.ctx.news.event({
@@ -1174,7 +1174,7 @@ var VD = [`easy`, `normal`, `hard`],
           const move = this.superMove;
           const local = skillColors[this.fighters[this.superCaster].char.id];
           const rate = e === this.superCaster ? 24 : 32;
-          return {pose:t, rate:local ? 12+(rate-12)*skillEase((move.t ?? 0)/.32) : 12};
+          return {pose:t, rate:e === this.superCaster && move.poseRate ? move.poseRate : local ? 12+(rate-12)*skillEase((move.t ?? 0)/.32) : 12};
         }
       }
       if (this.phase === `grapple` && this.grapple) {
@@ -1202,10 +1202,10 @@ var VD = [`easy`, `normal`, `hard`],
       };
       let r = n.attackPhase,
         i = (r === `startup` || r === `active`) && Math.abs(n.x - t.x) < 2.4,
-        a = iu(t, {
+        a = kitStatePose(t, iu(t, {
           time: this.time,
           threatened: i
-        }),
+        }), this.time),
         o = 14;
       return t.state === `attack` || t.state === `jump` && t.attack ? o = 30 : t.state === `hitstun` || t.state === `blockstun` ? o = 32 : t.state === `knockdown` || t.state === `ko` ? o = 10 : t.state === `victory` && (o = 22), {
         pose: a,
@@ -1229,7 +1229,7 @@ var VD = [`easy`, `normal`, `hard`],
             rate: s
           } = this.poseFor(i),
           c = this.rigs[i],
-          l = a.state === `victory` || a.state === `intro` && !!a.char.danceIntro,
+          l = a.state === `victory` && (!fighterKits[a.char.id] || a.stateFrames > kitVictoryFrames) || a.state === `intro` && !!a.char.danceIntro,
           u = this.phase === `intro` && !!this.entry && i === this.entrySide,
           d = l && !u && this.phase !== `super` && this.phase !== `grapple` && !!c.playDance?.(t),
           clip = !d && this.showsClip(i) ? this.clipFor(i) : null,
@@ -1259,6 +1259,7 @@ var VD = [`easy`, `normal`, `hard`],
         }
         (a.state === `knockdown` || a.state === `ko`) && a.grounded && !this.wasGrounded[i] && (r.dust(this.tmp2.set(a.x, .05, 0), 1.2), this.ctx.audio.thud(), n.shake(.12, .2)), this.wasGrounded[i] = a.grounded;
       }
+      feelFight(this, t);
       let [o, s] = this.fighters;
       if (this.phase === `intro` && this.bossIntro && this.boss) {
         let e = this.boss,
@@ -1283,6 +1284,7 @@ var VD = [`easy`, `normal`, `hard`],
         trackSpecial(this, f, rig);
         HetavTrackAttack(f, rig, this.phase);
         if (f.char.id === "kenneth") KennethFinishRig(rig);
+        rig.wear?.update(t);
       }), a.update(this.fighters, this.match.timer, e, [this.superAllowed(0), this.superAllowed(1)]);
     }
     superAllowed(e) {

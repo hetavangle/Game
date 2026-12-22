@@ -32,6 +32,7 @@ export function verifyModel(data, source, checkRig = false) {
 
 export function collectAssets(root) {
   const outputs = new Map();
+  outputs.set('public/models/motion-pack.bin', readFileSync(join(root, 'characters/shared/motion-pack.bin')));
   for (const {id, model, mobile, portrait, audio, checkRig} of fighters) {
     const base = join(root, 'characters', id);
     const desktop = readFileSync(join(base, model));

@@ -1,6 +1,8 @@
 import {readFileSync,statSync,openSync,readSync,closeSync} from "node:fs";
 import assert from "node:assert/strict";
 import {test} from "node:test";
+import {loadEngine} from "./headless-engine.mjs";
+const {Sp,Cp}=loadEngine(["Sp","Cp"]);
 const root=new URL("../",import.meta.url);
 const source=readFileSync(new URL("src/engine/runtime/04-local-profile-and-fighter-assets.js",root),"utf8");
 test("menu previews and selection share a pending fighter download",async()=>{
@@ -52,7 +54,7 @@ test("default preloads match selection and all roster portraits fit in one small
 
 test("fighters with one model use the same valid path on desktop and mobile",()=>{
   for (const fighter of sharedModels){
-    assert.ok(source.includes(fighter+": up(bp, "+String.fromCharCode(96)+fighter+".glb"), fighter);
-    assert.ok(!source.includes(fighter+": xp("), fighter);
+    assert.ok(Sp[fighter].startsWith("/models/"+fighter+".glb?v="), fighter);
+    assert.equal(Sp[fighter], Cp[fighter]);
   }
 });

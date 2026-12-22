@@ -889,7 +889,6 @@ var bp = `/`,
     taksh: up(bp, `taksh.glb`).split("?")[0] + "?v=taksh-1546-v1",
     shishir: up(bp, `shishir.glb`).split("?")[0] + "?v=shishir-1606-v1",
     hrushikesh: up(bp, `hrushikesh.glb`).split("?")[0] + "?v=hrushikesh-2147-v1",
-    siddhant: up(bp, `siddhant.glb`).split("?")[0] + "?v=siddhant-1449-v1",
     shaurya: up(bp, `shaurya.glb`).split("?")[0] + "?v=shaurya-2202-v1",
     ayush: up(bp, `ayush.glb`).split("?")[0] + "?v=rig-fix-v1",
     nikhil: up(bp, `nikhil.glb`).split("?")[0] + "?v=rig-fix-v1",
@@ -926,7 +925,6 @@ var bp = `/`,
     taksh: up(bp, `taksh.glb`).split("?")[0] + "?v=taksh-1546-v1",
     shishir: up(bp, `shishir.glb`).split("?")[0] + "?v=shishir-1606-v1",
     hrushikesh: up(bp, `hrushikesh.glb`).split("?")[0] + "?v=hrushikesh-2147-v1",
-    siddhant: up(bp, `siddhant.glb`).split("?")[0] + "?v=siddhant-1449-v1",
     shaurya: up(bp, `shaurya.glb`).split("?")[0] + "?v=shaurya-2202-v1",
     ayush: up(bp, `ayush.glb`).split("?")[0] + "?v=rig-fix-v1",
     nikhil: up(bp, `nikhil.glb`).split("?")[0] + "?v=rig-fix-v1",
@@ -1055,7 +1053,7 @@ async function Kp(e, t) {
         scene: n,
         scale: yt / (r ? r.getWorldPosition(new O()).y : yt),
         dance: t.animations.find(e => e.name === `dance`) ?? null,
-        clips: fighterProfiles[e].fightClips ? t.animations : []
+        clips: fighterProfiles[e].fightClips ? await withPackMoves(e, n, t.animations) : []
       }, c.push(e);
     } catch (t) {
       console.warn(`[models] ${e} failed to load`, t);
@@ -1134,7 +1132,7 @@ async function runFighterDownload(e, t, n, priority) {
       scene: _,
       scale: yt / (v ? v.getWorldPosition(new O()).y : yt),
       dance: g.animations.find(e => e.name === `dance`) ?? null,
-      clips: fighterProfiles[e].fightClips ? g.animations : []
+      clips: fighterProfiles[e].fightClips ? await withPackMoves(e, _, g.animations) : []
     };
     let y = Object.keys(Ep).filter(t => Ep[t].owner === e && !Dp[t]);
     for (let e of y) try {
@@ -1390,6 +1388,7 @@ var lm = new Ve(),
         for (let e of t.clips) this.clipActions.set(e.name, this.mixer.clipAction(e));
       }
       this.contact = new C(new ge(.42, 32), sm()), this.contact.rotation.x = -Math.PI / 2, this.contact.renderOrder = -1, this.root.add(this.contact), Ta(e.id) && gp(this.root, this.model, Ea[e.id], e.modelHeight ?? 1), this.applyPose(this.current);
+      this.wear = fighterKits[e.id]?.wear?.(this), this.wear?.update(0);
     }
     updateContact() {
       let e = this.root.position.y;
@@ -1410,6 +1409,19 @@ var lm = new Ve(),
         r = Math.sin(this.breathT * 2.1) * .018;
       t.Hips.bone.position.set(this.hipsRestPos.x, this.hipsRestPos.y + e.rootY / n, this.hipsRestPos.z + e.rootZ / n), this.set(t.Hips, this.fromEuler(e.hipsF, e.hipsT, e.hipsS)), this.set(t.Spine, this.fromEuler(e.spineF, e.spineT, e.spineS, .5)), this.set(t.Spine1, this.fromEuler(e.spineF, e.spineT, e.spineS, .5)), this.set(t.Spine2, this.fromEuler(e.chestF - r, e.chestT, 0)), this.set(t.Neck, this.fromEuler(e.headF, e.headT, e.headS, .4)), this.set(t.Head, this.fromEuler(e.headF + r * .5, e.headT, e.headS + this.winkAmt * .12, .6)), um.setFromEuler(fm.set(-e.lShF, e.lShT, e.lShO, `XYZ`)).multiply(this.A0L), this.set(t.LeftArm, um), dm.setFromAxisAngle(Pp, -e.lEl), um.copy(this.A0Linv).multiply(dm).multiply(this.A0L), this.set(t.LeftForeArm, um), um.setFromEuler(fm.set(-e.rShF, -e.rShT, -e.rShO, `XYZ`)).multiply(this.A0R), this.set(t.RightArm, um), dm.setFromAxisAngle(Pp, -e.rEl), um.copy(this.A0Rinv).multiply(dm).multiply(this.A0R), this.set(t.RightForeArm, um), this.set(t.LeftUpLeg, this.fromEuler(-e.lThF, 0, e.lThO)), this.set(t.LeftLeg, dm.setFromAxisAngle(Pp, e.lKn)), this.set(t.LeftFoot, dm.setFromAxisAngle(Pp, e.lAnk)), this.set(t.RightUpLeg, this.fromEuler(-e.rThF, 0, -e.rThO)), this.set(t.RightLeg, dm.setFromAxisAngle(Pp, e.rKn)), this.set(t.RightFoot, dm.setFromAxisAngle(Pp, e.rAnk)), this.applyHand(this.fingers.l, this.fingers.lThumb, e.lHand, -1), this.applyHand(this.fingers.r, this.fingers.rThumb, e.rHand, 1);
       for (let [t, n, r, i] of [[this.hands.l, this.handRest.l, e.lWf, e.lWr], [this.hands.r, this.handRest.r, -e.rWf, -e.rWr]]) t && t.quaternion.copy(n).multiply(dm.setFromAxisAngle(Ip, r)).multiply(um.setFromAxisAngle(Fp, i));
+    }
+    // Only the arms of a pose, blended over whatever the clip has set.
+    armPose(e, t) {
+      const move = (joint, turn) => {
+        if (!joint) return;
+        const kept = (this.armKept ??= new Ve()).copy(joint.bone.quaternion);
+        this.set(joint, turn), joint.bone.quaternion.copy(kept.slerp(joint.bone.quaternion, t));
+      };
+      for (const [side, s] of [["Left", 1], ["Right", -1]]) {
+        const p = s > 0 ? "l" : "r", rest = s > 0 ? this.A0L : this.A0R, back = s > 0 ? this.A0Linv : this.A0Rinv;
+        move(this.j[side + "Arm"], um.setFromEuler(fm.set(-e[p + "ShF"], s * e[p + "ShT"], s * e[p + "ShO"], "XYZ")).multiply(rest));
+        move(this.j[side + "ForeArm"], um.copy(back).multiply(dm.setFromAxisAngle(Pp, -e[p + "El"])).multiply(rest));
+      }
     }
     applyHand(e, t, n, r) {
       let i = Math.max(0, Math.min(1, n));
@@ -1544,7 +1556,7 @@ var lm = new Ve(),
     }
     setFacePhoto() {}
     dispose() {
-      this.root.removeFromParent(), this.mixer?.stopAllAction(), this.model.traverse(e => e.skeleton?.dispose()), this.contact.geometry.dispose(), this.root.getObjectByName(`boss-aura`)?.traverse(e => {
+      this.wear?.dispose(), this.root.removeFromParent(), this.mixer?.stopAllAction(), this.model.traverse(e => e.skeleton?.dispose()), this.contact.geometry.dispose(), this.root.getObjectByName(`boss-aura`)?.traverse(e => {
         e.isMesh && e.geometry.dispose();
       });
     }
@@ -1562,7 +1574,7 @@ var lm = new Ve(),
       }
       n.setEffectiveWeight(Math.max(0, 1 - a));
       let o = n.getClip().duration;
-      return n.time = e.loop ? e.time % o : Math.min(e.time, o), this.mixer.update(0), this.applyHand(this.fingers.l, this.fingers.lThumb, e.open ?? 0, -1), this.applyHand(this.fingers.r, this.fingers.rThumb, e.open ?? 0, 1), poseLocalStrikeRig(this,e.attackMotion), !0;
+      return n.time = e.loop ? e.time % o : Math.min(e.time, o), this.mixer.update(0), this.applyHand(this.fingers.l, this.fingers.lThumb, e.open ?? 0, -1), this.applyHand(this.fingers.r, this.fingers.rThumb, e.open ?? 0, 1), poseLocalStrikeRig(this,e.attackMotion,t), !0;
     }
     setMirror(e) {
       this.body.scale.x = Math.abs(this.body.scale.x) * (e ? -1 : 1);

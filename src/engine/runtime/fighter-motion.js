@@ -87,6 +87,7 @@ function undoRigBlend(rig) {
   if (blend.hips) blend.hips.position.copy(blend.hipsRaw);
 }
 function restoreRigPose(rig) {
+  undoBodyLag(rig);
   undoRigBlend(rig);
   restoreLocalStrikeRig(rig);
 }

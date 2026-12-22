@@ -36,6 +36,7 @@ dist/
 /public/assets/attack-rules.js
 /public/assets/hud-writes.js
 /public/assets/local-lineup.js
+/public/models/motion-pack.bin
 
 # Local debug/smoke outputs
 *.tmp

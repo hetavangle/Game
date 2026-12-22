@@ -32,6 +32,7 @@
     "runtime/complaint-escalation.js",
     "runtime/siddhant-shooting-star.js",
     "runtime/aryan-placement-day.js",
+    "runtime/long-supers.js",
     "runtime/12-game-dialogs-and-settings.js",
     "runtime/13-combat-movement-and-scene.js",
     "runtime/14-combat-loop-and-cpu.js",

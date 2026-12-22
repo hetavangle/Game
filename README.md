@@ -1,6 +1,6 @@
 # PCCE Showdown
 
-A campus-themed 3D fighting game for the browser. Pick from 19 fighters in the local build, each with their own super, and take on the CPU at PCCE Goa, the swimming pool or the DevFest hall. **CHAPTERS** plays a six-part campus story, with progress saved in the browser.
+A campus-themed 3D fighting game for the browser. Pick from 19 fighters in the local build, each with their own 10–12 second super, and take on the CPU at PCCE Goa, the swimming pool or the DevFest hall. **CHAPTERS** plays a six-part campus story, with progress saved in the browser.
 
 **[Play PCCE Showdown](https://fightkaro-clone.vercel.app/)**
 

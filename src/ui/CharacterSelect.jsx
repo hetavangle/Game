@@ -51,8 +51,9 @@ export function CharacterSelect() {
           <div id="cs-roster" className="cs-roster" />
           <div className="options">
             <div className="difficulty stage-pick">
-              <span>STAGE</span>
-              <button data-stage="pcce">PCCE GOA</button>
+              <span>ARENA</span>
+              <button data-stage="pcce" type="button">PCCE GOA</button>
+              <button data-stage="pool" type="button">SWIMMING POOL</button>
             </div>
             <div className="difficulty cpu-level">
               <span>CPU</span>
@@ -62,6 +63,7 @@ export function CharacterSelect() {
             </div>
           </div>
           <div className="sel-actions">
+            <button id="chapters-btn" className="online-btn" type="button">CHAPTERS</button>
             <button id="fight-btn" className="big">FIGHT!</button>
           </div>
           <div id="online-bar" className="online-bar">

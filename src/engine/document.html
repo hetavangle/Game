@@ -61,10 +61,8 @@
     <link rel="preload" href="/models/hetav.glb?v=rig-fix-v1" as="fetch" crossorigin="anonymous">
     <link rel="preload" href="/models/kenneth.glb?v=rig-fix-v1" as="fetch" crossorigin="anonymous" fetchpriority="low">
   <style>
-      /* Stage picker is a local test tool: hidden everywhere except local dev/preview hosts. */
-      #select .cs-panel .options .stage-pick { display:none }
-      html.dev-stages #select .cs-panel .options .stage-pick { display:flex; gap:4px; max-width:100% }
-      html.dev-stages #select .cs-panel .options .stage-pick button { white-space:nowrap; padding-inline:6px; letter-spacing:1px }
+      #select .cs-panel .options .stage-pick { display:flex; gap:4px; max-width:100% }
+      #select .cs-panel .options .stage-pick button { white-space:nowrap; padding-inline:6px; letter-spacing:1px }
       /* Production roster shows only custom fighters (Deepam..Dhruv and later additions). */
       html:not(.dev-roster) #cs-roster .cs-later { display:none }
       /* The campus picker hides help, daily challenge, install, and the Styles shop. */
@@ -73,7 +71,7 @@
       html:not(.dev-roster) #account-btn,
       html:not(.dev-roster) #title-signin,
       html:not(.dev-roster) .style-chip { display:none !important }
-      body.online [data-stage="pcce"] { display:none }
+      body.online #select .cs-panel .options .stage-pick { display:none }
       @media (max-width: 780px), (max-height:520px) {
         #select .cs-panel .options .stage-pick { gap:3px }
         #select .cs-panel .options .stage-pick button { padding-inline:4px; letter-spacing:.5px }
@@ -83,10 +81,10 @@
       }
     </style>
     <script>
-      // Localhost / LAN dev hosts get the stage picker and the full stock roster; production hides both.
+      // Localhost / LAN dev hosts get the full stock roster; production hides it.
       (function () {
         var h = location.hostname;
-        if (h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || /\.local$/.test(h) || /^192\.168\./.test(h) || /^10\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h)) document.documentElement.classList.add('dev-stages', 'dev-roster');
+        if (h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || /\.local$/.test(h) || /^192\.168\./.test(h) || /^10\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h)) document.documentElement.classList.add('dev-roster');
       })();
     </script>
   </head>

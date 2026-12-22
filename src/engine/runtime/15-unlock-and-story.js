@@ -28,7 +28,7 @@ var eO = class {
     }
     reset() {
       this.queue.length = 0, this.tickerTrack.innerHTML = ``, this.tickerX = window.innerWidth, this.fillerIdx = Math.floor(this.rng() * Lh.length);
-      for (let e of [`godi`, `troll`]) this.anchors[e].text.textContent = e === `godi` ? `Live from the PCCE courtyard!` : `Sports-day energy already.`, this.anchors[e].root.classList.remove(`talking`);
+      for (let e of [`godi`, `troll`]) this.anchors[e].text.textContent = e === `godi` ? `Live from PCCE Goa!` : `Sports-day energy already.`, this.anchors[e].root.classList.remove(`talking`);
       this.pushTicker(`PCCE GOA LIVE: PCCE Showdown — the Campus Clash is on`);
     }
     event(e) {
@@ -1149,7 +1149,24 @@ function Lk(e, t, n = 1) {
   for (let e = 0; e < Ik; e++) g.data.set(f.subarray((319 - e) * Ik * 4, (Ik - e) * Ik * 4), e * Ik * 4);
   return h.putImageData(g, 0, 0), m.toDataURL(`image/png`);
 }
-const Vk = LOCAL_STAGE;
+const stageKey = `pcce-showdown:arena-v1`;
+function savedStage() {
+  try {
+    const id = localStorage.getItem(stageKey);
+    if (LOCAL_STAGES.includes(id)) return id;
+  } catch {}
+  return LOCAL_STAGE;
+}
+var Vk = savedStage();
+function pickStage(id) {
+  if (!LOCAL_STAGES.includes(id)) return;
+  Vk = id;
+  try {
+    localStorage.setItem(stageKey, id);
+  } catch {}
+}
+// Online rooms have no arena choice, so both players get the courtyard.
+var activeStage = () => Z || Q ? LOCAL_STAGE : Vk;
 var Rk = `title`,
   Y = r[0],
   zk = so(Y),

@@ -100,7 +100,7 @@ function CA() {
 }
 var wA = !1;
 function TA(e) {
-  e !== Rk && at(e), (e === `select` || e === `title` || e === `online` || e === `ranked`) && Gj(), e !== `result` && document.querySelector(`#daily-result`)?.classList.add(`hidden`), e === `select` && Gk?.paintButton(), wA || e !== `select` && e !== `online` && e !== `ranked` && e !== `battle` || (wA = !0, J.preloadVoices(), A(`game_enter`, {
+  e !== Rk && at(e), (e === `select` || e === `title` || e === `online` || e === `ranked`) && (Gj(), endChapterRun()), e !== `result` && document.querySelector(`#daily-result`)?.classList.add(`hidden`), e === `select` && Gk?.paintButton(), wA || e !== `select` && e !== `online` && e !== `ranked` && e !== `battle` || (wA = !0, J.preloadVoices(), A(`game_enter`, {
     via: new URLSearchParams(location.search).has(`room`) ? `invite` : `title`
   })), Rk = e, $O(e === `result`), e === `title` && AA(kA.get().kohinoor_claimed), eA.title.classList.toggle(`hidden`, e !== `title`), eA.online.classList.toggle(`hidden`, e !== `online`), tA.root.classList.toggle(`hidden`, e !== `ranked`), document.body.classList.toggle(`ranked-screen`, e === `ranked`), eA.select.classList.toggle(`hidden`, e !== `select`), eA.result.classList.toggle(`hidden`, e !== `result`), document.body.classList.toggle(`in-battle`, e === `battle`), CA(), e !== `battle` && hk.show(!1);
 }
@@ -267,8 +267,8 @@ function WA() {
   KA(a), YA(), CA(), document.querySelectorAll(`[data-diff]`).forEach(e => {
     e.classList.toggle(`selected`, e.dataset.diff === Bk);
   }), document.querySelectorAll(`[data-stage]`).forEach(e => {
-    e.classList.toggle(`selected`, e.dataset.stage === Vk);
-  }), fk.stage !== Vk && fk.setStage(Vk), q(`#stage-sub`).textContent = arenaLabels[Vk].subtitle, q(`#vs-line`).textContent = `${fighterProfiles[Y].name} (${Td() ?? `YOU`}) vs ${e ? fighterProfiles[e].name : `…`} (${Z ? Yk(`FRIEND`) : e === `mbapu` || n ? `BOSS` : `CPU`})`, jj?.paintSelect();
+    e.classList.toggle(`selected`, e.dataset.stage === activeStage()), e.setAttribute(`aria-pressed`, String(e.dataset.stage === activeStage()));
+  }), fk.stage !== activeStage() && fk.setStage(activeStage()), q(`#stage-sub`).textContent = arenaLabels[activeStage()].subtitle, q(`#vs-line`).textContent = `${fighterProfiles[Y].name} (${Td() ?? `YOU`}) vs ${e ? fighterProfiles[e].name : `…`} (${Z ? Yk(`FRIEND`) : e === `mbapu` || n ? `BOSS` : `CPU`})`, jj?.paintSelect();
 }
 function GA() {
   q(`#bapu-quest`).classList.add(`hidden`);
@@ -374,6 +374,10 @@ function rj(e) {
 }
 function ij() {
   if (oA) return;
+  if (chapterRun) {
+    continueChapter();
+    return;
+  }
   if (Z && !Z.battle && Rk !== `battle`) {
     $.ready = !$.ready, J.uiSelect(), jM(), WA(), IM();
     return;
@@ -617,7 +621,7 @@ async function Hj(e) {
     try: i.tries
   }), Rm(`📰 ${a.title}: ${a.rule}`, `info`, 4e3));
   let g = q(`#daily-tag`);
-  g.hidden = !a, g.textContent = a ? `📰 ${a.title.toUpperCase()}` : ``, g.title = a?.rule ?? ``, Z && (Z.battle = X, Z.send({
+  g.hidden = !a, g.textContent = a ? `📰 ${a.title.toUpperCase()}` : ``, g.title = a?.rule ?? ``, chapterRun && (g.hidden = !1, g.textContent = chapterTag()), Z && (Z.battle = X, Z.send({
     t: `loaded`
   }), bj.at = performance.now(), bj.until = bj.at + xj, X.holdStart = bj.friendCan && !bj.friendLoaded, A(`match_load`, {
     models_ms: hj.models,
@@ -626,10 +630,11 @@ async function Hj(e) {
   })), Q && (Q.phase = `fight`), fP(X.fighters.map(e => e.char.id)), bM.classList.toggle(`hidden`, !Z), rj(`rematch`), ej = performance.now(), A(`match_start`, {
     player: Y,
     opponent: n,
-    stage: Vk,
+    stage: activeStage(),
     difficulty: Z ? `online` : Bk,
     mode: Q ? `ranked` : Z ? `online` : `cpu`
   }), X.onMatchDecided = e => {
+    decideChapterFight(e);
     if (Q && Q.phase === `fight` && X) {
       Q.result = ZM(e, X.match.wins, n), q(`#quit-btn`).textContent = `LEAVE MATCH`;
       let t = Q;
@@ -656,7 +661,7 @@ async function Hj(e) {
       winner: t.winner,
       result: e ? `win` : `lose`,
       score: `${t.wins[0]}-${t.wins[1]}`,
-      stage: Vk,
+      stage: activeStage(),
       difficulty: Z ? `online` : Bk,
       mode: Q ? `ranked` : Z ? `online` : `cpu`,
       duration_sec: ej === null ? 0 : ot(ej)
@@ -690,7 +695,7 @@ async function Hj(e) {
     })} · Price ₹5 · Satire Edition`, l(`#paper-headline`).textContent = c.headline, l(`#paper-sub`).textContent = c.sub, l(`#paper-excuse`).textContent = c.excuse, l(`#paper-photo`).setAttribute(`src`, fighterPortraits[t.winner]), l(`#paper-caption`).textContent = `${fighterProfiles[t.winner].fullName} celebrates outside the Sansad. (Cartoon, not a real photo)`;
     let u = Td(),
       d = Z ? $.friend?.tag ?? null : null;
-    l(`#result-sub`).textContent = `${(e ? u : d) ?? fighterProfiles[t.winner].name} WINS! ` + (e ? `${fighterProfiles[Y].name} rules the Sansad!` : `Better luck next election, ${u ?? fighterProfiles[Y].name}.`), Jj(u, d), l(`#select-btn`).textContent = a ? `MAIN MENU` : Z ? `LEAVE ROOM` : `CHARACTER SELECT`, l(`#rematch-btn`).textContent = a ? `⚔️ NEXT MATCH` : Z ? `REMATCH (LOBBY)` : r && !e ? `↻ BACK TO ROUND 1` : `REMATCH`, QM(a), Uj(i, e), Du(e && !Z), jj?.showResult(Z ? null : Y), TA(`result`);
+    l(`#result-sub`).textContent = `${(e ? u : d) ?? fighterProfiles[t.winner].name} WINS! ` + (e ? `${fighterProfiles[Y].name} rules the Sansad!` : `Better luck next election, ${u ?? fighterProfiles[Y].name}.`), Jj(u, d), l(`#select-btn`).textContent = a ? `MAIN MENU` : Z ? `LEAVE ROOM` : `CHARACTER SELECT`, l(`#rematch-btn`).textContent = a ? `⚔️ NEXT MATCH` : Z ? `REMATCH (LOBBY)` : r && !e ? `↻ BACK TO ROUND 1` : `REMATCH`, QM(a), Uj(i, e), chapterRun && paintChapterResult(e), Du(e && !Z), jj?.showResult(Z ? null : Y), TA(`result`);
   };
 }
 function Uj(e, t) {
@@ -778,7 +783,7 @@ q(`#plate-p1`).addEventListener(`click`, () => {
   });
 }), document.querySelectorAll(`[data-stage]`).forEach(e => {
   e.addEventListener(`click`, () => {
-    Z?.role === `guest` || Q || (J.uiSelect(), Z && jM(), WA());
+    Z || Q || (pickStage(e.dataset.stage), J.uiSelect(), WA());
   });
 }), document.querySelector(`#fight-btn`).addEventListener(`click`, ij), document.querySelector(`#cine-skip`).addEventListener(`click`, () => X?.skipCinema());
 for (let e of [`#budget-meter`, `#touch-budget`]) document.querySelector(e).addEventListener(`click`, e => {
@@ -1090,13 +1095,19 @@ window.addEventListener(`pagehide`, e => {
   })), Q && !e.persisted && _N(), Z && (e.persisted ? Z.setAway(!0) : Z.leave());
 }), gk.onKey = e => {
   if (qs() || dT()) return;
+  if (chaptersOpen()) {
+    e === `Escape` && (J.uiBack(), hideChapters());
+    return;
+  }
+  // Enter on this button opens it; it must not also start a quick match.
+  if (e === `Enter` && Rk === `select` && document.activeElement?.id === `chapters-btn`) return;
   e === `KeyN` && (J.toggleMute(), sM()), e === `KeyM` && uM(), e === `KeyB` && X?.callBudget();
   let t = !!document.querySelector(`.support-overlay`) || !!document.activeElement?.closest(`#title-signin, #account-btn`);
   if (Rk === `title` && FN && !t && (e === `Enter` || e === `Space`)) J.unlock(), J.uiConfirm(), J.setTrack(`background`), TA(`select`), WA();else if (Rk === `ranked` && e === `Escape`) q(`#rk-back`).click();else if (Rk === `select` && Z) (e === `ArrowLeft` || e === `KeyA`) && FA(NA(Y, -1, $.friendPick)), (e === `ArrowRight` || e === `KeyD`) && FA(NA(Y, 1, $.friendPick)), WA(), e === `Enter` && ij(), e === `Escape` && HM();else if (Rk === `select` && !QA.classList.contains(`hidden`)) (e === `Escape` || e === `Enter`) && $A(!1);else if (Rk === `select`) {
     let t = `${Y}|${zk}|${Bk}|${Vk}`,
       n = r,
       i = MA();
-    (e === `ArrowLeft` || e === `KeyA`) && FA(NA(Y, -1, null, n)), (e === `ArrowRight` || e === `KeyD`) && FA(NA(Y, 1, null, n)), (e === `ArrowUp` || e === `KeyW`) && (zk = NA(zk, -1, Y, i)), (e === `ArrowDown` || e === `KeyS`) && (zk = NA(zk, 1, Y, i)), e === `Digit1` && (Bk = `easy`), e === `Digit2` && (Bk = `normal`), e === `Digit3` && (Bk = `hard`), `${Y}|${zk}|${Bk}|${Vk}` !== t && J.uiSelect(), WA(), e === `Enter` && ij();
+    (e === `ArrowLeft` || e === `KeyA`) && FA(NA(Y, -1, null, n)), (e === `ArrowRight` || e === `KeyD`) && FA(NA(Y, 1, null, n)), (e === `ArrowUp` || e === `KeyW`) && (zk = NA(zk, -1, Y, i)), (e === `ArrowDown` || e === `KeyS`) && (zk = NA(zk, 1, Y, i)), e === `Digit1` && (Bk = `easy`), e === `Digit2` && (Bk = `normal`), e === `Digit3` && (Bk = `hard`), e === `KeyT` && pickStage(LOCAL_STAGES[(LOCAL_STAGES.indexOf(Vk) + 1) % LOCAL_STAGES.length]), `${Y}|${zk}|${Bk}|${Vk}` !== t && J.uiSelect(), WA(), e === `Enter` && ij();
   } else Rk === `result` ? (e === `Enter` && (Z ? LM() : ij()), e === `Escape` && Zj()) : Rk === `battle` && e === `Escape` && (rM.inCutscene ? rM.skip() : Xj());
 };
 var bM = q(`#net-badge`),
@@ -1119,7 +1130,7 @@ var TM = {
     onStart: e => {
       if (!Z || Z.role !== `guest`) return;
       let t = Array.isArray(e.styles) ? e.styles : [];
-      OM.start = [typeof t[0] == `string` ? t[0] : null, typeof t[1] == `string` ? t[1] : null], Y = e.guest, $.friendPick = e.host, fk.setStage(Vk), bj.friendLoaded = !1, Vj();
+      OM.start = [typeof t[0] == `string` ? t[0] : null, typeof t[1] == `string` ? t[1] : null], Y = e.guest, $.friendPick = e.host, fk.setStage(activeStage()), bj.friendLoaded = !1, Vj();
     },
     onLoaded: () => {
       bj.friendLoaded = !0, Aj();
@@ -1177,7 +1188,7 @@ function jM() {
     t: `lobby`,
     pick: Y,
     ready: $.ready,
-    stage: Z.role === `host` ? Vk : void 0,
+    stage: Z.role === `host` ? activeStage() : void 0,
     ...Ed(),
     ...(Q ? {
       mm: Q.match.id
@@ -1259,7 +1270,7 @@ function IM() {
       t: `start`,
       host: Y,
       guest: $.friendPick,
-      stage: Vk,
+      stage: activeStage(),
       styles: OM.start
     }), Bj();
   }

@@ -18,11 +18,7 @@ function integrateFightBody(f, dt, limit) {
     const gravity = 24;
     f.y += (f.vy - gravity * dt * .5) * dt;
     f.vy -= gravity * dt;
-    // While rebounding, the body slides and wakes up exactly as if it had stayed down.
-    if (f.rebound) {
-      f.vx *= f.state === "ko" ? .85 : .8;
-      f.downFrames++;
-    } else if (falling) f.vx *= .996;
+    if (falling) f.vx *= .996;
   }
   const previous = f.x;
   f.x = Math.max(-limit, Math.min(limit, previous + f.vx * dt));
@@ -32,16 +28,8 @@ function integrateFightBody(f, dt, limit) {
     f.vx = falling && f.y > .06 && Math.abs(f.vx) > 1.2 ? -f.vx * .24 : 0;
   }
   if (airborne && f.y <= 0 && f.vy <= 0) {
+    if (falling) f.vx *= Math.max(.48, .88 + f.vy * .045);
     f.y = 0;
-    if (falling && !f.rebound) {
-      f.vx *= Math.max(.48, .88 + f.vy * .045);
-      if (f.vy < -3) {
-        f.rebound = true;
-        f.vy = Math.min(2.2, -f.vy * .34);
-        return;
-      }
-    }
-    f.rebound = false;
     f.vy = 0;
     f.onLand();
   }

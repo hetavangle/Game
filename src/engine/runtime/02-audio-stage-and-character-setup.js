@@ -2442,6 +2442,18 @@ var ro = class {
         "colors": [16166278, 16768949, 7552595]
       }
     },
+    siddhant: {
+      id:"siddhant", name:"Siddhant", fullName:"Siddhant", party:"Team Builder Club", accent:"#4c8bf5",
+      look:{...io,scale:1,glasses:false,beardStyle:"none",hair:2368291,top:9417414,pants:2434341,shoes:15263971},
+      modelHeight:1,headScale:1,walkFwd:2.26,walkBack:1.78,jumpV:7.60,jumpVx:2.52,damageMul:1,fightClips:true,
+      moveNames:{jab:"MIC CHECK!",cross:"NEXT SLIDE!",kick:"LANYARD SWING!",uppercut:"SHIP IT!",special1:"LIVE CODING!",special2:"LIGHTNING TALK!"},
+      superName:"DEMO DAY KEYNOTE",
+      superDesc:"Siddhant frames the rival in GDG code brackets, stacks three demo cards overhead and fires a Claude Builder beam.",
+      introLine:"Welcome, builders. Badges on?",
+      winLine:"Slides are in the group. Go build something.",
+      facePhoto:"faces/siddhant.webp?v=siddhant-portrait-v1",
+      dance:{label:"DEMO DAY DONE!",colors:[0x4285f4,0xfbbc04,0xd97757]}
+    },
     shaurya: {
       id:"shaurya", name:"Shaurya", fullName:"Shaurya", party:"Team Terminal", accent:"#e0a971",
       look:{...io,scale:1,glasses:false,beardStyle:"none",hair:2169377,top:3300048,pants:2437160,shoes:14671091},

@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {attackDuration} from '../src/engine/rules/attack-rules.js';
 import {LOCAL_FIGHTERS} from '../src/engine/rules/local-lineup.js';
-import {loadEngine} from './headless-engine.mjs';
-import {N as Group, xt as Vec} from '../public/assets/three-JO4bes34.js';
+import {N as Group, W as Mesh, xt as Vec, G as Basic, g as Geometry, h as Attribute} from '../public/assets/three-JO4bes34.js';
 
 function runtime(name) {
   return readFileSync(new URL('../src/engine/runtime/' + name, import.meta.url), 'utf8');
 }
-const motion = loadEngine(['trackSpecial','disposeSpecialTrails','skillColors','skillSpring','skillSettle','skillBallistic','skillRicochet']);
+const motion = new Function('x', 'C', 'O', 'h', 'we', 'Ee', 'st', 'L',
+  runtime('skill-motion.js') + '\nreturn {trackSpecial,disposeSpecialTrails,skillColors,skillSpring,skillSettle,skillBallistic,skillRicochet}'
+)(Group, Mesh, Vec, Basic, Geometry, Attribute, 1/60, v=>Math.min(1,Math.max(0,v)));
 
 test('ballistic, spring, and ricochet physics helpers hit exact endpoints and bounce above the floor', () => {
   assert.equal(motion.skillSpring(0), 0);

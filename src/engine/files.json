@@ -36,7 +36,6 @@
     "runtime/14-combat-loop-and-cpu.js",
     "runtime/15-unlock-and-story.js",
     "runtime/16-input-and-match-ui.js",
-    "runtime/campus-story.js",
     "runtime/17-results-and-frame-loop.js"
   ],
   "chunks": {
@@ -49,7 +48,7 @@
     "chunks/kit.js": "kit-BDmneEvG.js",
     "chunks/naamBadlo.js": "naamBadlo-7yY1XCkq.js",
     "chunks/rideRocket.js": "rideRocket-DQsh5TfF.js",
-    "chunks/rooms.js": "rooms-gTsKdpkn.js",
+    "chunks/rooms.js": "rooms-peerjs-v1.js",
     "chunks/royalSalute.js": "royalSalute-BrZ1CS2A.js",
     "chunks/safeDeposit.js": "safeDeposit-D1slaO21.js",
     "chunks/samosa.js": "samosa-C0sI-McJ.js",
@@ -61,7 +60,6 @@
     "chunks/vesuvio.js": "vesuvio-Ci-_uBA-.js",
     "chunks/visaRejected.js": "visaRejected-BMRSNSvq.js",
     "rules/attack-rules.js": "attack-rules.js",
-    "rules/campus-chapters.js": "campus-chapters.js",
     "rules/hud-writes.js": "hud-writes.js",
     "rules/local-lineup.js": "local-lineup.js"
   },

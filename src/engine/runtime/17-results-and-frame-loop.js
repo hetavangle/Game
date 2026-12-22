@@ -243,7 +243,9 @@ function vN(e, t, n, r) {
 function bN(e) {
   return `${location.origin}${location.pathname}?room=${e}${n.forceRelay ? `&relay=1` : ``}`;
 }
-q(`#on-host`).addEventListener(`click`, () => void zM()), q(`#on-join-form`).addEventListener(`submit`, e => {
+q(`#online-btn`).addEventListener(`click`, e => {
+  e.stopPropagation(), J.unlock(), J.uiConfirm(), J.setTrack(`background`), N && !jt() && Pt(), CM(`on-home`);
+}), q(`#on-host`).addEventListener(`click`, () => void zM()), q(`#on-join-form`).addEventListener(`submit`, e => {
   e.preventDefault(), q(`#on-code`).blur(), VM(q(`#on-code`).value);
 }), q(`#on-back`).addEventListener(`click`, () => {
   J.uiBack();
@@ -444,7 +446,7 @@ for (let e of [`pointerdown`, `keydown`, `touchstart`, `wheel`]) window.addEvent
   passive: !0
 });
 var qN = 1e4,
-  JN = `#legal, .support-overlay, .cs-help:not(.hidden), .chapters:not(.hidden), .st-modal, .st-banner`,
+  JN = `#legal, .support-overlay, .cs-help:not(.hidden), .st-modal, .st-banner`,
   YN = !1,
   XN = 0;
 function ZN(e, t) {

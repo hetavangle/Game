@@ -5,7 +5,6 @@ import { DeviceControls } from "./ui/DeviceControls.jsx";
 import { OpeningScreens } from "./ui/OpeningScreens.jsx";
 import { OnlineLobby } from "./ui/OnlineLobby.jsx";
 import { CharacterSelect } from "./ui/CharacterSelect.jsx";
-import { ChapterSelect } from "./ui/ChapterSelect.jsx";
 import { ConnectionStatus } from "./ui/ConnectionStatus.jsx";
 import { PauseAndResults } from "./ui/PauseAndResults.jsx";
 import { LegalNotice } from "./ui/LegalNotice.jsx";
@@ -23,7 +22,6 @@ export function GameShell() {
       <CharacterSelect />
       <ConnectionStatus />
       <PauseAndResults />
-      <ChapterSelect />
       <LegalNotice />
     </>
   );

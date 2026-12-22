@@ -1,4 +1,5 @@
 import { r as e, t } from "./types-BcWGTVRW.js";
+
 (function () {
   let e = document.createElement(`link`).relList;
   if (e && e.supports && e.supports(`modulepreload`)) return;
@@ -20,6 +21,7 @@ import { r as e, t } from "./types-BcWGTVRW.js";
     fetch(e.href, n);
   }
 })();
+
 var n = (() => {
     let e = typeof location > `u` ? null : new URLSearchParams(location.search).get(`cine`);
     return e === `0` || e === `1` ? e === `1` : !0;
@@ -49,637 +51,905 @@ var n = (() => {
     queen_elizabeth: !1
   },
   o = t.filter(e => a[e]),
-  s = [`amitabh`, `samay`].filter(e => a[e]),
-  c = class extends Error {},
-  l = 4404,
-  u = 4403,
-  d = 4400,
-  f = 8e3,
-  p = 12e3,
-  m = `The room expired. Host a new one.`;
-function h(e = ``) {
-  return `${location.protocol === `https:` ? `wss` : `ws`}://${location.host}/api/room/ws${e}`;
+  s = [`amitabh`, `samay`].filter(e => a[e]);
+
+const ROOM_ALPHABET = `ABCDEFGHJKMNPQRSTUVWXYZ23456789`;
+const PEERJS_HOST = `0.peerjs.com`;
+const PEERJS_KEY = `peerjs`;
+const PEERJS_VERSION = `1.5.5`;
+const PEERJS_PREFIX = `pcce-sd`;
+const OPEN_TIMEOUT_MS = 8000;
+const OFFER_WAIT_MS = 12000;
+const ICE_GATHER_MS = 2500;
+const DATA_OPEN_TIMEOUT_MS = 25000;
+const HEARTBEAT_MS = 15000;
+const RESTART_INTERVAL_MS = 1200;
+const RESTART_WAIT_MS = 10000;
+const A = 4000;
+const j = 8;
+
+const DEFAULT_ICE = {
+  iceServers: [
+    { urls: `stun:stun.l.google.com:19302` },
+    { urls: `stun:stun1.l.google.com:19302` },
+    { urls: `stun:stun.cloudflare.com:3478` }
+  ],
+  relay: !1
+};
+
+var y = class extends Error {
+  constructor(t, n) {
+    super(n), e(this, `status`, void 0), this.status = t;
+  }
+};
+
+var O = {
+  forceRelay: !1
+};
+
+const T = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+function randomToken(len, alphabet = `abcdefghijklmnopqrstuvwxyz0123456789`) {
+  const bytes = new Uint8Array(len);
+  if (typeof crypto < `u` && typeof crypto.getRandomValues == `function`) {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let idx = 0; idx < len; idx++) bytes[idx] = Math.floor(Math.random() * 256);
+  }
+  let out = ``;
+  for (let idx = 0; idx < len; idx++) out += alphabet[bytes[idx] % alphabet.length];
+  return out;
 }
-function g(e) {
-  if (typeof e != `string`) return null;
+
+function makeRoomCode() {
+  return randomToken(4, ROOM_ALPHABET);
+}
+
+function roomPeerId(code) {
+  return `${PEERJS_PREFIX}-r-${code}`;
+}
+
+function restartPeerId(sid, role, seq) {
+  return `${PEERJS_PREFIX}-s-${sid}-${role === `host` ? `h` : `g`}-${seq}`;
+}
+
+function peerWsUrl(id) {
+  const token = randomToken(16);
+  return `wss://${PEERJS_HOST}/peerjs?key=${encodeURIComponent(PEERJS_KEY)}&id=${encodeURIComponent(id)}&token=${encodeURIComponent(token)}&version=${PEERJS_VERSION}`;
+}
+
+function parseJson(raw) {
+  if (typeof raw != `string`) return null;
   try {
-    return JSON.parse(e);
+    return JSON.parse(raw);
   } catch {
     return null;
   }
 }
-var _ = e => new Promise(t => setTimeout(t, e)),
-  v = class t {
-    constructor(t, n, r, i) {
-      e(this, `ws`, void 0), e(this, `code`, void 0), e(this, `secret`, void 0), e(this, `ice`, void 0), e(this, `ended`, !1), e(this, `answer`, null), e(this, `failure`, null), e(this, `offer`, null), e(this, `ready`, !1), e(this, `waiters`, new Set()), e(this, `deadline`, Date.now() + 6e5), e(this, `reconnecting`, !1), e(this, `onVisible`, () => {
-        document.visibilityState === `visible` && this.poke(), document.visibilityState === `visible` && this.ws.readyState >= WebSocket.CLOSING && !this.ended && this.reconnect();
-      }), this.ws = t, this.code = n, this.secret = r, this.ice = i, this.attach(t), document.addEventListener(`visibilitychange`, this.onVisible);
-    }
-    static open(e) {
-      return new Promise((n, r) => {
-        let i;
-        try {
-          i = new WebSocket(h());
-        } catch {
-          r(new c(`WebSocket unavailable`));
-          return;
-        }
-        let a = (t, a) => {
-            if (clearTimeout(s), e?.removeEventListener(`abort`, o), i.onmessage = i.onerror = i.onclose = null, t) {
-              try {
-                i.close();
-              } catch {}
-              r(t);
-            } else n(a());
-          },
-          o = () => a(Error(`Cancelled`)),
-          s = setTimeout(() => a(new c(`Timed out`)), f);
-        e?.addEventListener(`abort`, o, {
-          once: !0
-        }), i.onerror = i.onclose = () => a(new c(`Could not open the room`)), i.onmessage = e => {
-          let n = g(e.data);
-          n?.t === `room` && a(null, () => new t(i, n.code, n.secret, n.ice ?? null));
-        };
-      });
-    }
-    async sendOffer(e) {
-      this.offer = e, this.trySend({
-        t: `offer`,
-        desc: e
-      });
-      let t = Date.now() + p;
-      for (; !this.ready;) {
-        if (this.check(), Date.now() > t) throw Error(`Network problem: check your internet connection and try again.`);
-        await this.nap(t - Date.now());
-      }
-    }
-    async waitAnswer() {
-      for (; !this.answer;) {
-        if (this.check(), Date.now() > this.deadline) throw Error(m);
-        await this.nap(this.deadline - Date.now());
-      }
-      return this.answer;
-    }
-    close() {
-      this.ended || (this.ended = !0, document.removeEventListener(`visibilitychange`, this.onVisible), this.ws.readyState === WebSocket.OPEN ? (this.ws.send(JSON.stringify({
-        t: `close`
-      })), this.ws.close(1e3)) : fetch(`/api/room/close?code=${encodeURIComponent(this.code)}&secret=${encodeURIComponent(this.secret)}`, {
-        method: `POST`,
-        keepalive: !0
-      }).catch(() => void 0), this.poke());
-    }
-    check() {
-      if (this.ended) throw Error(`Cancelled`);
-      if (this.failure) throw this.failure;
-    }
-    nap(e) {
-      return new Promise(t => {
-        let n = () => {
-            clearTimeout(r), this.waiters.delete(n), t();
-          },
-          r = setTimeout(n, Math.max(0, e));
-        this.waiters.add(n);
-      });
-    }
-    poke() {
-      for (let e of [...this.waiters]) e();
-    }
-    trySend(e) {
-      this.ws.readyState === WebSocket.OPEN && this.ws.send(JSON.stringify(e));
-    }
-    attach(e) {
-      e.onmessage = e => {
-        let t = g(e.data);
-        t && (t.t === `ready` ? this.ready = !0 : t.t === `resumed` ? t.ready ? this.ready = !0 : this.offer && this.trySend({
-          t: `offer`,
-          desc: this.offer
-        }) : t.t === `answer` && (this.answer = t.desc), this.poke());
-      }, e.onclose = t => {
-        this.ended || e !== this.ws || (t.code === l || t.code === u ? this.failure = Error(m) : t.code === d ? this.failure = Error(`The game server sent a bad answer. Try again.`) : this.reconnect(), this.poke());
-      };
-    }
-    async reconnect() {
-      if (this.reconnecting) return;
-      this.reconnecting = !0;
-      let e = 1e3;
-      try {
-        for (; !this.ended && !this.failure && Date.now() < this.deadline;) {
-          if (document.visibilityState === `hidden`) {
-            await this.nap(this.deadline - Date.now());
-            continue;
-          }
-          let t = new WebSocket(h(`?code=${encodeURIComponent(this.code)}&secret=${encodeURIComponent(this.secret)}`)),
-            n = await new Promise(e => {
-              t.onopen = () => e(!0), t.onerror = t.onclose = () => e(!1);
-            });
-          if (this.ended) {
-            t.close();
-            return;
-          }
-          if (n) {
-            this.ws = t, this.attach(t);
-            return;
-          }
-          await _(e), e = Math.min(e * 2, 5e3);
-        }
-      } finally {
-        this.reconnecting = !1;
-      }
-    }
-  },
-  y = class extends Error {
-    constructor(t, n) {
-      super(n), e(this, `status`, void 0), this.status = t;
-    }
-  };
-function b(e, t) {
-  let n = AbortSignal.timeout(t);
-  return e ? typeof AbortSignal.any == `function` ? AbortSignal.any([e, n]) : e : n;
-}
-async function x(e, t = {}) {
-  let n = t.retries ?? 2;
-  for (let r = 0;; r++) {
-    let i;
-    try {
-      i = await fetch(e, {
-        ...t,
-        signal: b(t.signal, t.timeoutMs ?? 12e3),
-        headers: {
-          "Content-Type": `application/json`,
-          ...(t.headers ?? {})
-        }
-      });
-    } catch (e) {
-      if (t.signal?.aborted) throw e;
-      if (r < n) {
-        await T(500 * (r + 1));
-        continue;
-      }
-      throw new y(0, `Network problem: check your internet connection and try again.`);
-    }
-    let a = await i.json().catch(() => null);
-    if (i.ok && a) return a;
-    if ((i.status === 503 || i.status === 502 || i.status === 504) && r < n) await T(400 * (r + 1));else throw i.status === 429 ? new y(429, `Too many tries, wait a few seconds`) : new y(i.status, a?.error ?? (i.ok ? `The game server sent a bad answer. Try again.` : `HTTP ${i.status}`));
+
+class PeerSignalError extends Error {
+  constructor(message, code) {
+    super(message);
+    this.code = code;
   }
 }
-var S = encodeURIComponent,
-  C = 25,
-  w = {
-    ice: () => x(`/api/ice`),
-    create: e => x(`/api/room`, {
-      method: `POST`,
-      body: JSON.stringify({
-        offer: e
-      })
-    }),
-    join: e => x(`/api/room?code=${S(e)}`),
-    answer: (e, t) => x(`/api/room?code=${S(e)}&action=answer`, {
-      method: `POST`,
-      body: JSON.stringify({
-        answer: t
-      })
-    }),
-    poll: (e, t, n) => x(`/api/room?code=${S(e)}&secret=${S(t)}&wait=${C}`, {
-      signal: n,
-      retries: 0,
-      timeoutMs: 35e3
-    }),
-    close: (e, t) => x(`/api/room?code=${S(e)}&secret=${S(t)}`, {
-      method: `DELETE`,
-      keepalive: !0
-    }).catch(() => void 0),
-    signalPost: (e, t, n, r, i) => x(`/api/room?action=signal&sid=${S(e)}&kind=${t}&n=${n}`, {
-      method: `POST`,
-      body: JSON.stringify({
-        desc: r
-      }),
-      signal: i
-    }),
-    signalGet: (e, t, n, r, i) => x(`/api/room?action=signal&sid=${S(e)}&kind=${t}&n=${n}&wait=${r}`, {
-      signal: i,
-      retries: 0,
-      timeoutMs: (r + 10) * 1e3
-    }),
-    liveJoin: e => x(`/api/room/join?code=${S(e)}`),
-    liveAnswer: (e, t) => x(`/api/room/answer?code=${S(e)}`, {
-      method: `POST`,
-      body: JSON.stringify({
-        answer: t
-      })
-    })
-  },
-  T = e => new Promise(t => setTimeout(t, e));
-function E(e, t, n = !1) {
-  return e.iceGatheringState === `complete` ? Promise.resolve() : new Promise(r => {
-    let i = 0,
-      a = () => {
-        e.removeEventListener(`icegatheringstatechange`, o), e.removeEventListener(`icecandidate`, d), clearTimeout(p), clearTimeout(i), clearTimeout(f), r();
+
+function openSignalSocket(id, signal, handlers = {}) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new PeerSignalError(`Cancelled`, `aborted`));
+      return;
+    }
+    let ws;
+    try {
+      ws = new WebSocket(peerWsUrl(id));
+    } catch {
+      reject(new y(0, `WebSocket is unavailable in this browser.`));
+      return;
+    }
+    let settled = !1;
+    let closed = !1;
+    let hb = 0;
+    const stopHb = () => {
+      if (hb) {
+        clearInterval(hb);
+        hb = 0;
+      }
+    };
+    const close = () => {
+      if (closed) return;
+      closed = !0;
+      stopHb();
+      signal?.removeEventListener(`abort`, onAbort);
+      try {
+        if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) ws.close(1000);
+      } catch {}
+    };
+    const onAbort = () => {
+      close();
+      if (!settled) {
+        settled = !0;
+        clearTimeout(timer);
+        reject(new PeerSignalError(`Cancelled`, `aborted`));
+      }
+    };
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = !0;
+      close();
+      reject(new y(0, `Could not reach the online room service (${PEERJS_HOST}). Check your internet connection and try again.`));
+    }, OPEN_TIMEOUT_MS);
+    signal?.addEventListener(`abort`, onAbort, { once: !0 });
+    const client = {
+      id,
+      get closed() {
+        return closed;
       },
-      o = () => {
-        e.iceGatheringState === `complete` && a();
+      send(msg) {
+        if (!closed && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
       },
-      s = performance.now(),
-      c = !1,
-      l = !1,
-      u = () => {
-        i || (n ? c && (l || performance.now() - s > 1200) : l) && (i = window.setTimeout(a, 250));
+      sendOffer(dst, payload) {
+        client.send({ type: `OFFER`, dst, payload });
       },
-      d = e => {
-        e.candidate?.type === `relay` && (c = !0), e.candidate?.type === `srflx` && (l = !0), u();
+      sendAnswer(dst, payload) {
+        client.send({ type: `ANSWER`, dst, payload });
       },
-      f = setTimeout(u, 1250),
-      p = setTimeout(a, t);
-    e.addEventListener(`icegatheringstatechange`, o), e.addEventListener(`icecandidate`, d);
+      close
+    };
+    ws.onmessage = ev => {
+      const msg = parseJson(ev.data);
+      if (!msg || typeof msg != `object`) return;
+      if (!settled) {
+        if (msg.type === `OPEN`) {
+          settled = !0;
+          clearTimeout(timer);
+          hb = window.setInterval(() => client.send({ type: `HEARTBEAT` }), HEARTBEAT_MS);
+          resolve(client);
+          return;
+        }
+        if (msg.type === `ID-TAKEN`) {
+          settled = !0;
+          clearTimeout(timer);
+          close();
+          reject(new PeerSignalError(`Room code is already in use.`, `id-taken`));
+          return;
+        }
+        if (msg.type === `ERROR`) {
+          settled = !0;
+          clearTimeout(timer);
+          close();
+          reject(new y(502, msg.payload?.msg || `Online room service returned an error.`));
+          return;
+        }
+      }
+      if (msg.type === `HEARTBEAT`) return;
+      handlers.onMessage?.(msg);
+    };
+    ws.onerror = () => {
+      if (!settled) {
+        settled = !0;
+        clearTimeout(timer);
+        close();
+        reject(new y(0, `Could not reach the online room service (${PEERJS_HOST}). Check your internet connection and try again.`));
+      }
+    };
+    ws.onclose = () => {
+      const wasClosed = closed;
+      closed = !0;
+      stopHb();
+      signal?.removeEventListener(`abort`, onAbort);
+      if (!settled) {
+        settled = !0;
+        clearTimeout(timer);
+        reject(new y(0, `Could not connect to the online room service. Try again.`));
+        return;
+      }
+      if (!wasClosed) handlers.onClose?.();
+    };
   });
 }
-function D(e) {
-  if (!e) throw Error(`No local description`);
-  return {
-    type: e.type,
-    sdp: e.sdp
-  };
-}
-var O = {
-  forceRelay: !1
-};
-function k(e) {
-  return {
-    iceServers: e.iceServers,
-    iceTransportPolicy: O.forceRelay && e.relay ? `relay` : `all`
-  };
-}
-var A = 4e3,
-  j = 8,
-  M = class t {
-    constructor(t, n, r) {
-      e(this, `role`, void 0), e(this, `pc`, void 0), e(this, `h`, void 0), e(this, `ctrl`, void 0), e(this, `input`, void 0), e(this, `rtts`, []), e(this, `offsets`, []), e(this, `pingSeq`, 0), e(this, `pending`, new Map()), e(this, `fastRtts`, []), e(this, `fastPending`, new Map()), e(this, `fastHeard`, 0), e(this, `pingTimer`, 0), e(this, `lastHeard`, performance.now()), e(this, `closed`, !1), e(this, `abort`, new AbortController()), e(this, `sid`, null), e(this, `restartN`, 0), e(this, `recovering`, !1), e(this, `recoverTimer`, 0), e(this, `quietOk`, !1), e(this, `reconnects`, 0), e(this, `hasTurn`, !1), this.role = t, this.pc = n, this.h = r, this.ctrl = n.createDataChannel(`ctrl`, {
-        negotiated: !0,
-        id: 0,
-        ordered: !0
-      }), this.input = n.createDataChannel(`input`, {
-        negotiated: !0,
-        id: 1,
-        ordered: !1,
-        maxRetransmits: 0
-      }), this.input.binaryType = `arraybuffer`, this.ctrl.onmessage = e => this.onCtrlMessage(e.data), this.input.onmessage = e => {
-        this.lastHeard = performance.now();
-        let t = e.data;
-        typeof t == `string` && t.startsWith(`{"t":"f`) ? this.onFastPing(t) : this.h.onInput?.(t);
-      }, n.onconnectionstatechange = () => {
-        this.h.log?.(`connection: ${n.connectionState}`), this.h.onState?.(n.connectionState);
-      }, n.oniceconnectionstatechange = () => {
-        this.h.log?.(`ice: ${n.iceConnectionState}`), this.onIceState();
-      };
-    }
-    static async host(e, n) {
-      try {
-        return await t.hostLive(e, n);
-      } catch (t) {
-        if (!(t instanceof c)) throw t;
-        e.log?.(`live room unavailable (${t.message}), using /api/room`);
-      }
-      let r = await w.ice();
-      e.log?.(`ICE servers: ${r.iceServers.length} (${r.relay ? `with TURN relay` : `STUN only, no relay`})${O.forceRelay ? ` · FORCE RELAY` : ``}`);
-      let i = new RTCPeerConnection(k(r)),
-        a = new t(`host`, i, e);
-      a.hasTurn = r.relay;
-      let o, s;
-      try {
-        await i.setLocalDescription(await i.createOffer()), await E(i, 3e3, r.relay), e.log?.(`offer ready (${P(i.localDescription?.sdp)})`), {
-          code: o,
-          secret: s
-        } = await w.create(D(i.localDescription));
-      } catch (e) {
-        throw a.close(), e;
-      }
-      a.sid = s, e.log?.(`room ${o} created`);
-      let l = new AbortController(),
-        u = () => {
-          l.abort(), w.close(o, s), a.close();
+
+function E(pc, timeoutMs, waitRelay = !1) {
+  return pc.iceGatheringState === `complete`
+    ? Promise.resolve()
+    : new Promise(resolve => {
+        let grace = 0;
+        const finish = () => {
+          pc.removeEventListener(`icegatheringstatechange`, onState);
+          pc.removeEventListener(`icecandidate`, onCand);
+          clearTimeout(maxTimer);
+          clearTimeout(grace);
+          clearTimeout(softTimer);
+          resolve();
         };
-      n?.addEventListener(`abort`, u, {
-        once: !0
-      });
-      let d = (async () => {
-        let t = Date.now() + 6e5,
-          r = null,
-          c = 1e3;
-        for (; !r;) {
-          if (n?.aborted || a.closed) throw Error(`Cancelled`);
-          if (Date.now() > t) throw Error(`The room expired. Host a new one.`);
-          try {
-            r = (await w.poll(o, s, l.signal)).answer, c = 1e3;
-          } catch (e) {
-            if (n?.aborted || a.closed) throw Error(`Cancelled`);
-            if (e instanceof y && (e.status === 404 || e.status === 403)) throw Error(`The room expired. Host a new one.`);
-            await T(c), c = Math.min(c * 2, 5e3);
+        const onState = () => {
+          if (pc.iceGatheringState === `complete`) finish();
+        };
+        const started = performance.now();
+        let hasRelay = !1;
+        let hasSrflx = !1;
+        const maybeDone = () => {
+          if (grace) return;
+          if (waitRelay ? hasRelay && (hasSrflx || performance.now() - started > 1200) : hasSrflx) {
+            grace = window.setTimeout(finish, 250);
           }
-        }
-        e.log?.(`guest answered (${P(r.sdp)})`), await i.setRemoteDescription(r), await a.waitOpen(3e4), a.send({
-          t: `sid`,
-          sid: s
-        }), n?.removeEventListener(`abort`, u), w.close(o, s);
-      })();
-      return d.catch(() => {
-        w.close(o, s), a.close();
-      }), {
-        peer: a,
-        code: o,
-        connected: d
-      };
-    }
-    static async hostLive(e, n) {
-      let r = await v.open(n),
-        i,
-        a;
-      try {
-        let n = r.ice ?? (await w.ice());
-        e.log?.(`ICE servers: ${n.iceServers.length} (${n.relay ? `with TURN relay` : `STUN only, no relay`})${O.forceRelay ? ` · FORCE RELAY` : ``}`), a = new RTCPeerConnection(k(n)), i = new t(`host`, a, e), i.hasTurn = n.relay;
-        try {
-          await a.setLocalDescription(await a.createOffer()), await E(a, 3e3, n.relay), e.log?.(`offer ready (${P(a.localDescription?.sdp)})`), await r.sendOffer(D(a.localDescription));
-        } catch (e) {
-          throw i.close(), e;
-        }
-      } catch (e) {
-        throw r.close(), e;
-      }
-      let {
-        code: o,
-        secret: s
-      } = r;
-      i.sid = s, e.log?.(`room ${o} created (live)`);
-      let c = () => {
-        r.close(), i.close();
-      };
-      n?.addEventListener(`abort`, c, {
-        once: !0
+        };
+        const onCand = ev => {
+          if (ev.candidate?.type === `relay`) hasRelay = !0;
+          if (ev.candidate?.type === `srflx`) hasSrflx = !0;
+          maybeDone();
+        };
+        const softTimer = setTimeout(maybeDone, 1250);
+        const maxTimer = setTimeout(finish, timeoutMs);
+        pc.addEventListener(`icegatheringstatechange`, onState);
+        pc.addEventListener(`icecandidate`, onCand);
       });
-      let l = (async () => {
-        let t = await r.waitAnswer();
-        e.log?.(`guest answered (${P(t.sdp)})`), await a.setRemoteDescription(t), await i.waitOpen(3e4), i.send({
-          t: `sid`,
-          sid: s
-        }), n?.removeEventListener(`abort`, c), r.close();
-      })();
-      return l.catch(() => {
-        r.close(), i.close();
-      }), {
-        peer: i,
-        code: o,
-        connected: l
-      };
-    }
-    static async join(e, n) {
-      let r = !0,
-        i = r ? await w.liveJoin(e).catch(t => {
-          if (!(t instanceof y) || t.status !== 404) throw t;
-          return r = !1, w.join(e);
-        }) : await w.join(e),
-        a = i.ice ?? (await w.ice());
-      n.log?.(`ICE servers: ${a.iceServers.length} (${a.relay ? `with TURN relay` : `STUN only, no relay`})${O.forceRelay ? ` · FORCE RELAY` : ``}`), n.log?.(`got host offer (${P(i.offer.sdp)})`);
-      let o = new RTCPeerConnection(k(a)),
-        s = new t(`guest`, o, n);
-      s.hasTurn = a.relay;
-      try {
-        await o.setRemoteDescription(i.offer), await o.setLocalDescription(await o.createAnswer()), await E(o, 3e3, a.relay), await (r ? w.liveAnswer : w.answer)(e, D(o.localDescription)), n.log?.(`answer sent (${P(o.localDescription?.sdp)})`), await s.waitOpen(45e3);
-      } catch (e) {
-        throw s.close(), e;
-      }
-      return s;
-    }
-    waitOpen(e) {
-      return new Promise((t, n) => {
-        let r = e => {
-            clearTimeout(i), this.ctrl.removeEventListener(`open`, a), this.input.removeEventListener(`open`, a), this.pc.removeEventListener(`connectionstatechange`, o), e ? n(e) : t();
-          },
-          i = setTimeout(() => r(Error(`Could not connect (a relay/TURN server may be needed on this network)`)), e),
-          a = () => {
-            this.ctrl.readyState === `open` && this.input.readyState === `open` && (this.startPings(), r());
-          },
-          o = () => {
-            this.pc.connectionState === `failed` ? r(Error(`Connection failed (a relay/TURN server may be needed on this network)`)) : this.closed && r(Error(`Cancelled`));
-          };
-        this.ctrl.addEventListener(`open`, a), this.input.addEventListener(`open`, a), this.pc.addEventListener(`connectionstatechange`, o), a();
-      });
-    }
-    send(e) {
-      this.ctrl.readyState === `open` && this.ctrl.send(JSON.stringify(e));
-    }
-    sendInput(e) {
-      this.input.readyState !== `open` || this.input.bufferedAmount >= 16384 || this.input.send(e);
-    }
-    onCtrlMessage(e) {
-      this.lastHeard = performance.now();
-      let t;
-      try {
-        t = JSON.parse(e);
-      } catch {
-        return;
-      }
-      if (t.t === `ping`) this.send({
-        t: `pong`,
-        id: t.id,
-        sent: t.sent,
-        at: performance.now()
-      });else if (t.t === `pong`) {
-        let e = this.pending.get(t.id);
-        if (e === void 0) return;
-        this.pending.delete(t.id);
-        let n = performance.now() - e;
-        N(this.rtts, n, 40), N(this.offsets, t.at - (e + n / 2), 40);
-      } else t.t === `sid` ? this.role === `guest` && typeof t.sid == `string` && (this.sid = t.sid) : this.h.onCtrl?.(t);
-    }
-    onFastPing(e) {
-      let t;
-      try {
-        t = JSON.parse(e);
-      } catch {
-        return;
-      }
-      if (typeof t.id == `number`) {
-        if (t.t === `fp`) this.input.readyState === `open` && this.input.bufferedAmount < 16384 && this.input.send(`{"t":"fq","id":${t.id}}`);else if (t.t === `fq`) {
-          let e = this.fastPending.get(t.id);
-          if (e === void 0) return;
-          this.fastPending.delete(t.id), this.fastHeard = performance.now(), N(this.fastRtts, this.fastHeard - e, 40);
-        }
-      }
-    }
-    startPings() {
-      if (this.pingTimer) return;
-      this.lastHeard = performance.now();
-      let e = () => {
-        let e = ++this.pingSeq;
-        this.pending.set(e, performance.now()), this.pending.size > 50 && this.pending.delete(this.pending.keys().next().value), this.send({
-          t: `ping`,
-          id: e
-        }), this.input.readyState === `open` && this.input.bufferedAmount < 16384 && (this.fastPending.set(e, performance.now()), this.fastPending.size > 50 && this.fastPending.delete(this.fastPending.keys().next().value), this.input.send(`{"t":"fp","id":${e}}`)), !this.quietOk && performance.now() - this.lastHeard > A && this.scheduleRecover(0);
-      };
-      e(), this.pingTimer = window.setInterval(e, 500);
-    }
-    get canRecover() {
-      return !!this.sid && !this.closed;
-    }
-    linkUp() {
-      let e = this.pc.iceConnectionState;
-      return (e === `connected` || e === `completed`) && performance.now() - this.lastHeard < A;
-    }
-    onIceState() {
-      let e = this.pc.iceConnectionState;
-      e === `disconnected` ? this.scheduleRecover(2500) : e === `failed` && this.scheduleRecover(0);
-    }
-    scheduleRecover(e) {
-      !this.canRecover || this.recovering || this.recoverTimer || (this.recoverTimer = window.setTimeout(() => {
-        this.recoverTimer = 0, this.recover();
-      }, e));
-    }
-    async recover(e = !1) {
-      if (!this.recovering && this.canRecover && (e || !this.linkUp())) {
-        this.recovering = !0, this.h.log?.(`link down: trying to reconnect`);
-        try {
-          for (let t = 0; t < j && !this.closed && !((t > 0 || !e) && this.linkUp()); t++) {
-            try {
-              this.role === `host` ? await this.hostRestart() : await this.guestRestart();
-            } catch (e) {
-              if (this.closed) return;
-              this.h.log?.(`reconnect attempt failed: ${e instanceof Error ? e.message : e}`), await T(1e3);
-            }
-            if (await this.waitLink(6e3)) {
-              this.reconnects++, this.lastHeard = performance.now(), this.h.log?.(`reconnected`);
-              return;
-            }
-            e = !1;
-          }
-          !this.closed && !this.linkUp() && this.h.onLost?.();
-        } finally {
-          this.recovering = !1;
-        }
-      }
-    }
-    waitLink(e) {
-      return new Promise(t => {
-        let n = performance.now(),
-          r = () => {
-            let i = this.pc.iceConnectionState;
-            this.closed ? t(!1) : i === `connected` || i === `completed` ? t(!0) : performance.now() - n > e ? t(!1) : setTimeout(r, 100);
-          };
-        r();
-      });
-    }
-    async refreshIce() {
-      try {
-        this.pc.setConfiguration(k(await w.ice()));
-      } catch {}
-    }
-    async hostRestart() {
-      let e = this.sid,
-        t = ++this.restartN;
-      await this.refreshIce(), this.pc.signalingState !== `stable` && (await this.pc.setLocalDescription({
-        type: `rollback`
-      })), await this.pc.setLocalDescription(await this.pc.createOffer({
-        iceRestart: !0
-      })), await E(this.pc, 3e3, this.hasTurn), await w.signalPost(e, `offer`, t, D(this.pc.localDescription), this.abort.signal), this.h.log?.(`restart #${t}: offer sent`);
-      let {
-        desc: n
-      } = await w.signalGet(e, `answer`, t, 12, this.abort.signal);
-      if (!this.closed) {
-        if (n && this.pc.signalingState === `have-local-offer`) await this.pc.setRemoteDescription(n), this.h.log?.(`restart #${t}: answer applied`);else if (this.pc.signalingState === `have-local-offer`) throw await this.pc.setLocalDescription({
-          type: `rollback`
-        }), Error(`no answer`);
-      }
-    }
-    async guestRestart() {
-      let e = this.sid,
-        t = this.restartN + 1,
-        {
-          desc: n
-        } = await w.signalGet(e, `offer`, t, 15, this.abort.signal);
-      if (!n || this.closed) throw Error(`no offer`);
-      this.restartN = t, await this.refreshIce(), await this.pc.setRemoteDescription(n), await this.pc.setLocalDescription(await this.pc.createAnswer()), await E(this.pc, 3e3, this.hasTurn), await w.signalPost(e, `answer`, t, D(this.pc.localDescription), this.abort.signal), this.h.log?.(`restart #${t}: answer sent`);
-    }
-    forceRestart() {
-      return this.recover(!0);
-    }
-    latency() {
-      let e = this.rtts;
-      if (!e.length) return null;
-      let t = e.reduce((e, t) => e + t, 0) / e.length,
-        n = e => [...e].sort((e, t) => e - t)[Math.floor(e.length / 2)],
-        r = n(e),
-        i = this.fastRtts.length >= 2 && performance.now() - this.fastHeard < 4e3,
-        a = n((i ? this.fastRtts : e).slice(-6)),
-        o = 0;
-      for (let t = 1; t < e.length; t++) o += Math.abs(e[t] - e[t - 1]);
-      return {
-        last: e[e.length - 1],
-        avg: t,
-        median: r,
-        now: a,
-        via: i ? `fast` : `ctrl`,
-        min: Math.min(...e),
-        jitter: e.length > 1 ? o / (e.length - 1) : 0
-      };
-    }
-    peerToLocal(e) {
-      if (!this.offsets.length) return e;
-      let t = this.offsets.map((e, t) => [this.rtts[t] ?? 1 / 0, e]).sort((e, t) => e[0] - t[0]),
-        n = t.slice(0, Math.max(1, Math.ceil(t.length / 3))).map(e => e[1]).sort((e, t) => e - t);
-      return e - n[Math.floor(n.length / 2)];
-    }
-    async linkInfo() {
-      let e = await this.pc.getStats(),
-        t;
-      if (e.forEach(n => {
-        n.type === `transport` && n.selectedCandidatePairId && (t = e.get(n.selectedCandidatePairId));
-      }), t || e.forEach(e => {
-        let n = e;
-        !t && e.type === `candidate-pair` && n.state === `succeeded` && n.nominated && (t = n);
-      }), !t) return {
-        kind: `unknown`,
-        local: `?`,
-        remote: `?`,
-        protocol: `?`,
-        iceRtt: null,
-        relayProtocol: null
-      };
-      let n = e.get(t.localCandidateId),
-        r = e.get(t.remoteCandidateId),
-        i = n?.candidateType ?? `?`,
-        a = r?.candidateType ?? `?`;
-      return {
-        kind: i === `relay` || a === `relay` ? `relay` : i === `host` && a === `host` ? `lan` : `direct`,
-        local: i,
-        remote: a,
-        protocol: n?.protocol ?? `?`,
-        iceRtt: t.currentRoundTripTime === void 0 ? null : t.currentRoundTripTime * 1e3,
-        relayProtocol: n?.relayProtocol ?? null
-      };
-    }
-    close() {
-      if (!this.closed) {
-        this.closed = !0, clearInterval(this.pingTimer), clearTimeout(this.recoverTimer), this.abort.abort(), this.pending.clear(), this.ctrl.onmessage = null, this.input.onmessage = null, this.pc.onconnectionstatechange = null, this.pc.oniceconnectionstatechange = null;
-        try {
-          this.ctrl.close(), this.input.close(), this.pc.close();
-        } catch {}
-      }
-    }
-    get isClosed() {
-      return this.closed;
-    }
+}
+
+function D(desc) {
+  if (!desc) throw Error(`No local description`);
+  return { type: desc.type, sdp: desc.sdp };
+}
+
+function k(cfg) {
+  return {
+    iceServers: cfg.iceServers,
+    iceTransportPolicy: O.forceRelay && cfg.relay ? `relay` : `all`
   };
-function N(e, t, n) {
-  e.push(t), e.length > n && e.shift();
 }
-function P(e) {
-  if (!e) return `no candidates`;
-  let t = [...e.matchAll(/a=candidate:.* typ (\w+)/g)].map(e => e[1]),
-    n = e => t.filter(t => t === e).length;
-  return `${t.length} candidates: host ${n(`host`)}, srflx ${n(`srflx`)}, relay ${n(`relay`)}`;
+
+function P(sdp) {
+  if (!sdp) return `no candidates`;
+  const list = [...sdp.matchAll(/a=candidate:.* typ (\w+)/g)].map(m => m[1]);
+  const count = kind => list.filter(item => item === kind).length;
+  return `${list.length} candidates: host ${count(`host`)}, srflx ${count(`srflx`)}, relay ${count(`relay`)}`;
 }
-function F(e) {
-  if (!e) return null;
-  let t = e.toUpperCase().replace(/[^A-Z0-9]/g, ``);
-  if (t.length !== 4) return null;
-  for (let e of t) if (!`ABCDEFGHJKMNPQRSTUVWXYZ23456789`.includes(e)) return null;
-  return t;
+
+function N(arr, val, cap) {
+  arr.push(val);
+  if (arr.length > cap) arr.shift();
 }
+
+function F(raw) {
+  if (!raw) return null;
+  const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, ``);
+  if (code.length !== 4) return null;
+  for (const ch of code) if (!ROOM_ALPHABET.includes(ch)) return null;
+  return code;
+}
+
+function abortableError(signal) {
+  return signal?.aborted ? new PeerSignalError(`Cancelled`, `aborted`) : null;
+}
+
+function makeRoomClosedError(code) {
+  return new y(404, `Room ${code} not found or expired. Check the code and ask your friend to keep the room screen open.`);
+}
+
+async function claimHostSocket(signal, handlers) {
+  let lastErr;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const code = makeRoomCode();
+    try {
+      const sock = await openSignalSocket(roomPeerId(code), signal, handlers);
+      return { code, sock };
+    } catch (err) {
+      lastErr = err;
+      if (err instanceof PeerSignalError && err.code === `id-taken`) continue;
+      throw err;
+    }
+  }
+  throw lastErr ?? new y(503, `Could not allocate a room code. Try again.`);
+}
+
+var M = class t {
+  constructor(role, pc, h) {
+    e(this, `role`, void 0);
+    e(this, `pc`, void 0);
+    e(this, `h`, void 0);
+    e(this, `ctrl`, void 0);
+    e(this, `input`, void 0);
+    e(this, `rtts`, []);
+    e(this, `offsets`, []);
+    e(this, `pingSeq`, 0);
+    e(this, `pending`, new Map());
+    e(this, `fastRtts`, []);
+    e(this, `fastPending`, new Map());
+    e(this, `fastHeard`, 0);
+    e(this, `pingTimer`, 0);
+    e(this, `lastHeard`, performance.now());
+    e(this, `closed`, !1);
+    e(this, `abort`, new AbortController());
+    e(this, `sid`, null);
+    e(this, `restartN`, 0);
+    e(this, `recovering`, !1);
+    e(this, `recoverTimer`, 0);
+    e(this, `quietOk`, !1);
+    e(this, `reconnects`, 0);
+    e(this, `hasTurn`, !1);
+    this.role = role;
+    this.pc = pc;
+    this.h = h;
+    this.ctrl = pc.createDataChannel(`ctrl`, { negotiated: !0, id: 0, ordered: !0 });
+    this.input = pc.createDataChannel(`input`, { negotiated: !0, id: 1, ordered: !1, maxRetransmits: 0 });
+    this.input.binaryType = `arraybuffer`;
+    this.ctrl.onmessage = ev => this.onCtrlMessage(ev.data);
+    this.input.onmessage = ev => {
+      this.lastHeard = performance.now();
+      const data = ev.data;
+      if (typeof data == `string` && data.startsWith(`{"t":"f`)) this.onFastPing(data);
+      else this.h.onInput?.(data);
+    };
+    pc.onconnectionstatechange = () => {
+      this.h.log?.(`connection: ${pc.connectionState}`);
+      this.h.onState?.(pc.connectionState);
+    };
+    pc.oniceconnectionstatechange = () => {
+      this.h.log?.(`ice: ${pc.iceConnectionState}`);
+      this.onIceState();
+    };
+  }
+
+  static async host(handlers, signal) {
+    let activeSock = null;
+    let settled = !1;
+    let busy = !1;
+    let resolveConnected;
+    let rejectConnected;
+    const connected = new Promise((resolve, reject) => {
+      resolveConnected = resolve;
+      rejectConnected = reject;
+    });
+    const pc = new RTCPeerConnection(k(DEFAULT_ICE));
+    const peer = new t(`host`, pc, handlers);
+    const sid = randomToken(16);
+    peer.sid = sid;
+    peer.hasTurn = !1;
+
+    const cleanup = () => {
+      signal?.removeEventListener(`abort`, onAbort);
+      activeSock?.close();
+      activeSock = null;
+    };
+    const fail = err => {
+      if (settled) return;
+      settled = !0;
+      cleanup();
+      peer.close();
+      rejectConnected(err);
+    };
+    const onAbort = () => fail(Error(`Cancelled`));
+
+    const onMessage = async msg => {
+      if (settled || signal?.aborted || peer.closed) return;
+      if (msg.type === `OFFER` && msg.src && msg.payload?.metadata?.kind === `pcce-join` && msg.payload?.sdp) {
+        const connectionId = msg.payload.connectionId;
+        if (busy) {
+          activeSock?.sendAnswer(msg.src, {
+            connectionId,
+            type: `data`,
+            error: `This room is already full. Ask your friend for a new code.`
+          });
+          return;
+        }
+        busy = !0;
+        try {
+          handlers.log?.(`guest offer (${P(msg.payload.sdp.sdp)})`);
+          await pc.setRemoteDescription(msg.payload.sdp);
+          await pc.setLocalDescription(await pc.createAnswer());
+          await E(pc, ICE_GATHER_MS, !1);
+          if (settled || signal?.aborted || peer.closed) return;
+          handlers.log?.(`host answer ready (${P(pc.localDescription?.sdp)})`);
+          activeSock?.sendAnswer(msg.src, {
+            connectionId,
+            type: `data`,
+            sdp: D(pc.localDescription)
+          });
+          await peer.waitOpen(DATA_OPEN_TIMEOUT_MS);
+          if (settled || signal?.aborted || peer.closed) return;
+          peer.send({ t: `sid`, sid });
+          settled = !0;
+          cleanup();
+          resolveConnected(peer);
+        } catch (err) {
+          fail(err instanceof Error ? err : Error(String(err)));
+        }
+      }
+    };
+
+    const onClose = () => {
+      if (settled || signal?.aborted || peer.closed) return;
+      fail(new y(0, `Lost connection to the online room service. Create a new room and try again.`));
+    };
+
+    const { code, sock } = await claimHostSocket(signal, { onMessage, onClose }).catch(err => {
+      peer.close();
+      throw err;
+    });
+    activeSock = sock;
+    if (signal?.aborted) {
+      cleanup();
+      peer.close();
+      throw Error(`Cancelled`);
+    }
+    signal?.addEventListener(`abort`, onAbort, { once: !0 });
+    handlers.log?.(`room ${code} created (peerjs STUN only)`);
+    return { peer, code, connected };
+  }
+
+  static async join(code, handlers, signal) {
+    const guestId = `${PEERJS_PREFIX}-g-${randomToken(10)}`;
+    const hostId = roomPeerId(code);
+    const connectionId = `dc_${randomToken(10)}`;
+    let settled = !1;
+    let resolveAnswer;
+    let rejectAnswer;
+    const answerPromise = new Promise((resolve, reject) => {
+      resolveAnswer = resolve;
+      rejectAnswer = reject;
+    });
+    const onMessage = msg => {
+      if (settled) return;
+      if (msg.type === `EXPIRE` && msg.src === hostId) {
+        settled = !0;
+        rejectAnswer(makeRoomClosedError(code));
+        return;
+      }
+      if (msg.type === `ANSWER` && msg.src === hostId && msg.payload?.connectionId === connectionId) {
+        settled = !0;
+        if (msg.payload.error) {
+          rejectAnswer(new y(409, msg.payload.error));
+          return;
+        }
+        if (!msg.payload.sdp) {
+          rejectAnswer(new y(502, `The host sent an invalid answer. Try again.`));
+          return;
+        }
+        resolveAnswer(msg.payload.sdp);
+      }
+    };
+    const onClose = () => {
+      if (settled) return;
+      settled = !0;
+      rejectAnswer(new y(0, `Lost connection to the online room service. Try again.`));
+    };
+
+    const sock = await openSignalSocket(guestId, signal, { onMessage, onClose });
+    const pc = new RTCPeerConnection(k(DEFAULT_ICE));
+    const peer = new t(`guest`, pc, handlers);
+    peer.hasTurn = !1;
+    let answerTimer = 0;
+    const onAbort = () => {
+      if (!settled) {
+        settled = !0;
+        rejectAnswer(Error(`Cancelled`));
+      }
+      sock.close();
+      peer.close();
+    };
+    signal?.addEventListener(`abort`, onAbort, { once: !0 });
+    try {
+      const aborted = abortableError(signal);
+      if (aborted) throw aborted;
+      await pc.setLocalDescription(await pc.createOffer());
+      await E(pc, ICE_GATHER_MS, !1);
+      if (signal?.aborted) throw Error(`Cancelled`);
+      handlers.log?.(`guest offer ready (${P(pc.localDescription?.sdp)})`);
+      answerTimer = window.setTimeout(() => {
+        if (!settled) {
+          settled = !0;
+          rejectAnswer(makeRoomClosedError(code));
+        }
+      }, OFFER_WAIT_MS);
+      sock.sendOffer(hostId, {
+        connectionId,
+        type: `data`,
+        label: `pcce`,
+        reliable: !0,
+        serialization: `json`,
+        sdp: D(pc.localDescription),
+        metadata: { kind: `pcce-join`, v: 1 }
+      });
+      const answer = await answerPromise;
+      clearTimeout(answerTimer);
+      answerTimer = 0;
+      sock.close();
+      handlers.log?.(`got host answer (${P(answer.sdp)})`);
+      await pc.setRemoteDescription(answer);
+      await peer.waitOpen(DATA_OPEN_TIMEOUT_MS);
+      signal?.removeEventListener(`abort`, onAbort);
+      return peer;
+    } catch (err) {
+      clearTimeout(answerTimer);
+      signal?.removeEventListener(`abort`, onAbort);
+      sock.close();
+      peer.close();
+      throw err;
+    }
+  }
+
+  waitOpen(timeoutMs) {
+    return new Promise((resolve, reject) => {
+      const done = err => {
+        clearTimeout(timer);
+        this.ctrl.removeEventListener(`open`, onOpen);
+        this.input.removeEventListener(`open`, onOpen);
+        this.pc.removeEventListener(`connectionstatechange`, onConn);
+        if (err) reject(err);
+        else resolve();
+      };
+      const timer = setTimeout(() => {
+        done(Error(`Could not establish a direct peer-to-peer connection. Try the same Wi-Fi network (some mobile networks block direct connections).`));
+      }, timeoutMs);
+      const onOpen = () => {
+        if (this.ctrl.readyState === `open` && this.input.readyState === `open`) {
+          this.startPings();
+          done();
+        }
+      };
+      const onConn = () => {
+        if (this.pc.connectionState === `failed`) {
+          done(Error(`Direct connection failed. Try the same Wi-Fi network (some mobile networks block direct connections without a TURN relay).`));
+        } else if (this.closed) {
+          done(Error(`Cancelled`));
+        }
+      };
+      this.ctrl.addEventListener(`open`, onOpen);
+      this.input.addEventListener(`open`, onOpen);
+      this.pc.addEventListener(`connectionstatechange`, onConn);
+      onOpen();
+    });
+  }
+
+  send(msg) {
+    if (this.ctrl.readyState === `open`) this.ctrl.send(JSON.stringify(msg));
+  }
+
+  sendInput(msg) {
+    if (this.input.readyState !== `open` || this.input.bufferedAmount >= 16384) return;
+    this.input.send(msg);
+  }
+
+  onCtrlMessage(raw) {
+    this.lastHeard = performance.now();
+    let msg;
+    try {
+      msg = JSON.parse(raw);
+    } catch {
+      return;
+    }
+    if (msg.t === `ping`) {
+      this.send({ t: `pong`, id: msg.id, sent: msg.sent, at: performance.now() });
+    } else if (msg.t === `pong`) {
+      const sentAt = this.pending.get(msg.id);
+      if (sentAt === void 0) return;
+      this.pending.delete(msg.id);
+      const rtt = performance.now() - sentAt;
+      N(this.rtts, rtt, 40);
+      N(this.offsets, msg.at - (sentAt + rtt / 2), 40);
+    } else if (msg.t === `sid`) {
+      if (this.role === `guest` && typeof msg.sid == `string`) this.sid = msg.sid;
+    } else {
+      this.h.onCtrl?.(msg);
+    }
+  }
+
+  onFastPing(raw) {
+    let msg;
+    try {
+      msg = JSON.parse(raw);
+    } catch {
+      return;
+    }
+    if (typeof msg.id != `number`) return;
+    if (msg.t === `fp`) {
+      if (this.input.readyState === `open` && this.input.bufferedAmount < 16384) {
+        this.input.send(`{"t":"fq","id":${msg.id}}`);
+      }
+    } else if (msg.t === `fq`) {
+      const sentAt = this.fastPending.get(msg.id);
+      if (sentAt === void 0) return;
+      this.fastPending.delete(msg.id);
+      this.fastHeard = performance.now();
+      N(this.fastRtts, this.fastHeard - sentAt, 40);
+    }
+  }
+
+  startPings() {
+    if (this.pingTimer) return;
+    this.lastHeard = performance.now();
+    const tick = () => {
+      const id = ++this.pingSeq;
+      this.pending.set(id, performance.now());
+      if (this.pending.size > 50) this.pending.delete(this.pending.keys().next().value);
+      this.send({ t: `ping`, id });
+      if (this.input.readyState === `open` && this.input.bufferedAmount < 16384) {
+        this.fastPending.set(id, performance.now());
+        if (this.fastPending.size > 50) this.fastPending.delete(this.fastPending.keys().next().value);
+        this.input.send(`{"t":"fp","id":${id}}`);
+      }
+      if (!this.quietOk && performance.now() - this.lastHeard > A) this.scheduleRecover(0);
+    };
+    tick();
+    this.pingTimer = window.setInterval(tick, 500);
+  }
+
+  get canRecover() {
+    return !!this.sid && !this.closed;
+  }
+
+  linkUp() {
+    const state = this.pc.iceConnectionState;
+    return (state === `connected` || state === `completed`) && performance.now() - this.lastHeard < A;
+  }
+
+  onIceState() {
+    const state = this.pc.iceConnectionState;
+    if (state === `disconnected`) this.scheduleRecover(2500);
+    else if (state === `failed`) this.scheduleRecover(0);
+  }
+
+  scheduleRecover(delayMs) {
+    if (!this.canRecover || this.recovering || this.recoverTimer) return;
+    this.recoverTimer = window.setTimeout(() => {
+      this.recoverTimer = 0;
+      this.recover();
+    }, delayMs);
+  }
+
+  async recover(force = !1) {
+    if (this.recovering || !this.canRecover || (!force && this.linkUp())) return;
+    this.recovering = !0;
+    this.h.log?.(`link down: trying to reconnect`);
+    try {
+      for (let attempt = 0; attempt < j && !this.closed && !((attempt > 0 || !force) && this.linkUp()); attempt++) {
+        try {
+          if (this.role === `host`) await this.hostRestart();
+          else await this.guestRestart();
+        } catch (err) {
+          if (this.closed) return;
+          this.h.log?.(`reconnect attempt failed: ${err instanceof Error ? err.message : err}`);
+          await T(1000);
+        }
+        if (await this.waitLink(6000)) {
+          this.reconnects++;
+          this.lastHeard = performance.now();
+          this.h.log?.(`reconnected`);
+          return;
+        }
+        force = !1;
+      }
+      if (!this.closed && !this.linkUp()) this.h.onLost?.();
+    } finally {
+      this.recovering = !1;
+    }
+  }
+
+  waitLink(timeoutMs) {
+    return new Promise(resolve => {
+      const started = performance.now();
+      const poll = () => {
+        const state = this.pc.iceConnectionState;
+        if (this.closed) resolve(!1);
+        else if (state === `connected` || state === `completed`) resolve(!0);
+        else if (performance.now() - started > timeoutMs) resolve(!1);
+        else setTimeout(poll, 100);
+      };
+      poll();
+    });
+  }
+
+  async refreshIce() {
+    try {
+      this.pc.setConfiguration(k(DEFAULT_ICE));
+    } catch {}
+  }
+
+  async hostRestart() {
+    const seq = ++this.restartN;
+    const myId = restartPeerId(this.sid, `host`, seq);
+    const peerId = restartPeerId(this.sid, `guest`, seq);
+    const connectionId = `rs_${seq}`;
+    let gotAnswer;
+    let answerReject;
+    let done = !1;
+    const answerPromise = new Promise((resolve, reject) => {
+      gotAnswer = resolve;
+      answerReject = reject;
+    });
+    const sock = await openSignalSocket(myId, this.abort.signal, {
+      onMessage: msg => {
+        if (!done && msg.type === `ANSWER` && msg.src === peerId && msg.payload?.connectionId === connectionId && msg.payload?.sdp) {
+          done = !0;
+          gotAnswer(msg.payload.sdp);
+        }
+      },
+      onClose: () => {
+        if (!done) {
+          done = !0;
+          answerReject(Error(`signaling closed`));
+        }
+      }
+    });
+    let retryTimer = 0;
+    let waitTimer = 0;
+    try {
+      await this.refreshIce();
+      if (this.pc.signalingState !== `stable`) {
+        await this.pc.setLocalDescription({ type: `rollback` }).catch(() => void 0);
+      }
+      await this.pc.setLocalDescription(await this.pc.createOffer({ iceRestart: !0 }));
+      await E(this.pc, ICE_GATHER_MS, !1);
+      const offerPayload = {
+        connectionId,
+        type: `data`,
+        label: `pcce-restart`,
+        reliable: !0,
+        serialization: `json`,
+        sdp: D(this.pc.localDescription),
+        metadata: { kind: `pcce-restart`, seq }
+      };
+      sock.sendOffer(peerId, offerPayload);
+      this.h.log?.(`restart #${seq}: offer sent`);
+      retryTimer = window.setInterval(() => {
+        if (!done) sock.sendOffer(peerId, offerPayload);
+      }, RESTART_INTERVAL_MS);
+      waitTimer = window.setTimeout(() => {
+        if (!done) {
+          done = !0;
+          answerReject(Error(`no answer`));
+        }
+      }, RESTART_WAIT_MS);
+      const answer = await answerPromise;
+      if (!this.closed && this.pc.signalingState === `have-local-offer`) {
+        await this.pc.setRemoteDescription(answer);
+        this.h.log?.(`restart #${seq}: answer applied`);
+      }
+    } catch (err) {
+      if (this.pc.signalingState === `have-local-offer`) {
+        await this.pc.setLocalDescription({ type: `rollback` }).catch(() => void 0);
+      }
+      throw err;
+    } finally {
+      clearInterval(retryTimer);
+      clearTimeout(waitTimer);
+      sock.close();
+    }
+  }
+
+  async guestRestart() {
+    const seq = this.restartN + 1;
+    const myId = restartPeerId(this.sid, `guest`, seq);
+    const peerId = restartPeerId(this.sid, `host`, seq);
+    let gotOffer;
+    let offerReject;
+    let done = !1;
+    const offerPromise = new Promise((resolve, reject) => {
+      gotOffer = resolve;
+      offerReject = reject;
+    });
+    const sock = await openSignalSocket(myId, this.abort.signal, {
+      onMessage: msg => {
+        if (!done && msg.type === `OFFER` && msg.src === peerId && msg.payload?.metadata?.kind === `pcce-restart` && msg.payload?.sdp) {
+          done = !0;
+          gotOffer(msg.payload);
+        }
+      },
+      onClose: () => {
+        if (!done) {
+          done = !0;
+          offerReject(Error(`signaling closed`));
+        }
+      }
+    });
+    let waitTimer = 0;
+    try {
+      waitTimer = window.setTimeout(() => {
+        if (!done) {
+          done = !0;
+          offerReject(Error(`no offer`));
+        }
+      }, RESTART_WAIT_MS + 3000);
+      const offer = await offerPromise;
+      if (this.closed) throw Error(`closed`);
+      this.restartN = seq;
+      await this.refreshIce();
+      await this.pc.setRemoteDescription(offer.sdp);
+      await this.pc.setLocalDescription(await this.pc.createAnswer());
+      await E(this.pc, ICE_GATHER_MS, !1);
+      sock.sendAnswer(peerId, {
+        connectionId: offer.connectionId,
+        type: `data`,
+        sdp: D(this.pc.localDescription)
+      });
+      this.h.log?.(`restart #${seq}: answer sent`);
+      await T(600);
+    } finally {
+      clearTimeout(waitTimer);
+      sock.close();
+    }
+  }
+
+  forceRestart() {
+    return this.recover(!0);
+  }
+
+  latency() {
+    const rtts = this.rtts;
+    if (!rtts.length) return null;
+    const avg = rtts.reduce((acc, v) => acc + v, 0) / rtts.length;
+    const medianOf = arr => [...arr].sort((a, b) => a - b)[Math.floor(arr.length / 2)];
+    const median = medianOf(rtts);
+    const useFast = this.fastRtts.length >= 2 && performance.now() - this.fastHeard < 4000;
+    const now = medianOf((useFast ? this.fastRtts : rtts).slice(-6));
+    let jitterSum = 0;
+    for (let idx = 1; idx < rtts.length; idx++) jitterSum += Math.abs(rtts[idx] - rtts[idx - 1]);
+    return {
+      last: rtts[rtts.length - 1],
+      avg,
+      median,
+      now,
+      via: useFast ? `fast` : `ctrl`,
+      min: Math.min(...rtts),
+      jitter: rtts.length > 1 ? jitterSum / (rtts.length - 1) : 0
+    };
+  }
+
+  peerToLocal(ts) {
+    if (!this.offsets.length) return ts;
+    const pairs = this.offsets.map((off, idx) => [this.rtts[idx] ?? Infinity, off]).sort((a, b) => a[0] - b[0]);
+    const best = pairs.slice(0, Math.max(1, Math.ceil(pairs.length / 3))).map(p => p[1]).sort((a, b) => a - b);
+    return ts - best[Math.floor(best.length / 2)];
+  }
+
+  async linkInfo() {
+    const stats = await this.pc.getStats();
+    let pair;
+    stats.forEach(entry => {
+      if (entry.type === `transport` && entry.selectedCandidatePairId) pair = stats.get(entry.selectedCandidatePairId);
+    });
+    if (!pair) {
+      stats.forEach(entry => {
+        if (!pair && entry.type === `candidate-pair` && entry.state === `succeeded` && entry.nominated) pair = entry;
+      });
+    }
+    if (!pair) return { kind: `unknown`, local: `?`, remote: `?`, protocol: `?`, iceRtt: null, relayProtocol: null };
+    const local = stats.get(pair.localCandidateId);
+    const remote = stats.get(pair.remoteCandidateId);
+    const lt = local?.candidateType ?? `?`;
+    const rt = remote?.candidateType ?? `?`;
+    return {
+      kind: lt === `relay` || rt === `relay` ? `relay` : lt === `host` && rt === `host` ? `lan` : `direct`,
+      local: lt,
+      remote: rt,
+      protocol: local?.protocol ?? `?`,
+      iceRtt: pair.currentRoundTripTime === void 0 ? null : pair.currentRoundTripTime * 1000,
+      relayProtocol: local?.relayProtocol ?? null
+    };
+  }
+
+  close() {
+    if (this.closed) return;
+    this.closed = !0;
+    clearInterval(this.pingTimer);
+    clearTimeout(this.recoverTimer);
+    this.abort.abort();
+    this.pending.clear();
+    this.fastPending.clear();
+    this.ctrl.onmessage = null;
+    this.input.onmessage = null;
+    this.pc.onconnectionstatechange = null;
+    this.pc.oniceconnectionstatechange = null;
+    try {
+      this.ctrl.close();
+      this.input.close();
+      this.pc.close();
+    } catch {}
+  }
+
+  get isClosed() {
+    return this.closed;
+  }
+};
+
 export { s as a, r as c, O as i, o as l, y as n, n as o, M as r, i as s, F as t };

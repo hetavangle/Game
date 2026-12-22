@@ -2998,10 +2998,10 @@ var WC = class {
         connected: l.then(() => i)
       };
     }
-    static async join(t, n, r) {
+    static async join(t, n, r, u) {
       let i = null,
         o = e.handlers(() => i, r),
-        s = await a.join(t, o);
+        s = await a.join(t, o, u);
       return i = new e(s, t, n), r && (i.log = r), i;
     }
     static handlers(e, t) {

@@ -5525,6 +5525,7 @@ html.touch #touch .actions button.super2.active {
   font-size: 15px;
 }
 #select .cs-panel .sel-actions {
+  gap: 10px;
   justify-content: center;
   width: 100%;
 }
@@ -11715,188 +11716,6 @@ html.touch .fin-stamp {
     animation: none;
   }
 }
-/* Campus chapters */
-.chapters {
-  z-index: 70;
-  background: #04121ecc;
-  place-items: center;
-  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-  display: grid;
-  position: fixed;
-  inset: 0;
-}
-.chapters.hidden,
-.chapters .hidden {
-  display: none;
-}
-.chapters-box {
-  box-sizing: border-box;
-  color: #fff4d6;
-  text-align: center;
-  background: linear-gradient(#2b1806, #150b03);
-  border: 2px solid #ffd26e99;
-  border-radius: 16px;
-  width: min(760px, 100%);
-  max-height: 100%;
-  padding: 18px 22px;
-  position: relative;
-  overflow: auto;
-}
-.chapters button {
-  font: inherit;
-  letter-spacing: 1px;
-  cursor: pointer;
-}
-.chapters button:focus-visible {
-  outline: 3px solid #8fe4ff;
-  outline-offset: 2px;
-}
-.chapters h2 {
-  color: #ffd76e;
-  letter-spacing: 2px;
-  margin: 0 40px;
-  font: 400 32px/1.1 Bebas Neue, Impact, sans-serif;
-}
-.chapters p {
-  margin: 4px 0;
-  font: 15px/1.45 system-ui, sans-serif;
-}
-#chapters-sub {
-  color: #e7cf9c;
-  margin-bottom: 14px;
-}
-.chapters-close {
-  color: #ffe3a0;
-  background: 0 0;
-  border: 0;
-  width: 44px;
-  height: 44px;
-  font-size: 20px;
-  position: absolute;
-  top: 8px;
-  right: 8px;
-}
-.chapters-list {
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 10px;
-  display: grid;
-}
-.chapter-card {
-  color: #fff4d6;
-  text-align: left;
-  background: #00000059;
-  border: 1.5px solid #ffd34d52;
-  border-radius: 12px;
-  align-content: start;
-  gap: 2px;
-  min-height: 92px;
-  padding: 12px 14px;
-  display: grid;
-}
-.chapter-card small,
-.chapter-card span {
-  color: #e7cf9c;
-  font-size: 14px;
-}
-.chapter-card b {
-  font-size: 26px;
-  font-weight: 400;
-  line-height: 1.1;
-}
-.chapter-card:not(:disabled):hover,
-.chapter-card.next {
-  background: #6a3d0a99;
-  border-color: #ffd34d;
-}
-.chapter-card.done span {
-  color: #9be28f;
-}
-.chapter-card:disabled {
-  cursor: default;
-  opacity: 0.6;
-}
-.chapters-rival {
-  text-align: left;
-  background: #00000059;
-  border-radius: 12px;
-  align-items: center;
-  gap: 16px;
-  margin: 12px 0;
-  padding: 12px;
-  display: flex;
-}
-.chapters-rival img {
-  object-fit: cover;
-  object-position: top;
-  border-radius: 10px;
-  flex: none;
-  width: 116px;
-  height: 116px;
-}
-.chapters-rival small,
-.chapters-rival span {
-  color: #e7cf9c;
-  font-size: 15px;
-  display: block;
-}
-.chapters-rival b {
-  font-size: 32px;
-  font-weight: 400;
-  line-height: 1;
-}
-.chapters-actions {
-  justify-content: center;
-  gap: 12px;
-  display: flex;
-}
-.chapters-actions button {
-  color: #ffe9b0;
-  background: #00000059;
-  border: 1.5px solid #ffd34d80;
-  border-radius: 10px;
-  min-width: 150px;
-  min-height: 46px;
-  padding: 4px 18px 0;
-  font-size: 22px;
-}
-.chapters-actions .go {
-  color: #fff;
-  text-shadow: 1px 2px #600;
-  background: linear-gradient(#ffb84a, #e05a00);
-  border-color: #fff2c0;
-}
-@media (max-height: 520px) {
-  .chapters-box {
-    padding: 10px 14px;
-  }
-  .chapters h2 {
-    font-size: 24px;
-  }
-  .chapters p {
-    font-size: 13px;
-  }
-  #chapters-sub {
-    margin-bottom: 8px;
-  }
-  .chapters-list {
-    gap: 8px;
-  }
-  .chapter-card {
-    min-height: 72px;
-    padding: 8px 12px;
-  }
-  .chapter-card b {
-    font-size: 21px;
-  }
-  .chapters-rival {
-    margin: 8px 0;
-    padding: 8px;
-  }
-  .chapters-rival img {
-    width: 84px;
-    height: 84px;
-  }
-}
 
 /* Fight HUD and fighter select polish. */
 #hud:before {
@@ -11951,7 +11770,7 @@ html.touch .fin-stamp {
 #pause-btn:active {
   transform: translate(-50%) scale(0.94);
 }
-/* The chapter name sits where the pause button normally goes. */
+/* A match tag can sit where the pause button normally goes. */
 #hud .top:has(#daily-tag:not([hidden])) ~ #pause-btn {
   top: 110px;
 }
@@ -12003,6 +11822,9 @@ html.touch #select .cs-panel .sel-actions button.big {
   height: 38px;
 }
 html.touch #select .cs-panel .sel-actions .online-btn {
+  width: auto;
+  min-width: min(170px, 22vw);
+  padding-inline: 12px;
   font-size: 15px;
 }
 @media (orientation: landscape) and (max-height: 560px) {

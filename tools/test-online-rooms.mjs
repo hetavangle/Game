@@ -183,6 +183,7 @@ test('chapters are removed while online button and both arenas remain', () => {
   assert.doesNotMatch(select, /chapters-btn/);
   assert.match(select, /data-stage="pcce"/);
   assert.match(select, /data-stage="pool"/);
+  assert.match(select, /data-stage="devfest"/);
   assert.doesNotMatch(shell, /ChapterSelect/);
   assert.doesNotMatch(howTo, /CHAPTERS/);
   const loop = read('src/engine/runtime/17-results-and-frame-loop.js');

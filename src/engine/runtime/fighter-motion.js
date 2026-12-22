@@ -39,6 +39,43 @@ function showFighterStep(battle, amount) {
   };
 }
 
+// Hit reactions fold a body forward, towards the attacker, before the push has
+// carried it away. Draw the hurt fighter this far off so the two do not merge.
+// As the real gap opens the extra room closes, so nobody slides back.
+const hitRoomWanted = {knockdown: 1.2, ko: 1.2, hitstun: 1};
+const drawnEdge = 6.7;
+function hitRoom(battle, dt) {
+  const shown = battle.hitRoomShown ??= [0, 0], fighters = battle.fighters;
+  const [a, b] = fighters, gap = Math.abs(a.x - b.x);
+  // Someone passing overhead needs no sideways room.
+  const level = Math.max(0, 1 - Math.abs(a.y - b.y) / .9);
+  const fighting = battle.phase === `fight` || battle.phase === `roundOver`;
+  const goal = [0, 0];
+  fighters.forEach((f, i) => {
+    const need = fighting ? Math.max(0, (hitRoomWanted[f.state] ?? 0) - gap) * level : 0;
+    if (!need) return;
+    const other = fighters[1 - i];
+    const away = f.x === other.x ? -f.facing : Math.sign(f.x - other.x);
+    // Against the edge of the stage the attacker gives up the ground instead.
+    const own = Math.min(need, Math.max(0, drawnEdge - away * f.x));
+    goal[i] += away * own;
+    goal[1 - i] -= away * (need - own);
+  });
+  for (const i of [0, 1]) {
+    const rate = Math.abs(goal[i]) > Math.abs(shown[i]) ? 26 : 14;
+    shown[i] += (goal[i] - shown[i]) * (1 - Math.exp(-dt * rate));
+  }
+  return shown;
+}
+
+// Fighter colours are picked for dark panels. Over the campus greenery they
+// need lifting towards white to be readable.
+function popupColor(color) {
+  if (!/^#[0-9a-f]{6}$/i.test(color ?? ``)) return color;
+  const lift = at => Math.round(parseInt(color.slice(at, at + 2), 16) * .45 + 255 * .55);
+  return `rgb(${lift(1)}, ${lift(3)}, ${lift(5)})`;
+}
+
 // Switching between a recorded clip and a computed pose, or restarting the
 // same clip, has no crossfade. Carry over the difference from the pose last
 // drawn and let it fade, so the new pose still plays on time.

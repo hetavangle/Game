@@ -1,6 +1,6 @@
 # PCCE Showdown
 
-A campus-themed 3D fighting game for the browser. Pick from 19 fighters in the local build, each with their own super, and take on the CPU at PCCE Goa or the swimming pool, or challenge a friend online with a 4-character room code.
+A campus-themed 3D fighting game for the browser. Pick from 19 fighters in the local build, each with their own 10–12 second super, and take on the CPU at PCCE Goa, the swimming pool or the DevFest hall, or challenge a friend online with a 4-character room code.
 
 **[Play PCCE Showdown](https://fightkaro-clone.vercel.app/)**
 
@@ -31,8 +31,8 @@ The production build is a static site in `dist/`. Source maps are omitted from p
 - `src/ui/` and `src/GameShell.jsx`: React screens, character selection, and HUD.
 - `src/engine/runtime/`: combat, animation, physics (`fight-physics.js`, `skill-motion.js`, `local-strike-motion.js`), CPU behavior, and arena effects.
 - `src/engine/files.json`: engine module order.
-- `src/engine/runtime/pool-arena.js`: swimming pool arena. Arena IDs are listed in `rules/local-lineup.js`.
-- `src/engine/chunks/rooms.js`: WebRTC peer-to-peer room signaling (PeerJS broker + public STUN) for **Play with a Friend**.
+- `src/engine/runtime/pool-arena.js`, `devfest-arena.js`: swimming pool and DevFest hall arenas. Arena IDs are listed in `rules/local-lineup.js`.
+- `src/engine/chunks/rooms.js`: WebRTC peer-to-peer room signaling (PeerJS broker + `/api/ice` STUN/TURN endpoint) for **Play with a Friend**.
 - `characters/`: active source fighter models, portraits, audio, and reusable rig templates (`tools/game-build/fighter-assets.mjs` copies them into `public/`).
 - `public/`: served static assets (shared compact `.glb` models across desktop and mobile except `models/mobile/shade.glb`).
 - `tools/`: build, asset preparation, and regression tests.

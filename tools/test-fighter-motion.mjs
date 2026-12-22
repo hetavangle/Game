@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
 const source = await readFile(new URL('../src/engine/runtime/fighter-motion.js', import.meta.url), 'utf8');
-const {record, show, changed} = new Function('restoreLocalStrikeRig', `${source}
-return {record: recordFighterStep, show: showFighterStep, changed: rigPoseChanged};`)(() => {});
+const {record, show, changed, room, tint} = new Function('restoreLocalStrikeRig', `${source}
+return {record: recordFighterStep, show: showFighterStep, changed: rigPoseChanged, room: hitRoom, tint: popupColor};`)(() => {});
 const fighter = x => ({x, y: 0, stateFrames: 4, walkDistance: 1, state: 'walk', attack: null});
 
 test('fighters are drawn between two combat steps and then put back exactly', () => {
@@ -51,4 +51,28 @@ test('pose blending starts on a pose switch or restarted move, not on a loop', (
   assert.equal(changed(clip(.4), clip(0)), true);
   assert.equal(changed(clip(.4), clip(.41)), false);
   assert.equal(changed(clip(.9, true), clip(0, true)), false);
+});
+
+test('a struck fighter is drawn clear of the attacker, including at the edge', () => {
+  const settle = battle => { for (let i = 0; i < 60; i++) room(battle, 1 / 60); return room(battle, 1 / 60); };
+  for (const dir of [1, -1]) {
+    const hurt = {...fighter(dir * .72), state: 'knockdown', facing: -dir}, hitter = {...fighter(0), state: 'attack', facing: dir};
+    const battle = {phase: 'fight', fighters: [hitter, hurt]};
+    const first = Math.abs(room(battle, 1 / 60)[1]);
+    assert.ok(first > 0 && first < .25);
+    let [a, b] = settle(battle);
+    assert.ok(Math.abs(Math.abs(hurt.x + b - hitter.x - a) - 1.2) < 1e-3);
+    assert.equal(hurt.x, dir * .72);
+    hurt.x = dir * 6.5; hitter.x = dir * 5.78;
+    [a, b] = settle(battle);
+    assert.ok(Math.abs(hurt.x + b) <= 6.701);
+    assert.ok(Math.abs(Math.abs(hurt.x + b - hitter.x - a) - 1.2) < 1e-3);
+    hurt.x = dir * 3; hitter.x = 0;
+    assert.ok(settle(battle).every(v => Math.abs(v) < 1e-3));
+  }
+});
+
+test('popup colours are lifted for contrast and other values pass through', () => {
+  assert.equal(tint('#000000'), 'rgb(140, 140, 140)');
+  assert.equal(tint('gold'), 'gold');
 });

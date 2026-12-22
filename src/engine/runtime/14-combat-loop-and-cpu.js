@@ -121,8 +121,8 @@ var VD = [`easy`, `normal`, `hard`],
       let t = e * this.timeScale;
       this.acc += t;
       let n = 0;
-      for (; this.acc >= .016666666666666666 && n < 5;) this.acc -= st, this.step(), n++;
-      n >= 5 && (this.acc = 0), this.net?.role === `host` && n > 0 && this.sendSnapshot(), this.updateVisuals(e, t * (this.phase === `super` && this.superMove ? this.superMove.timeScale : 1));
+      for (; this.acc >= .016666666666666666 && n < 5;) this.acc -= st, recordFighterStep(this), this.step(), n++;
+      this.drawAmount = n >= 5 ? 1 : this.acc / st, n >= 5 && (this.acc = 0), this.net?.role === `host` && n > 0 && this.sendSnapshot(), this.updateVisuals(e, t * (this.phase === `super` && this.superMove ? this.superMove.timeScale : 1));
     }
     runPhase() {
       let {
@@ -942,7 +942,7 @@ var VD = [`easy`, `normal`, `hard`],
         portrait: this.ctx.portraits[n.char.id],
         accent: n.char.accent,
         side: this.screenSide(e)
-      }), o.sfx(`cutin_slash`, .9)) : a.superBanner(n.char, this.ctx.portraits[n.char.id], this.screenSide(e), n.char.id === "shade" || n.char.id === "dwayne" || n.char.id === "taksh" ? 910 : n.char.id === `nitin` ? 1e3 : 1700);
+      }), o.sfx(`cutin_slash`, .9)) : a.superBanner(n.char, this.ctx.portraits[n.char.id], this.screenSide(e), n.char.id === "shade" || n.char.id === "dwayne" || n.char.id === "taksh" || n.char.id === "siddhant" ? 910 : n.char.id === `nitin` ? 1e3 : 1700);
       a.setVignette(!0), s.setMood(.65);
       let p = r ? r.clip : qn[n.char.id];
       p && o.playClip(p, r ? 1 : ir[n.char.id] ?? 1, !!r), this.ctx.news.event({
@@ -1219,6 +1219,9 @@ var VD = [`easy`, `normal`, `hard`],
         arena: i,
         hud: a
       } = this.ctx;
+      const showReal = showFighterStep(this, this.drawAmount ?? 1);
+      const room = hitRoom(this, e);
+      const ownsPose = this.phase === `super` || this.phase === `grapple` || this.phase === `entrance`;
       for (let i of [0, 1]) {
         let a = this.fighters[i],
           {
@@ -1229,8 +1232,19 @@ var VD = [`easy`, `normal`, `hard`],
           l = a.state === `victory` || a.state === `intro` && !!a.char.danceIntro,
           u = this.phase === `intro` && !!this.entry && i === this.entrySide,
           d = l && !u && this.phase !== `super` && this.phase !== `grapple` && !!c.playDance?.(t),
-          f = !d && this.showsClip(i) && !!c.playClip?.(this.clipFor(i), t);
-        !d && !f && (c.stopDance?.(), c.stopClip?.(), c.blendTo(o, s, t)), f || c.setMirror?.(!1);
+          clip = !d && this.showsClip(i) ? this.clipFor(i) : null,
+          f = !!clip && !!c.playClip?.(clip, t);
+        // Computed poses keep the lead foot that the recorded clips use.
+        const mirror = a.facing < 0 && (f || !d && !u && !ownsPose && !!a.char.fightClips),
+          next = {kind: d ? `dance` : f ? `clip` : `pose`, name: clip?.name, time: clip?.time, loop: clip?.loop, mirror},
+          last = c.motionBlend?.last;
+        if (!d && !f) {
+          c.stopDance?.(), c.stopClip?.();
+          !ownsPose && last && last.kind !== `pose` && last.mirror === mirror && c.snapTo(o);
+          c.blendTo(o, s, t);
+        }
+        f || c.setMirror?.(mirror);
+        blendRigPose(c, next, [`attack`, `hitstun`, `blockstun`].includes(a.state) || a.attack ? .06 : .13, t, !ownsPose);
         let p = this.phase === `grapple` ? this.grapple : null,
           m = this.phase === `super` && i !== this.superCaster && !this.shieldedDefender(i) ? this.superMove : null,
           h = p ? i === this.grappleSide ? p.attTf : p.defTf : (this.phase === `super` && i === this.superCaster ? this.superMove?.casterTf : m?.targetTf) ?? (u ? this.entry?.tf ?? null : null);
@@ -1238,7 +1252,7 @@ var VD = [`easy`, `normal`, `hard`],
           let n = this.smooth[i],
             r = Math.exp(-e * 14);
           n.x *= r, n.y *= r;
-          let o = a.x + n.x,
+          let o = a.x + n.x + room[i],
             s = Math.max(0, a.y + n.y);
           d ? c.setTransform(o, s, a.facing, t, Math.PI / 2 - .3) : f ? (c.setMirror?.(a.facing < 0), c.setTransform(o, s, a.facing, t, a.state === `victory` ? Math.PI / 2 - .08 : a.char.id === "shade" ? .14 : eh)) : c.setTransform(o, s, a.facing, t);
         }
@@ -1262,6 +1276,7 @@ var VD = [`easy`, `normal`, `hard`],
         let e = (o.x + s.x) / 2;
         this.tmp.set((this.cow.posX + e) / 2, 1.1, .6), this.tmp2.set((this.cow.posX + e) / 2, 2, 7.6), n.set(this.tmp2, this.tmp, 2.5, 44);
       } else this.dancer !== null && this.fighters[this.dancer].state === `victory` && (this.phase !== `roundOver` || this.phaseTime > .6) ? this.danceCamera(this.fighters[this.dancer]) : this.phase !== `super` && this.phase !== `grapple` && this.phase !== `entrance` && n.frameFight(o.x, s.x, o.y, s.y);
+      showReal();
       this.entrance?.afterVisuals(), this.phase === `super` && this.superMove?.afterVisuals?.(), this.phase === `grapple` && this.grapple?.afterVisuals(), this.phase === `cow` && this.updateCow(t), this.updateChaiwala(t), this.phase !== `entrance` && this.updateCrowdMood(), this.ctx.news.update(e), i.update(this.time, e), r.update(t, n.camera), n.update(e), this.fighters.forEach((f, j) => {
         const rig = this.rigs[j];
         trackSpecial(this, f, rig);
@@ -1468,10 +1483,12 @@ var VD = [`easy`, `normal`, `hard`],
     }
     popup(e, t, n, r) {
       let i = document.createElement(`div`);
-      i.className = `popup`, i.textContent = e, i.style.left = `${t}px`, i.style.top = `${n}px`, i.style.color = r, this.popups.appendChild(i);
+      i.className = `popup`, i.textContent = e, i.style.left = `${t}px`, i.style.top = `${n}px`, i.style.color = popupColor(r), this.popups.appendChild(i);
       let a = i.offsetWidth / 2 + 8,
-        o = i.offsetHeight / 2 + 8;
-      i.style.left = `${Math.min(Math.max(t, a), window.innerWidth - a)}px`, i.style.top = `${Math.min(Math.max(n, o + window.innerHeight * .12), window.innerHeight - o)}px`, window.setTimeout(() => i.remove(), 1100);
+        o = i.offsetHeight / 2 + 8,
+        // The text drifts up by .4 of its height, so leave that much below the HUD.
+        ceiling = Math.max(window.innerHeight * .12, document.querySelector(`#pause-btn`)?.getBoundingClientRect().bottom ?? 0) + i.offsetHeight * .4 - 8;
+      i.style.left = `${Math.min(Math.max(t, a), window.innerWidth - a)}px`, i.style.top = `${Math.min(Math.max(n, o + ceiling), window.innerHeight - o)}px`, window.setTimeout(() => i.remove(), 1100);
     }
     speech(e, t, n, r = ``, i = ``) {
       i && this.saying.get(i)?.remove();

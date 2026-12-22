@@ -889,6 +889,7 @@ var bp = `/`,
     taksh: up(bp, `taksh.glb`).split("?")[0] + "?v=taksh-1546-v1",
     shishir: up(bp, `shishir.glb`).split("?")[0] + "?v=shishir-1606-v1",
     hrushikesh: up(bp, `hrushikesh.glb`).split("?")[0] + "?v=hrushikesh-2147-v1",
+    siddhant: up(bp, `siddhant.glb`).split("?")[0] + "?v=siddhant-1449-v1",
     shaurya: up(bp, `shaurya.glb`).split("?")[0] + "?v=shaurya-2202-v1",
     ayush: up(bp, `ayush.glb`).split("?")[0] + "?v=rig-fix-v1",
     nikhil: up(bp, `nikhil.glb`).split("?")[0] + "?v=rig-fix-v1",
@@ -925,6 +926,7 @@ var bp = `/`,
     taksh: up(bp, `taksh.glb`).split("?")[0] + "?v=taksh-1546-v1",
     shishir: up(bp, `shishir.glb`).split("?")[0] + "?v=shishir-1606-v1",
     hrushikesh: up(bp, `hrushikesh.glb`).split("?")[0] + "?v=hrushikesh-2147-v1",
+    siddhant: up(bp, `siddhant.glb`).split("?")[0] + "?v=siddhant-1449-v1",
     shaurya: up(bp, `shaurya.glb`).split("?")[0] + "?v=shaurya-2202-v1",
     ayush: up(bp, `ayush.glb`).split("?")[0] + "?v=rig-fix-v1",
     nikhil: up(bp, `nikhil.glb`).split("?")[0] + "?v=rig-fix-v1",
@@ -1402,7 +1404,7 @@ var lm = new Ve(),
       return lm.setFromEuler(fm.set(e * r, t * r, n * r, `XYZ`));
     }
     applyPose(e) {
-      restoreLocalStrikeRig(this);
+      restoreRigPose(this);
       let t = this.j,
         n = this.scale,
         r = Math.sin(this.breathT * 2.1) * .018;
@@ -1547,10 +1549,10 @@ var lm = new Ve(),
       });
     }
     playClip(e, t) {
-      restoreLocalStrikeRig(this);
+      restoreRigPose(this);
       let n = this.clipActions.get(e.name);
       if (!n || !this.mixer) return !1;
-      this.danceAction?.isRunning() && this.danceAction.stop(), n !== this.activeClip && (this.activeClip && this.fading.set(this.activeClip, 1), this.fading.delete(n), this.activeClip = n, n.enabled = !0, n.paused = !0, n.play());
+      this.danceAction?.isRunning() && this.danceAction.stop(), n !== this.activeClip && (this.activeClip && this.fading.set(this.activeClip, this.activeClip.getEffectiveWeight()), this.fading.delete(n), this.activeClip = n, n.enabled = !0, n.paused = !0, n.play());
       let r = e.fade ?? .14,
         i = r > 0 ? t / r : 1,
         a = 0;
@@ -1566,14 +1568,14 @@ var lm = new Ve(),
       this.body.scale.x = Math.abs(this.body.scale.x) * (e ? -1 : 1);
     }
     stopClip() {
-      restoreLocalStrikeRig(this);
+      restoreRigPose(this);
       if (this.activeClip) {
         for (let e of this.fading.keys()) e.stop();
         this.fading.clear(), this.activeClip.stop(), this.activeClip = null, this.restoreBones(), this.applyPose(this.current);
       }
     }
     playDance(e) {
-      restoreLocalStrikeRig(this);
+      restoreRigPose(this);
       let t = this.danceAction;
       if (!t || !this.mixer) return !1;
       if (!t.isRunning()) {

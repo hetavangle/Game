@@ -1,6 +1,6 @@
 export const LOCAL_FIGHTERS = Object.freeze([
   'hetav', 'kenneth', 'shade', 'abhishek',
-  'aryan', 'tushar', 'dwayne', 'dhruv_singer', 'sarthak', 'nikhil', 'ayush', 'deepam_schoolboy', 'rishi', 'akash', 'taksh', 'shishir', 'hrushikesh', 'shaurya',
+  'aryan', 'tushar', 'dwayne', 'dhruv_singer', 'sarthak', 'nikhil', 'ayush', 'deepam_schoolboy', 'rishi', 'akash', 'taksh', 'shishir', 'hrushikesh', 'shaurya', 'siddhant',
 ]);
 // Fixed sprite-sheet cell order inside /faces/roster-thumbs.webp (6×2 grid).
 export const ROSTER_THUMB_INDEX = Object.freeze({

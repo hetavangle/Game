@@ -11956,11 +11956,11 @@ html.touch .fin-stamp {
   top: 110px;
 }
 #select {
-  --tile: 72px;
+  --tile: min(72px, (46vw - 80px) / 7);
   --gap: 8px;
 }
 #select .cs-grid {
-  grid-template-columns: repeat(6, var(--tile));
+  grid-template-columns: repeat(7, var(--tile));
 }
 #select .cs-row-label {
   display: none;
@@ -11980,17 +11980,17 @@ html.touch .fin-stamp {
 }
 @media (max-height: 760px) and (pointer: fine) {
   #select {
-    --tile: 60px;
+    --tile: min(60px, (46vw - 80px) / 7);
   }
 }
 @media (max-height: 520px) and (pointer: fine) {
   #select {
-    --tile: max(34px, min(50px, 9vw - 6px));
+    --tile: max(34px, min(50px, 7.7vw - 6px));
     --gap: 4px;
   }
 }
 html.touch #select {
-  --tile: max(34px, min(50px, 9vw - 6px));
+  --tile: max(34px, min(50px, 7.7vw - 6px));
   --gap: 4px;
 }
 html.touch #select .cs-panel .options .difficulty button {

@@ -1,26 +1,7 @@
 /* Presentation only: never changes the combat timeline, hitbox, movement,
    startup frames, damage, block state, or cost of any attack. */
-const localStrikeStyles = Object.freeze({
-  // load, follow, dip, turn, guard, pace
-  deepam_schoolboy: [.27,.13,.034,.12,.12,.23], // compact, quick recoil
-  hetav:            [.19,.13,.024,.11,.07,.15], // short gadget swings
-  kenneth:          [.29,.23,.050,.19,.16,.21], // braced and deliberate
-  abhishek:         [.20,.28,.043,.22,.10,.17], // sweeping shoulder finish
-  aryan:            [.31,.11,.026,.15,.14,.24], // sharp release and reset
-  tushar:           [.16,.25,.039,.20,.09,.14], // loose shoulder snap
-  dwayne:           [.25,.20,.048,.22,.11,.20], // lower, diagonal entry
-  dhruv_singer:     [.23,.28,.038,.18,.12,.18], // rolling weight transfer
-  sarthak:          [.30,.26,.051,.20,.17,.23], // planted heavy strikes
-  nikhil:           [.17,.12,.023,.12,.16,.16], // upright and economical
-  rishi:            [.21,.23,.033,.17,.13,.19], // short windup, brisk follow-through
-  shaurya:          [.22,.24,.035,.24,.21,.23], // quick reset to guard
-  hrushikesh:       [.21,.26,.037,.21,.23,.20], // guarded follow-through
-  siddhant:         [.23,.21,.034,.20,.15,.20], // even, balanced strikes
-  shishir:          [.28,.20,.031,.27,.16,.17], // turn through the shoulders
-  taksh:            [.18,.24,.030,.19,.20,.20], // short guard and quick snap
-  akash:            [.25,.24,.042,.24,.14,.21], // coil and drive through the front foot
-  ayush:            [.30,.17,.036,.15,.10,.26]  // late commitment
-});
+// Per fighter: load, follow, dip, turn, guard, pace. defineFighter fills this from each kit's `style`.
+const localStrikeStyles = {};
 const localStrikeLeg = /kick|sweep|roundhouse|stomp|special2|finisher/i;
 const localStrikeLow = /low|sweep|stomp/i;
 const localStrikeAir = /^air/i;
@@ -87,12 +68,26 @@ function restoreLocalStrikeRig(rig) {
   for(const part of state.parts)part.bone.quaternion.copy(part.rotation);
   if(state.hips)state.hips.position.y=state.hipsY;
 }
-function poseLocalStrikeRig(rig,cue) {
-  if(!cue)return;
+// Moves the arms towards a pose while the legs keep following the clip. The
+// amount eases, so an attack starts from the fighter's own guard without a pop.
+function holdArms(rig,cue,dt) {
+  if(!rig.armPose)return;
+  const goal=cue?.arms?cue.hold:0, rate=goal?16:45;
+  rig.armHold=(rig.armHold??0)+(goal-(rig.armHold??0))*(1-Math.exp(-rate*dt));
+  if(cue?.arms) {
+    const shown=rig.armShown??={...cue.arms}, mix=1-Math.exp(-14*dt);
+    for(const key in cue.arms)shown[key]=(shown[key]??0)+(cue.arms[key]-(shown[key]??0))*mix;
+  }
+  if(rig.armHold>.01&&rig.armShown)rig.armPose(rig.armShown,rig.armHold);
+}
+const stillCue={hipsY:0,hipsPitch:0,hipsYaw:0,torsoPitch:0,torsoYaw:0,torsoRoll:0,headPitch:0,guard:0};
+function poseLocalStrikeRig(rig,cue,dt=0) {
+  if(!cue&&!(rig.armHold>.01))return;
+  cue??=stillCue;
   let state=rig.localStrikeRig;
   if(!state){
     const parts=[];
-    for(const key of ["Hips","Spine","Spine1","Head","LeftArm","RightArm"]){
+    for(const key of ["Hips","Spine","Spine1","Head","LeftArm","RightArm","LeftForeArm","RightForeArm"]){
       const bone=rig.j?.[key]?.bone;
       if(bone)parts.push({key,bone,rotation:bone.quaternion.clone()});
     }
@@ -116,4 +111,5 @@ function poseLocalStrikeRig(rig,cue) {
     }
     if(x||y||z)p.bone.quaternion.multiply(rig.fromEuler(x,y,z));
   }
+  holdArms(rig,cue,dt);
 }

@@ -430,7 +430,7 @@ function HN(e) {
     let r = hA[t];
     if (!r || !r.root.visible) return;
     let i = Rk === `select` && t === Y;
-    r.blendTo(i ? ql(zN, t) : nu(zN + n * 1.9, t), 6, e);
+    r.blendTo(i ? ql(zN, t) : nu(zN + n * 1.9, t), 6, e), r.wear?.update(e);
     if (t === "kenneth") KennethFinishRig(r);
   });
   let t = Math.sin(zN * .25) * (Rk === `select` ? .12 : .3),

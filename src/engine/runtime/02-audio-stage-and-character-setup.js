@@ -2442,18 +2442,6 @@ var ro = class {
         "colors": [16166278, 16768949, 7552595]
       }
     },
-    siddhant: {
-      id:"siddhant", name:"Siddhant", fullName:"Siddhant", party:"Team Denim", accent:"#7fb2e6",
-      look:{...io,scale:1,glasses:false,beardStyle:"none",hair:2368291,top:9417414,pants:2434341,shoes:15263971},
-      modelHeight:1,headScale:1,walkFwd:2.26,walkBack:1.78,jumpV:7.60,jumpVx:2.52,damageMul:1,fightClips:true,
-      moveNames:{jab:"QUICK FLASH!",cross:"STRAIGHT SHOT!",kick:"STAR KICK!",uppercut:"LIFT OFF!"},
-      superName:"SHOOTING STAR",
-      superDesc:"Siddhant gathers light into a star between both hands and throws it across the arena.",
-      introLine:"Ready when you are.",
-      winLine:"Good fight.",
-      facePhoto:"faces/siddhant.webp?v=siddhant-portrait-v1",
-      dance:{label:"STAR TURN!",colors:[8368870,16053503,14895155]}
-    },
     shaurya: {
       id:"shaurya", name:"Shaurya", fullName:"Shaurya", party:"Team Terminal", accent:"#e0a971",
       look:{...io,scale:1,glasses:false,beardStyle:"none",hair:2169377,top:3300048,pants:2437160,shoes:14671091},

@@ -899,7 +899,7 @@ var VD = [`easy`, `normal`, `hard`],
           fx: l,
           scene: u
         } = this.ctx;
-      n.meter = 0, n.clearSuperState(), n.attack = null, n.vx = 0, n.holdingBack = !1, n.forceState(`super`), this.parryHeld = !0, i.clearSuperState(), i.attack = null, i.vx = 0, i.vy = 0, i.holdingBack = !1, i.forceState(`frozen`), this.ctx.input.clearTouchButtons?.(), this.superCaster = e, this.superMove = OC({
+      n.meter = 0, n.clearSuperState(), n.attack = null, n.vx = 0, n.holdingBack = !1, n.forceState(`super`), this.parryHeld = !0, i.clearSuperState(), i.attack = null, i.vx = 0, i.vy = 0, i.holdingBack = !1, i.forceState(`frozen`), this.ctx.input.clearTouchButtons?.(), this.superCaster = e, this.superMove = (r ? OC : longSuperMove)({
         scene: u,
         cam: c,
         fx: l,
@@ -942,7 +942,7 @@ var VD = [`easy`, `normal`, `hard`],
         portrait: this.ctx.portraits[n.char.id],
         accent: n.char.accent,
         side: this.screenSide(e)
-      }), o.sfx(`cutin_slash`, .9)) : a.superBanner(n.char, this.ctx.portraits[n.char.id], this.screenSide(e), n.char.id === "shade" || n.char.id === "dwayne" || n.char.id === "taksh" || n.char.id === "siddhant" ? 910 : n.char.id === `nitin` ? 1e3 : 1700);
+      }), o.sfx(`cutin_slash`, .9)) : a.superBanner(n.char, this.ctx.portraits[n.char.id], this.screenSide(e), longSuperStyles[n.char.id] ? 910 : n.char.id === `nitin` ? 1e3 : 1700);
       a.setVignette(!0), s.setMood(.65);
       let p = r ? r.clip : qn[n.char.id];
       p && o.playClip(p, r ? 1 : ir[n.char.id] ?? 1, !!r), this.ctx.news.event({
@@ -1235,16 +1235,17 @@ var VD = [`easy`, `normal`, `hard`],
           clip = !d && this.showsClip(i) ? this.clipFor(i) : null,
           f = !!clip && !!c.playClip?.(clip, t);
         // Computed poses keep the lead foot that the recorded clips use.
-        const mirror = a.facing < 0 && (f || !d && !u && !ownsPose && !!a.char.fightClips),
+        const long = this.phase === `super` && i === this.superCaster ? this.superMove?.longPlay : null;
+        const mirror = long ? a.facing < 0 && long.mirrored : a.facing < 0 && (f || !d && !u && !ownsPose && !!a.char.fightClips),
           next = {kind: d ? `dance` : f ? `clip` : `pose`, name: clip?.name, time: clip?.time, loop: clip?.loop, mirror},
           last = c.motionBlend?.last;
         if (!d && !f) {
           c.stopDance?.(), c.stopClip?.();
-          !ownsPose && last && last.kind !== `pose` && last.mirror === mirror && c.snapTo(o);
+          (!ownsPose || long) && last && last.kind !== `pose` && last.mirror === mirror && c.snapTo(o);
           c.blendTo(o, s, t);
         }
-        f || c.setMirror?.(mirror);
-        blendRigPose(c, next, [`attack`, `hitstun`, `blockstun`].includes(a.state) || a.attack ? .06 : .13, t, !ownsPose);
+        f && !long || c.setMirror?.(mirror);
+        blendRigPose(c, next, [`attack`, `hitstun`, `blockstun`].includes(a.state) || a.attack ? .06 : .13, t, !ownsPose || !!long);
         let p = this.phase === `grapple` ? this.grapple : null,
           m = this.phase === `super` && i !== this.superCaster && !this.shieldedDefender(i) ? this.superMove : null,
           h = p ? i === this.grappleSide ? p.attTf : p.defTf : (this.phase === `super` && i === this.superCaster ? this.superMove?.casterTf : m?.targetTf) ?? (u ? this.entry?.tf ?? null : null);

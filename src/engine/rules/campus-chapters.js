@@ -48,8 +48,8 @@ export const CHAPTERS = Object.freeze([
     ],
   }),
   chapter({
-    id: 'tech-wars', title: 'TECH WARS', stage: 'pcce', standIn: 'kenneth',
-    intro: 'The Wi-Fi is down and everyone blames someone else. The tech club settles it the old-fashioned way.',
+    id: 'tech-wars', title: 'TECH WARS', stage: 'devfest', standIn: 'kenneth',
+    intro: 'DevFest day, and the Wi-Fi is down. Everyone blames someone else, so the tech club settles it in front of a full hall.',
     outro: 'The network is back up. One last invitation arrives, and it says to meet at the pool.',
     fights: [
       fight('tushar', 'normal', 'He is on a call. It is about you.'),

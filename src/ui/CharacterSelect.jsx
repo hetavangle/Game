@@ -53,7 +53,8 @@ export function CharacterSelect() {
             <div className="difficulty stage-pick">
               <span>ARENA</span>
               <button data-stage="pcce" type="button">PCCE GOA</button>
-              <button data-stage="pool" type="button">SWIMMING POOL</button>
+              <button data-stage="pool" type="button">POOL</button>
+              <button data-stage="devfest" type="button">DEVFEST</button>
             </div>
             <div className="difficulty cpu-level">
               <span>CPU</span>

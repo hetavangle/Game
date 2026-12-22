@@ -1220,6 +1220,7 @@ var VD = [`easy`, `normal`, `hard`],
         hud: a
       } = this.ctx;
       const showReal = showFighterStep(this, this.drawAmount ?? 1);
+      const room = hitRoom(this, e);
       const ownsPose = this.phase === `super` || this.phase === `grapple` || this.phase === `entrance`;
       for (let i of [0, 1]) {
         let a = this.fighters[i],
@@ -1251,7 +1252,7 @@ var VD = [`easy`, `normal`, `hard`],
           let n = this.smooth[i],
             r = Math.exp(-e * 14);
           n.x *= r, n.y *= r;
-          let o = a.x + n.x,
+          let o = a.x + n.x + room[i],
             s = Math.max(0, a.y + n.y);
           d ? c.setTransform(o, s, a.facing, t, Math.PI / 2 - .3) : f ? (c.setMirror?.(a.facing < 0), c.setTransform(o, s, a.facing, t, a.state === `victory` ? Math.PI / 2 - .08 : a.char.id === "shade" ? .14 : eh)) : c.setTransform(o, s, a.facing, t);
         }
@@ -1482,10 +1483,12 @@ var VD = [`easy`, `normal`, `hard`],
     }
     popup(e, t, n, r) {
       let i = document.createElement(`div`);
-      i.className = `popup`, i.textContent = e, i.style.left = `${t}px`, i.style.top = `${n}px`, i.style.color = r, this.popups.appendChild(i);
+      i.className = `popup`, i.textContent = e, i.style.left = `${t}px`, i.style.top = `${n}px`, i.style.color = popupColor(r), this.popups.appendChild(i);
       let a = i.offsetWidth / 2 + 8,
-        o = i.offsetHeight / 2 + 8;
-      i.style.left = `${Math.min(Math.max(t, a), window.innerWidth - a)}px`, i.style.top = `${Math.min(Math.max(n, o + window.innerHeight * .12), window.innerHeight - o)}px`, window.setTimeout(() => i.remove(), 1100);
+        o = i.offsetHeight / 2 + 8,
+        // The text drifts up by .4 of its height, so leave that much below the HUD.
+        ceiling = Math.max(window.innerHeight * .12, document.querySelector(`#pause-btn`)?.getBoundingClientRect().bottom ?? 0) + i.offsetHeight * .4 - 8;
+      i.style.left = `${Math.min(Math.max(t, a), window.innerWidth - a)}px`, i.style.top = `${Math.min(Math.max(n, o + ceiling), window.innerHeight - o)}px`, window.setTimeout(() => i.remove(), 1100);
     }
     speech(e, t, n, r = ``, i = ``) {
       i && this.saying.get(i)?.remove();

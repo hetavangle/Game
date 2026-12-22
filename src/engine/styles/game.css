@@ -461,9 +461,9 @@ button {
 .popup {
   letter-spacing: 2px;
   white-space: nowrap;
-  text-shadow:
-    2px 2px #000,
-    0 0 10px;
+  -webkit-text-stroke: 5px #1b0f08;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 6px #000a;
   font-family:
     Bebas Neue,
     Impact,
@@ -972,7 +972,7 @@ h1.logo {
   }
   to {
     opacity: 0;
-    transform: translate(-50%, -160%) scale(1);
+    transform: translate(-50%, -90%) scale(1);
   }
 }
 @keyframes speech {

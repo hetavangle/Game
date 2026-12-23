@@ -417,6 +417,7 @@ function Th(e, t) {
   return wh = Ch(e, t), wh;
 }
 var fighterDisplayNames = {
+    dhiraj: `DHIRAJ`,
     siddhant: `SIDDHANT`,
     shaurya: `SHAURYA`,
     hrushikesh: `HRUSHIKESH`,
@@ -454,6 +455,7 @@ var fighterDisplayNames = {
     ...Da(e => e.nameplate)
   },
   fighterShortNames = {
+    dhiraj: `Dhiraj`,
     siddhant: `Siddhant`,
     shaurya: `Shaurya`,
     hrushikesh: `Hrushikesh`,
@@ -599,6 +601,7 @@ function zh(e, t = Math.random) {
   }
 }
 var superCommentary = {
+    dhiraj: { hype: `KNOCKOUT ROUND!`, spin: `Jab, jab, cross, goodnight.`, ticker: `Campus Desk: a boxing ring has appeared at PCCE Goa. Nobody signed for it.` },
     siddhant: { hype: `DEMO DAY KEYNOTE!`, spin: `The live demo worked. First try.`, ticker: `Campus Desk: GDG and the Claude Builder Club booked the same stage.` },
     shaurya: { hype: `MERE PAAS CLAUDE PRO MAX HAI!`, spin: `Prompt sent.`, ticker: `Team Terminal: Shaurya hit Enter before anyone could close the lid.` },
     hrushikesh: { hype: `COMPLAINT ESCALATION!`, spin: `He skipped straight to the principal.`, ticker: `Campus Desk: the complaint has reached the principal’s office.` },
@@ -728,6 +731,7 @@ var superCommentary = {
     ...Da(e => e.superLines)
   },
   Vh = {
+    dhiraj: [`That’s the bell.`, `Good round.`],
     siddhant: [`Slides are in the group.`, `Go build something.`],
     shaurya: [`Prompt complete.`, `Should I start a new chat?`],
     hrushikesh: [`I CC’d the principal.`, `No further action needed.`],
@@ -776,6 +780,7 @@ function Hh(e, t, n, r = Math.random) {
       yogi: `DOZER DADA FLATTENS SANSAD!`,
       nitin: `TOLL MAN PAVES OVER SANSAD!`,
       mbapu: `MBAPU CALMS THE SANSAD!`,
+      dhiraj: `DHIRAJ BY KNOCKOUT!`,
       siddhant: `SIDDHANT SHIPS IT!`,
       shaurya: `SHAURYA HITS ENTER!`,
       hrushikesh: `HRUSHIKESH CLOSES THE CASE!`,
@@ -813,6 +818,7 @@ function Hh(e, t, n, r = Math.random) {
       yogi: `DOZER DADA WINS BY A WHISKER!`,
       nitin: `TOLL MAN WINS IN THE FAST LANE!`,
       mbapu: `MBAPU WINS WITH SABAR & SHANTI!`,
+      dhiraj: `DHIRAJ WINS ON POINTS!`,
       siddhant: `SIDDHANT WINS IN THE Q&A!`,
       shaurya: `SHAURYA WINS ON THE LAST PROMPT!`,
       hrushikesh: `HRUSHIKESH FILES THE FINAL APPEAL!`,
@@ -850,6 +856,7 @@ function Hh(e, t, n, r = Math.random) {
   };
 }
 var Uh = {
+  dhiraj: [`Gloves up.`, `Touch gloves.`],
   siddhant: [`Badges on, laptops open.`, `Any questions so far?`],
   shaurya: [`Mere paas Claude Pro Max hai.`, `Give me one prompt.`],
   hrushikesh: [`I’d like to file a complaint.`, `Do you have the HOD’s number?`],

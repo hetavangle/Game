@@ -891,6 +891,7 @@ var bp = `/`,
     hrushikesh: up(bp, `hrushikesh.glb`).split("?")[0] + "?v=hrushikesh-2147-v1",
     shaurya: up(bp, `shaurya.glb`).split("?")[0] + "?v=shaurya-2202-v1",
     siddhant: up(bp, `siddhant.glb`).split("?")[0] + "?v=siddhant-1449-v1",
+    dhiraj: up(bp, `dhiraj.glb`).split("?")[0] + "?v=dhiraj-1600-v1",
     ayush: up(bp, `ayush.glb`).split("?")[0] + "?v=rig-fix-v1",
     nikhil: up(bp, `nikhil.glb`).split("?")[0] + "?v=rig-fix-v1",
     sarthak: up(bp, `sarthak.glb`).split("?")[0] + "?v=rig-fix-v1",
@@ -928,6 +929,7 @@ var bp = `/`,
     hrushikesh: up(bp, `hrushikesh.glb`).split("?")[0] + "?v=hrushikesh-2147-v1",
     shaurya: up(bp, `shaurya.glb`).split("?")[0] + "?v=shaurya-2202-v1",
     siddhant: up(bp, `siddhant.glb`).split("?")[0] + "?v=siddhant-1449-v1",
+    dhiraj: up(bp, `dhiraj.glb`).split("?")[0] + "?v=dhiraj-1600-v1",
     ayush: up(bp, `ayush.glb`).split("?")[0] + "?v=rig-fix-v1",
     nikhil: up(bp, `nikhil.glb`).split("?")[0] + "?v=rig-fix-v1",
     sarthak: up(bp, `sarthak.glb`).split("?")[0] + "?v=rig-fix-v1",
@@ -1390,7 +1392,7 @@ var lm = new Ve(),
         for (let e of t.clips) this.clipActions.set(e.name, this.mixer.clipAction(e));
       }
       this.contact = new C(new ge(.42, 32), sm()), this.contact.rotation.x = -Math.PI / 2, this.contact.renderOrder = -1, this.root.add(this.contact), Ta(e.id) && gp(this.root, this.model, Ea[e.id], e.modelHeight ?? 1), this.applyPose(this.current);
-      this.wear = e.id === `siddhant` ? siddhantLanyards(this) : null, this.wear?.update(0);
+      this.wear = e.id === `siddhant` ? siddhantLanyards(this) : e.id === `dhiraj` ? dhirajGloves(this) : null, this.wear?.update(0);
     }
     updateContact() {
       let e = this.root.position.y;

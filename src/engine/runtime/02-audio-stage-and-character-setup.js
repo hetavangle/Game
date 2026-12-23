@@ -674,6 +674,7 @@ var Fa = Pa(Ma),
   Ia = Pa(Na),
   La = [`ui_tap`, `ui_select`, `ui_confirm`, `ui_back`, `jingle_win`, `jingle_lose`, `hit_1`, `hit_2`, `hit_3`, `block`, `whoosh`, `thud`, `boom`, `slap`, `moo`, `cow_bell`, `chai_ting`, `cup_break`, `news_sting`, `aloolelo`, `charkha`],
   Ra = {
+    dhiraj: [`bell`],
     modi: [`charge_chakra`, `bed_chakra`, `release_chakra`],
     rahul: [`bed_tariff`, `release_tariff`, `eye_zing`, `poof`, `plop`, `horn_short`, `engine_loop`, `drumroll`, `kaching`, `coins`],
     didi: [`bed_jadu`, `release_jadu`, `thunder`, `poof`, `frog`, `snap`, `plop`],
@@ -2453,6 +2454,18 @@ var ro = class {
       winLine:"Slides are in the group. Go build something.",
       facePhoto:"faces/siddhant.webp?v=siddhant-portrait-v1",
       dance:{label:"DEMO DAY DONE!",colors:[0x4285f4,0xfbbc04,0xd97757]}
+    },
+    dhiraj: {
+      id:"dhiraj", name:"Dhiraj", fullName:"Dhiraj", party:"Team Red Corner", accent:"#e2473f",
+      look:{...io,scale:1,glasses:false,beardStyle:"none",hair:2039583,top:13220784,pants:2303021,shoes:11627333},
+      modelHeight:1,headScale:1,walkFwd:2.30,walkBack:1.82,jumpV:7.56,jumpVx:2.50,damageMul:1,fightClips:true,
+      moveNames:{jab:"SNAP JAB!",cross:"ONE-TWO!",kick:"ROPE KICK!",uppercut:"CHIN CHECK!",special1:"BODY SHOT!",special2:"FOOTWORK!"},
+      superName:"KNOCKOUT ROUND",
+      superDesc:"A boxing ring goes up. Dhiraj steps in with jabs, a cross and two hooks, then ends the round with an uppercut.",
+      introLine:"Gloves up.",
+      winLine:"That’s the bell.",
+      facePhoto:"faces/dhiraj.webp?v=dhiraj-portrait-v1",
+      dance:{label:"WINNER!",colors:[0xe2473f,0xf4f1ea,0x2b62c9]}
     },
     shaurya: {
       id:"shaurya", name:"Shaurya", fullName:"Shaurya", party:"Team Terminal", accent:"#e0a971",

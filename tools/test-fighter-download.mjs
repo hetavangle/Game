@@ -15,7 +15,7 @@ test("menu previews and selection share a pending fighter download",async()=>{
   assert.deepEqual(await Promise.all([first,second]),[true,true]);
   assert.deepEqual(progress,[0,38]); assert.equal(loading.size,0);
 });
-const roster=["deepam_schoolboy","shade","hetav","kenneth","abhishek","aryan","tushar","dwayne","dhruv_singer","sarthak","nikhil","ayush","rishi","akash","taksh","shishir","hrushikesh","shaurya","siddhant"];
+const roster=["deepam_schoolboy","shade","hetav","kenneth","abhishek","aryan","tushar","dwayne","dhruv_singer","sarthak","nikhil","ayush","rishi","akash","taksh","shishir","hrushikesh","shaurya","siddhant","dhiraj"];
 const sharedModels=roster.filter(id=>id!=="shade");
 const assets=[...roster,"mobile/shade"];
 for(const file of assets){

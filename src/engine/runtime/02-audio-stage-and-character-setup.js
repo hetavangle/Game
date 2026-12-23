@@ -2461,8 +2461,8 @@ var ro = class {
       modelHeight:1,headScale:1,walkFwd:2.30,walkBack:1.82,jumpV:7.56,jumpVx:2.50,damageMul:1,fightClips:true,
       moveNames:{jab:"SEEDHA JAB!",cross:"EK-DO!",kick:"LAAT BHI HAI!",uppercut:"THODI PE!",special1:"PET PE PUNCH!",special2:"IDHAR-UDHAR!"},
       superName:"KNOCKOUT ROUND",
-      superDesc:"A boxing ring goes up. Dhiraj steps in with jabs, a cross and two hooks, then ends the round with an uppercut.",
-      introLine:"Gloves pehen liye. Aaja!",
+      superDesc:"The gloves go on and a boxing ring goes up. Dhiraj steps in with jabs, a cross and two hooks, then ends the round with an uppercut.",
+      introLine:"Chal, shuru karein?",
       winLine:"Ghanti baj gayi, bhai.",
       facePhoto:"faces/dhiraj.webp?v=dhiraj-portrait-v1",
       dance:{label:"JEET GAYA!",colors:[0xe2473f,0xf4f1ea,0x2b62c9]}

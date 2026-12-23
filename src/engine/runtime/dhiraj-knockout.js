@@ -1,5 +1,5 @@
-/* Dhiraj, the campus boxer. The red gloves stay on for the whole match.
-   In the super a ring goes up and Dhiraj steps in: jab, jab, cross, body
+/* Dhiraj, the campus boxer. Fights bare-handed until the super: the red
+   gloves go on, a ring goes up and Dhiraj steps in with jab, jab, cross, body
    hook, head hook, then the uppercut. Only the uppercut does damage. */
 const DHIRAJ_BOUT = Object.freeze({
   close: 1.42, parry: 3.60, hit: 3.98, away: 4.62, end: 5.80,
@@ -32,12 +32,9 @@ function dhirajGloves(rig) {
   const white = new E({color: 0xf3efe6, roughness: .62});
   const fist = .42, gloves = [];
   for (const [bone, thumb] of hands) {
-    // Shrink the open hand into the glove, including the pose it resets to.
-    bone.scale.setScalar(fist);
-    rig.boneRest.find(rest => rest.bone === bone)?.s.setScalar(fist);
     const glove = new x();
     glove.name = "boxing-glove";
-    glove.scale.setScalar(1 / fist);
+    glove.visible = false;
     const part = (geometry, material, px, py, pz, sx, sy, sz, roll = 0) => {
       const mesh = new C(geometry, material);
       mesh.position.set(px, py, pz);
@@ -52,12 +49,25 @@ function dhirajGloves(rig) {
     part(sleeve, red, 0, -.012, 0, .062, .085, .060);
     part(sleeve, white, 0, -.040, 0, .065, .036, .063);
     bone.add(glove);
-    gloves.push(glove);
+    gloves.push({glove, bone, rest: rig.boneRest.find(rest => rest.bone === bone)?.s});
   }
+  // 0 is bare hands, 1 is gloves on. The open hand shrinks into the glove,
+  // and so does the size it returns to when the rig resets.
+  const wear = on => {
+    const hand = 1 - (1 - fist) * on;
+    for (const {glove, bone, rest} of gloves) {
+      glove.visible = on > .01;
+      glove.scale.setScalar(Math.max(.01, on) / hand);
+      bone.scale.setScalar(hand);
+      rest?.setScalar(hand);
+    }
+  };
   return {
     update() {},
+    wear,
     dispose() {
-      for (const glove of gloves) glove.removeFromParent();
+      wear(0);
+      for (const {glove} of gloves) glove.removeFromParent();
       for (const item of [round, sleeve, red, dark, white]) item.dispose();
     }
   };
@@ -135,6 +145,8 @@ class DhirajKnockout extends ou {
 
     this.ring.scale.y = Math.max(.001, skillSettle((t - .04) / .6, 6, 5) * (1 - ease(f.end - .5, f.end)));
 
+    d.casterRig.wear?.wear?.(ease(.06, .34) * (1 - ease(f.end - .4, f.end - .05)));
+
     const tap = beat(.42, .66, .92), close = ease(.86, f.close), away = ease(f.away, f.end - .15);
     const load = beat(3.16, 3.62, f.hit), rise = ease(f.hit - .16, f.hit + .05);
     const proud = ease(f.hit + .34, f.hit + .62) * (1 - ease(f.end - .55, f.end - .1));
@@ -190,7 +202,7 @@ class DhirajKnockout extends ou {
       if (o.state !== "frozen") o.update(et(), d.caster.x);
     }
 
-    if (cross(.30)) { d.audio.sfx?.("bell", .7); d.speech("caster", "Chal, shuru karein?"); }
+    if (cross(.30)) { d.audio.sfx?.("bell", .7); d.speech("caster", "Gloves pehen liye. Aaja!"); }
     if (cross(.66)) d.audio.thud?.();
     for (const [side, at, height, swing] of f.punches) {
       if (cross(at - .12)) d.audio.whoosh?.();
@@ -238,6 +250,7 @@ class DhirajKnockout extends ou {
     }
   }
   dispose() {
+    this.d.casterRig.wear?.wear?.(0);
     this.root.removeFromParent();
     dhirajDispose(this.root);
   }

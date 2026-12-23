@@ -856,7 +856,7 @@ function Hh(e, t, n, r = Math.random) {
   };
 }
 var Uh = {
-  dhiraj: [`Gloves pehen liye. Aaja!`, `Ring mein milte hain.`],
+  dhiraj: [`Chal, shuru karein?`, `Ring mein milte hain.`],
   siddhant: [`Badges on, laptops open.`, `Any questions so far?`],
   shaurya: [`Mere paas Claude Pro Max hai.`, `Give me one prompt.`],
   hrushikesh: [`I’d like to file a complaint.`, `Do you have the HOD’s number?`],

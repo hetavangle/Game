@@ -35,6 +35,6 @@ The production build is a static site in `dist/`. Source maps are omitted from p
 - `src/engine/chunks/rooms.js`: WebRTC peer-to-peer room signaling (PeerJS broker + `/api/ice` STUN/TURN endpoint) for **Play with a Friend**.
 - `characters/`: active source fighter models, portraits, audio, and reusable rig templates (`tools/game-build/fighter-assets.mjs` copies them into `public/`).
 - `public/`: served static assets (shared compact `.glb` models across desktop and mobile except `models/mobile/shade.glb`).
-- `tools/`: build, asset preparation, and regression tests. `tools/mend-fighters/` repairs a new fighter model: seams, cloth weights, finger bones, kick clips and texture padding.
+- `tools/`: build, asset preparation, and regression tests. `tools/mend-fighters/` repairs a new fighter model: seams, cloth weights, finger bones, kick clips and texture padding. `tools/skill-sounds/` makes the sounds for each skill; `src/engine/runtime/skill-sounds.js` sets when they play.
 
 Edit the source files rather than generated output. Vite runs the game source build automatically. Fighter models load in the background so the title and character menu can open before all downloads finish.

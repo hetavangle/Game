@@ -904,7 +904,7 @@ var VD = [`easy`, `normal`, `hard`],
         scene: u,
         cam: c,
         fx: l,
-        audio: o,
+        audio: r ? o : skillAudio(o, n.char.id),
         arena: s,
         caster: n,
         target: i,
@@ -920,7 +920,9 @@ var VD = [`easy`, `normal`, `hard`],
       }, r), this.startS400(e, i), this.endFinisher();
       let d = this.ctx.cine;
       d?.superStart(n.char.accent);
+      const landed = r ? () => {} : scoreSkill(this.superMove, n.char.id, o);
       let f = () => {
+        landed();
         let t = this.rigs[i.side];
         // Every super lands the same way: hold for a beat, then let it fly.
         this.timeScale = .2, this.slowMoTime = .15;

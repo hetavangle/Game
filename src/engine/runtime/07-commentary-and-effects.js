@@ -57,10 +57,13 @@ function ch(e, t, n, phase) {
       } : e.moveRel < 0 ? {
         name: `walk_back`,
         time: t,
+        // Feet follow the ground covered, so they stop skating.
+        cycle: e.walkDistance,
         loop: !0
       } : {
         name: `walk_fwd`,
         time: t,
+        cycle: e.walkDistance / 1.25,
         loop: !0
       };
     case `crouch`:

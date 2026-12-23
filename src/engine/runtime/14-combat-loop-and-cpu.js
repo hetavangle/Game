@@ -651,6 +651,7 @@ var VD = [`easy`, `normal`, `hard`],
           combo: e.defender.comboHits
         }
       });
+      pushMotion(this.rigs[e.defender.side], e.defender.lastHitHeight, e.moveId, e.damage, e.blocked);
       let {
           fx: t,
           audio: n,
@@ -920,8 +921,12 @@ var VD = [`easy`, `normal`, `hard`],
       let d = this.ctx.cine;
       d?.superStart(n.char.accent);
       let f = () => {
-        if (!d) return;
         let t = this.rigs[i.side];
+        // Every super lands the same way: hold for a beat, then let it fly.
+        this.timeScale = .2, this.slowMoTime = .15;
+        pushMotion(t, `high`, `super`, 24, !1);
+        superImpactBurst(l, i, n.char.accent);
+        if (!d) return;
         d.impact(e => t.chestWorld(e)), c.punch(7, (this.screenSide(e) === 0 ? 1 : -1) * .07);
       };
       if (this.superMove.onImpact = f, Ta(n.char.id) && !r) {
@@ -942,7 +947,7 @@ var VD = [`easy`, `normal`, `hard`],
         portrait: this.ctx.portraits[n.char.id],
         accent: n.char.accent,
         side: this.screenSide(e)
-      }), o.sfx(`cutin_slash`, .9)) : a.superBanner(n.char, this.ctx.portraits[n.char.id], this.screenSide(e), n.char.id === "shade" || n.char.id === "dwayne" || n.char.id === "taksh" || n.char.id === "siddhant" || n.char.id === "dhiraj" ? 910 : n.char.id === `nitin` ? 1e3 : 1700);
+      }), o.sfx(`cutin_slash`, .9)) : a.superBanner(n.char, this.ctx.portraits[n.char.id], this.screenSide(e), localStrikeStyles[n.char.id] || n.char.id === `shade` ? 950 : n.char.id === `nitin` ? 1e3 : 1700);
       a.setVignette(!0), s.setMood(.65);
       let p = r ? r.clip : qn[n.char.id];
       p && o.playClip(p, r ? 1 : ir[n.char.id] ?? 1, !!r), this.ctx.news.event({
@@ -1229,12 +1234,17 @@ var VD = [`easy`, `normal`, `hard`],
           l = a.state === `victory` || a.state === `intro` && !!a.char.danceIntro,
           u = this.phase === `intro` && !!this.entry && i === this.entrySide,
           d = l && !u && this.phase !== `super` && this.phase !== `grapple` && !!c.playDance?.(t),
-          f = !d && this.showsClip(i) && !!c.playClip?.(this.clipFor(i), t);
+          clip = !d && this.showsClip(i),
+          free = this.phase === `super` || this.phase === `grapple`;
+        // Face the right way first, so a change of side is blended too.
+        d || free && clip || c.setMirror?.(clip && !u && a.facing < 0), lookMotion(c, this.fighters[1 - i].x - a.x, this.phase === `fight` && a.grounded && !a.attack ? this.fighters[1 - i].y : 0);
+        const f = clip && !!c.playClip?.(this.clipFor(i), t);
         !d && !f && (c.stopDance?.(), c.stopClip?.(), c.blendTo(o, s, t)), f || c.setMirror?.(!1);
         let p = this.phase === `grapple` ? this.grapple : null,
           m = this.phase === `super` && i !== this.superCaster && !this.shieldedDefender(i) ? this.superMove : null,
           h = p ? i === this.grappleSide ? p.attTf : p.defTf : (this.phase === `super` && i === this.superCaster ? this.superMove?.casterTf : m?.targetTf) ?? (u ? this.entry?.tf ?? null : null);
-        if (h) c.setFree(h.x, h.y, h.z, h.yaw, h.roll);else {
+        if (h) c.setFree(h.x, h.y, h.z, easeFacing(c, h.yaw, t), h.roll);else {
+          c.motionState && (c.motionState.free = !1);
           let n = this.smooth[i],
             r = Math.exp(-e * 14);
           n.x *= r, n.y *= r;
@@ -1435,7 +1445,7 @@ var VD = [`easy`, `normal`, `hard`],
       }, t + 200);
     }
     superBanner(e, t, n, r = 1700) {
-      this.banner.innerHTML = `<img src="${t}" alt=""><div><small>${e.name}</small><span>${e.superName}!</span></div>`, this.banner.style.setProperty(`--accent`, e.accent), this.banner.className = `show ${n === 0 ? `from-left` : `from-right`}`, this.bannerTimer !== null && window.clearTimeout(this.bannerTimer), this.bannerTimer = window.setTimeout(() => {
+      this.banner.innerHTML = `<img src="${t}" alt=""><div><small>${e.name}</small><span>${e.superName}!</span></div>`, this.banner.style.setProperty(`--accent`, e.accent), this.banner.style.setProperty(`--letters`, String(e.superName.length + 1)), this.banner.style.setProperty(`--hold`, `${r}ms`), this.banner.className = `show ${n === 0 ? `from-left` : `from-right`}`, this.bannerTimer !== null && window.clearTimeout(this.bannerTimer), this.bannerTimer = window.setTimeout(() => {
         this.banner.className = ``, this.bannerTimer = null;
       }, r);
     }
@@ -1474,6 +1484,12 @@ var VD = [`easy`, `normal`, `hard`],
         o = i.offsetHeight / 2 + 8;
       i.style.left = `${Math.min(Math.max(t, a), window.innerWidth - a)}px`, i.style.top = `${Math.min(Math.max(n, o + window.innerHeight * .12), window.innerHeight - o)}px`, window.setTimeout(() => i.remove(), 1100);
     }
+    // The pause button sits in the middle on phones. Move the bubble under it.
+    clearOfPause(e) {
+      const button = document.querySelector(`#pause-btn`)?.getBoundingClientRect(), left = parseFloat(e.style.left), half = e.offsetWidth / 2, top = parseFloat(e.style.top);
+      if (!button?.width || left + half < button.left - 4 || left - half > button.right + 4 || top - e.offsetHeight > button.bottom || top < button.top) return;
+      e.style.top = `${button.bottom + 6 + e.offsetHeight}px`;
+    }
     speech(e, t, n, r = ``, i = ``) {
       i && this.saying.get(i)?.remove();
       let a = document.createElement(`div`);
@@ -1484,7 +1500,7 @@ var VD = [`easy`, `normal`, `hard`],
         l = window.innerHeight;
       o > c - 16 && (a.style.whiteSpace = `normal`, a.style.width = `${c - 16}px`);
       let u = Math.min(a.offsetWidth, c - 16) / 2;
-      a.style.left = `${Math.min(c - 8 - u, Math.max(8 + u, t))}px`, a.style.top = `${Math.min(l * .62, Math.max(8 + s + 50, n))}px`, window.setTimeout(() => {
+      a.style.left = `${Math.min(c - 8 - u, Math.max(8 + u, t))}px`, a.style.top = `${Math.min(l * .62, Math.max(8 + s + 64, n))}px`, this.clearOfPause(a), window.setTimeout(() => {
         a.remove(), i && this.saying.get(i) === a && this.saying.delete(i);
       }, 2e3);
     }

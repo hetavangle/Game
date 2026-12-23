@@ -416,7 +416,7 @@ button {
   padding: 0 6vw;
   display: flex;
   position: fixed;
-  top: 58%;
+  top: 74%;
   left: 0;
   right: 0;
 }
@@ -439,11 +439,12 @@ button {
     Bebas Neue,
     Impact,
     sans-serif;
-  font-size: clamp(36px, 6vw, 80px);
+  white-space: nowrap;
+  font-size: min(clamp(36px, 6vw, 80px), calc(120vw / var(--letters, 1)));
   font-style: italic;
 }
 #super-banner.show {
-  animation: 1.7s ease-in-out forwards banner;
+  animation: var(--hold, 1.7s) ease-in-out forwards banner;
 }
 #super-banner.from-right {
   text-align: right;
@@ -1804,8 +1805,8 @@ html.touch #touch .actions button.super.not-ready {
   }
   html.touch #super-banner {
     gap: 10px;
-    height: 66px;
-    top: 52%;
+    height: 60px;
+    top: 76%;
   }
   html.touch #super-banner img {
     width: 60px;
@@ -1815,7 +1816,7 @@ html.touch #touch .actions button.super.not-ready {
     font-size: 15px;
   }
   html.touch #super-banner span {
-    font-size: 34px;
+    font-size: min(34px, calc(120vw / var(--letters, 1)));
   }
   html.touch .speech {
     padding: 3px 10px;

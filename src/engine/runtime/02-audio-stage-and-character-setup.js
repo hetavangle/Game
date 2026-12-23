@@ -2452,7 +2452,7 @@ var ro = class {
       superDesc:"Siddhant frames the rival in GDG code brackets, stacks three demo cards overhead and fires a Claude Builder beam.",
       introLine:"Welcome, builders. Badges on?",
       winLine:"Slides are in the group. Go build something.",
-      facePhoto:"faces/siddhant.webp?v=siddhant-portrait-v1",
+      facePhoto:"faces/siddhant.webp?v=siddhant-relaxed-v2",
       dance:{label:"DEMO DAY DONE!",colors:[0x4285f4,0xfbbc04,0xd97757]}
     },
     dhiraj: {
@@ -2464,7 +2464,7 @@ var ro = class {
       superDesc:"The gloves go on and a boxing ring goes up. Dhiraj steps in with jabs, a cross and two hooks, then ends the round with an uppercut.",
       introLine:"Chal, shuru karein?",
       winLine:"Ghanti baj gayi, bhai.",
-      facePhoto:"faces/dhiraj.webp?v=dhiraj-portrait-v1",
+      facePhoto:"faces/dhiraj.webp?v=dhiraj-relaxed-v2",
       dance:{label:"JEET GAYA!",colors:[0xe2473f,0xf4f1ea,0x2b62c9]}
     },
     shaurya: {

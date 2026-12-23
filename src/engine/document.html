@@ -58,8 +58,20 @@
     <link rel="modulepreload" crossorigin href="/assets/three-JO4bes34.js">
     <link rel="stylesheet" crossorigin href="/assets/main-DMmy6fBF.css?v=__ENGINE_REV__">
     <link rel="prefetch" href="/faces/roster-thumbs.webp?v=roster-fast-v2" as="image">
-    <link rel="preload" href="/models/hetav.glb?v=mended-v1" as="fetch" crossorigin="anonymous">
-    <link rel="preload" href="/models/kenneth.glb?v=mended-v1" as="fetch" crossorigin="anonymous" fetchpriority="low">
+    <script>
+      // Start the two default fighters early. Phones use the lighter copies, so this must match
+      // the touch check in runtime/00 and campusModel in runtime/04.
+      (function () {
+        var phone = (matchMedia('(pointer: coarse)').matches && (navigator.maxTouchPoints || 0) > 0) || new URLSearchParams(location.search).get('mobile') === '1';
+        ['hetav', 'kenneth'].forEach(function (id, i) {
+          var link = document.createElement('link');
+          link.rel = 'preload'; link.as = 'fetch'; link.crossOrigin = 'anonymous';
+          if (i) link.setAttribute('fetchpriority', 'low');
+          link.href = phone ? '/models/mobile/' + id + '.glb?v=phone-v1' : '/models/' + id + '.glb?v=mended-v1';
+          document.head.appendChild(link);
+        });
+      })();
+    </script>
   <style>
       #select .cs-panel .options .stage-pick { display:flex; gap:4px; max-width:100% }
       #select .cs-panel .options .stage-pick button { white-space:nowrap; padding-inline:6px; letter-spacing:1px }

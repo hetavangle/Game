@@ -1,6 +1,7 @@
 import {readFileSync,statSync,openSync,readSync,closeSync} from "node:fs";
 import assert from "node:assert/strict";
 import {test} from "node:test";
+import {readModel} from "./read-model.mjs";
 const root=new URL("../",import.meta.url);
 const source=readFileSync(new URL("src/engine/runtime/04-local-profile-and-fighter-assets.js",root),"utf8");
 test("menu previews and selection share a pending fighter download",async()=>{
@@ -43,16 +44,50 @@ for(const file of assets){
 
 test("default preloads match selection and all roster portraits fit in one small request",()=>{
   const html=readFileSync(new URL("src/engine/document.html",root),"utf8");
-  assert.match(html,/models\/hetav\.glb\?v=mended-v1/);
-  assert.match(html,/models\/kenneth\.glb\?v=mended-v1/);
+  const preloads=touch=>{
+    const code=/<script>\s*\/\/ Start the two default fighters early[\s\S]*?<\/script>/.exec(html)[0].replace(/<\/?script>/g,""), links=[];
+    new Function("matchMedia","navigator","location","document",code)(()=>({matches:touch}),{maxTouchPoints:touch?5:0},{search:""},
+      {createElement:()=>({setAttribute(){}}),head:{appendChild:link=>links.push(link.href)}});
+    return links;
+  };
+  const model=N=>new Function("N",/var campusModel = [^\n]+/.exec(source)[0]+"return campusModel")(N);
+  for(const touch of [true,false])assert.deepEqual(preloads(touch),["hetav","kenneth"].map(model(touch)));
   assert.doesNotMatch(html,/hetav\.glb\?v=2026/);
   assert.match(html,/roster-thumbs\.webp\?v=roster-fast-v2/);
   assert.ok(statSync(new URL("public/faces/roster-thumbs.webp",root)).size<40_000);
 });
 
-test("fighters with one model use the same valid path on desktop and mobile",()=>{
+test("phones load the light model of every campus fighter and keep the full one as a fallback",()=>{
   for (const fighter of sharedModels){
-    assert.ok(source.includes(fighter+": up(bp, "+String.fromCharCode(96)+fighter+".glb"), fighter);
-    assert.ok(!source.includes(fighter+": xp("), fighter);
+    assert.ok(source.includes(fighter+": campusModel(`"+fighter+"`)"), fighter);
+    assert.ok(source.includes(fighter+": up(bp, `"+fighter+".glb`"), fighter+" fallback");
   }
+});
+
+// If this fails after a model change, rebuild its phone copy with tools/phone-models.
+for(const id of sharedModels) test(id+" phone model is light and moves exactly like the full one",async()=>{
+  const phone=new URL("public/models/mobile/"+id+".glb",root);
+  assert.ok(statSync(phone).size<1e6);
+  const [a,b]=await Promise.all([readModel(new URL("public/models/"+id+".glb",root)),readModel(phone)]);
+  const bones=r=>r.listSkins()[0].listJoints().map(j=>j.getName());
+  assert.deepEqual(bones(b),bones(a));
+  const count=r=>r.listMeshes().flatMap(m=>m.listPrimitives()).reduce((n,p)=>n+p.getIndices().getCount()/3,0);
+  assert.ok(count(b)<=30000&&count(b)>=Math.min(9000,count(a)));
+  assert.equal(b.listMaterials()[0].getName(),a.listMaterials()[0].getName());
+  const A=a.listAnimations(),B=b.listAnimations();
+  assert.deepEqual(B.map(c=>c.getName()),A.map(c=>c.getName()));
+  A.forEach((clip,i)=>{
+    const from=clip.listChannels(),to=B[i].listChannels();assert.equal(to.length,from.length);
+    from.forEach((channel,k)=>{
+      assert.equal(to[k].getTargetNode().getName(),channel.getTargetNode().getName());
+      assert.equal(to[k].getTargetPath(),channel.getTargetPath());
+      const s=channel.getSampler(),t=to[k].getSampler();
+      assert.deepEqual(t.getInput().getArray(),s.getInput().getArray());
+      const x=[],y=[];
+      for(let f=0;f<s.getOutput().getCount();f++){
+        s.getOutput().getElement(f,x);t.getOutput().getElement(f,y);
+        x.forEach((v,n)=>assert.ok(Math.abs(v-y[n])<1e-4,clip.getName()));
+      }
+    });
+  });
 });

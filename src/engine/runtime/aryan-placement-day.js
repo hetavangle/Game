@@ -6,7 +6,7 @@ const aryanPlacementBeat=(t,a,b,c)=>aryanPlacementEase(t,a,b)*(1-aryanPlacementE
 
 // Preload once so the cover is ready even on the first cast.
 const aryanQuestLogo=typeof Image==="undefined" ? null : new Image();
-if(aryanQuestLogo)aryanQuestLogo.src="/art/quest-educare.png";
+if(aryanQuestLogo)aryanQuestLogo.src="/art/quest-educare.webp";
 
 function aryanPlacementProps(dir){
   const book=new x(),cover=new x(),result=new x(),admission=new x(),offer=new x(),bundle=new x(),envelope=new x();

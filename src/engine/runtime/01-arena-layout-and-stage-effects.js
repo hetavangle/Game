@@ -526,9 +526,9 @@ var pn = class {
       // Other arenas are built when first chosen (see setStage). Off-roster arenas are never built.
       pcceCampus(this.themeGroups.pcce);
       let d = ln;
-      this.crowd = new _(new Je(.22, .5, 4, 8), fn({
+      this.crowd = new _(N ? new Je(.22, .5, 2, 6) : new Je(.22, .5, 4, 8), fn({
         roughness: .9
-      }), d), this.crowdHeads = new _(new w(.16, 10, 8), fn({
+      }), d), this.crowdHeads = new _(N ? new w(.16, 7, 5) : new w(.16, 10, 8), fn({
         roughness: .8
       }), d);
       let f = [16750899, 16777215, 1280008, 3054591, 14688650, 16765503, 11022898, 7031766],

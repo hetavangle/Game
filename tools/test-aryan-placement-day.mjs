@@ -105,9 +105,10 @@ test("Quest Educare cover uses the supplied artwork including when decoding fini
   const texture=(w,h,draw)=>{draw(canvas.getContext());return {image:canvas};};
   const props=new Function("Image","ou","x","C","T","E","h","Xt","superMoveRegistry",
     source+"\nreturn aryanPlacementProps;")(ImageFixture,Fixture,Group,Mesh,Box,Standard,Basic,texture,{});
-  assert.equal(logo.src,"/art/quest-educare.png");
+  assert.equal(logo.src,"/art/quest-educare.webp");
   const file=readFileSync(new URL("../public"+logo.src,import.meta.url));
-  assert.deepEqual([file.readUInt32BE(16),file.readUInt32BE(20)],[640,640]);
+  assert.equal(file.toString("latin1",8,16),"WEBPVP8 ");
+  assert.deepEqual([file.readUInt16LE(26)&0x3fff,file.readUInt16LE(28)&0x3fff],[640,640]);
   const first=props(1);
   assert.equal(calls.length,0);
   logo.naturalWidth=640;logo.complete=true;pending();

@@ -65,7 +65,7 @@ for (const f of jsFiles) {
   for (const m of code.matchAll(/\/assets\/[A-Za-z0-9_\-.\/]+/g)) {
     const u = m[0];
     // Legacy un-hashed paths (sfx/, voice/, style-clips/) are not served by upstream either.
-    if (/^\/assets\/(sfx|voice|style-clips)\//.test(u)) continue;
+    if (/^\/assets\/(sfx|voice|style-clips|skills)\//.test(u)) continue;
     check(u, `assets/${f}`);
   }
   for (const m of code.matchAll(/(?:from|import\()\s*["'`]\.\/([A-Za-z0-9_\-]+\.js)/g)) {

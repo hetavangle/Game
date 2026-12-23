@@ -190,7 +190,7 @@ class DhirajKnockout extends ou {
       if (o.state !== "frozen") o.update(et(), d.caster.x);
     }
 
-    if (cross(.30)) { d.audio.sfx?.("bell", .7); d.speech("caster", "Gloves up."); }
+    if (cross(.30)) { d.audio.sfx?.("bell", .7); d.speech("caster", "Chal, shuru karein?"); }
     if (cross(.66)) d.audio.thud?.();
     for (const [side, at, height, swing] of f.punches) {
       if (cross(at - .12)) d.audio.whoosh?.();
@@ -200,7 +200,7 @@ class DhirajKnockout extends ou {
       d.audio.sfx?.(swing ? "hit_2" : "hit_1", .6);
       d.cam.shake(swing ? .10 : .055, .12);
     }
-    if (cross(3.24)) d.speech("caster", "Last one.");
+    if (cross(3.24)) d.speech("caster", "Yeh lo, last wala!");
     if (cross(f.hit - .16)) d.audio.whoosh?.();
     if (cross(f.hit)) {
       this.hit = true;

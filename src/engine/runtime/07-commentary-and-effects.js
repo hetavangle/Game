@@ -601,7 +601,7 @@ function zh(e, t = Math.random) {
   }
 }
 var superCommentary = {
-    dhiraj: { hype: `KNOCKOUT ROUND!`, spin: `Jab, jab, cross, goodnight.`, ticker: `Campus Desk: a boxing ring has appeared at PCCE Goa. Nobody signed for it.` },
+    dhiraj: { hype: `KNOCKOUT ROUND!`, spin: `Ek, do, teen... good night!`, ticker: `Campus Desk: a boxing ring has appeared at PCCE Goa. Nobody signed for it.` },
     siddhant: { hype: `DEMO DAY KEYNOTE!`, spin: `The live demo worked. First try.`, ticker: `Campus Desk: GDG and the Claude Builder Club booked the same stage.` },
     shaurya: { hype: `MERE PAAS CLAUDE PRO MAX HAI!`, spin: `Prompt sent.`, ticker: `Team Terminal: Shaurya hit Enter before anyone could close the lid.` },
     hrushikesh: { hype: `COMPLAINT ESCALATION!`, spin: `He skipped straight to the principal.`, ticker: `Campus Desk: the complaint has reached the principal’s office.` },
@@ -731,7 +731,7 @@ var superCommentary = {
     ...Da(e => e.superLines)
   },
   Vh = {
-    dhiraj: [`That’s the bell.`, `Good round.`],
+    dhiraj: [`Ghanti baj gayi, bhai.`, `Ek round aur?`],
     siddhant: [`Slides are in the group.`, `Go build something.`],
     shaurya: [`Prompt complete.`, `Should I start a new chat?`],
     hrushikesh: [`I CC’d the principal.`, `No further action needed.`],
@@ -856,7 +856,7 @@ function Hh(e, t, n, r = Math.random) {
   };
 }
 var Uh = {
-  dhiraj: [`Gloves up.`, `Touch gloves.`],
+  dhiraj: [`Gloves pehen liye. Aaja!`, `Ring mein milte hain.`],
   siddhant: [`Badges on, laptops open.`, `Any questions so far?`],
   shaurya: [`Mere paas Claude Pro Max hai.`, `Give me one prompt.`],
   hrushikesh: [`I’d like to file a complaint.`, `Do you have the HOD’s number?`],

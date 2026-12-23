@@ -2459,13 +2459,13 @@ var ro = class {
       id:"dhiraj", name:"Dhiraj", fullName:"Dhiraj", party:"Team Red Corner", accent:"#e2473f",
       look:{...io,scale:1,glasses:false,beardStyle:"none",hair:2039583,top:13220784,pants:2303021,shoes:11627333},
       modelHeight:1,headScale:1,walkFwd:2.30,walkBack:1.82,jumpV:7.56,jumpVx:2.50,damageMul:1,fightClips:true,
-      moveNames:{jab:"SNAP JAB!",cross:"ONE-TWO!",kick:"ROPE KICK!",uppercut:"CHIN CHECK!",special1:"BODY SHOT!",special2:"FOOTWORK!"},
+      moveNames:{jab:"SEEDHA JAB!",cross:"EK-DO!",kick:"LAAT BHI HAI!",uppercut:"THODI PE!",special1:"PET PE PUNCH!",special2:"IDHAR-UDHAR!"},
       superName:"KNOCKOUT ROUND",
       superDesc:"A boxing ring goes up. Dhiraj steps in with jabs, a cross and two hooks, then ends the round with an uppercut.",
-      introLine:"Gloves up.",
-      winLine:"That’s the bell.",
+      introLine:"Gloves pehen liye. Aaja!",
+      winLine:"Ghanti baj gayi, bhai.",
       facePhoto:"faces/dhiraj.webp?v=dhiraj-portrait-v1",
-      dance:{label:"WINNER!",colors:[0xe2473f,0xf4f1ea,0x2b62c9]}
+      dance:{label:"JEET GAYA!",colors:[0xe2473f,0xf4f1ea,0x2b62c9]}
     },
     shaurya: {
       id:"shaurya", name:"Shaurya", fullName:"Shaurya", party:"Team Terminal", accent:"#e0a971",

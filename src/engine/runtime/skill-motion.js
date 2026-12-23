@@ -224,7 +224,7 @@ const skillColors = {
   deepam_schoolboy: 0xffd16b, shade: 0x60ddff, hetav: 0x54fcdf,
   kenneth: 0x6affcc, abhishek: 0xffab59, aryan: 0xff9260,
   tushar: 0xffdb73, dwayne: 0x70fb8e, dhruv_singer: 0xdca1ff,
-  nikhil: 0xffb669, ayush: 0xff7270, sarthak: 0x67d9c5, rishi: 0xf7bd60, akash: 0xdb6a75, taksh: 0x479c83, shishir: 0xb67c64, hrushikesh: 0xbb8066, shaurya: 0xe0a971, siddhant: 0x7fb2e6
+  nikhil: 0xffb669, ayush: 0xff7270, sarthak: 0x67d9c5, rishi: 0xf7bd60, akash: 0xdb6a75, taksh: 0x479c83, shishir: 0xb67c64, hrushikesh: 0xbb8066, shaurya: 0xe0a971, siddhant: 0x4c8bf5, dhiraj: 0xe2473f
 };
 
 // Sample after the rig's clip has advanced. Only allocate when a fighter

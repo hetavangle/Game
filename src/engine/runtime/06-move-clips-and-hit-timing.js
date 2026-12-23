@@ -1020,7 +1020,7 @@ var Ym = [2.9, 5.9],
       strikes: {
         jab: U(`jab`),
         cross: U(`palm_m`, 1),
-        kick: U(`g_bigupper`),
+        kick: U(`highkick`),
         uppercut: U(`g_bigupper`),
         roundhouse: U(`twirl`),
         finisher: U(`spinflip`),
@@ -1620,7 +1620,7 @@ var Ym = [2.9, 5.9],
     hetav: {
       jab: [.73, 1.28, .57],
       cross: [.72, 1.49, 1.77],
-      kick: [.75, 1.09, .44],
+      kick: [.82, 1.38, .76],
       uppercut: [.75, 1.09, .44],
       roundhouse: [.92, .61, 1.69],
       finisher: [.91, 1.26, 1.94],
@@ -1820,7 +1820,7 @@ var Ym = [2.9, 5.9],
 
 // These fighters use the same retargeted clip library as Dhruv.
 // Register the clip set and the actual collision timings together.
-for (const id of ["sarthak", "nikhil", "ayush", "rishi", "akash", "taksh", "shishir", "hrushikesh", "shaurya", "siddhant"]) {
+for (const id of ["sarthak", "nikhil", "ayush", "rishi", "akash", "taksh", "shishir", "hrushikesh", "shaurya", "siddhant", "dhiraj"]) {
   fighterMoveClips[id] = th[id] = fighterMoveClips.dhruv_singer;
   fighterHitTimings[id] = Qm[id] = fighterHitTimings.dhruv_singer;
 }

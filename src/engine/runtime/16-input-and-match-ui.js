@@ -100,7 +100,7 @@ function CA() {
 }
 var wA = !1;
 function TA(e) {
-  e !== Rk && at(e), (e === `select` || e === `title` || e === `online` || e === `ranked`) && (Gj(), endChapterRun()), e !== `result` && document.querySelector(`#daily-result`)?.classList.add(`hidden`), e === `select` && Gk?.paintButton(), wA || e !== `select` && e !== `online` && e !== `ranked` && e !== `battle` || (wA = !0, J.preloadVoices(), A(`game_enter`, {
+  e !== Rk && at(e), (e === `select` || e === `title` || e === `online` || e === `ranked`) && Gj(), e !== `result` && document.querySelector(`#daily-result`)?.classList.add(`hidden`), e === `select` && Gk?.paintButton(), wA || e !== `select` && e !== `online` && e !== `ranked` && e !== `battle` || (wA = !0, J.preloadVoices(), A(`game_enter`, {
     via: new URLSearchParams(location.search).has(`room`) ? `invite` : `title`
   })), Rk = e, $O(e === `result`), e === `title` && AA(kA.get().kohinoor_claimed), eA.title.classList.toggle(`hidden`, e !== `title`), eA.online.classList.toggle(`hidden`, e !== `online`), tA.root.classList.toggle(`hidden`, e !== `ranked`), document.body.classList.toggle(`ranked-screen`, e === `ranked`), eA.select.classList.toggle(`hidden`, e !== `select`), eA.result.classList.toggle(`hidden`, e !== `result`), document.body.classList.toggle(`in-battle`, e === `battle`), CA(), e !== `battle` && hk.show(!1);
 }
@@ -374,10 +374,6 @@ function rj(e) {
 }
 function ij() {
   if (oA) return;
-  if (chapterRun) {
-    continueChapter();
-    return;
-  }
   if (Z && !Z.battle && Rk !== `battle`) {
     $.ready = !$.ready, J.uiSelect(), jM(), WA(), IM();
     return;
@@ -621,7 +617,7 @@ async function Hj(e) {
     try: i.tries
   }), Rm(`📰 ${a.title}: ${a.rule}`, `info`, 4e3));
   let g = q(`#daily-tag`);
-  g.hidden = !a, g.textContent = a ? `📰 ${a.title.toUpperCase()}` : ``, g.title = a?.rule ?? ``, chapterRun && (g.hidden = !1, g.textContent = chapterTag()), Z && (Z.battle = X, Z.send({
+  g.hidden = !a, g.textContent = a ? `📰 ${a.title.toUpperCase()}` : ``, g.title = a?.rule ?? ``, Z && (Z.battle = X, Z.send({
     t: `loaded`
   }), bj.at = performance.now(), bj.until = bj.at + xj, X.holdStart = bj.friendCan && !bj.friendLoaded, A(`match_load`, {
     models_ms: hj.models,
@@ -634,7 +630,6 @@ async function Hj(e) {
     difficulty: Z ? `online` : Bk,
     mode: Q ? `ranked` : Z ? `online` : `cpu`
   }), X.onMatchDecided = e => {
-    decideChapterFight(e);
     if (Q && Q.phase === `fight` && X) {
       Q.result = ZM(e, X.match.wins, n), q(`#quit-btn`).textContent = `LEAVE MATCH`;
       let t = Q;
@@ -695,7 +690,7 @@ async function Hj(e) {
     })} · Price ₹5 · Satire Edition`, l(`#paper-headline`).textContent = c.headline, l(`#paper-sub`).textContent = c.sub, l(`#paper-excuse`).textContent = c.excuse, l(`#paper-photo`).setAttribute(`src`, fighterPortraits[t.winner]), l(`#paper-caption`).textContent = `${fighterProfiles[t.winner].fullName} celebrates outside the Sansad. (Cartoon, not a real photo)`;
     let u = Td(),
       d = Z ? $.friend?.tag ?? null : null;
-    l(`#result-sub`).textContent = `${(e ? u : d) ?? fighterProfiles[t.winner].name} WINS! ` + (e ? `${fighterProfiles[Y].name} rules the Sansad!` : `Better luck next election, ${u ?? fighterProfiles[Y].name}.`), Jj(u, d), l(`#select-btn`).textContent = a ? `MAIN MENU` : Z ? `LEAVE ROOM` : `CHARACTER SELECT`, l(`#rematch-btn`).textContent = a ? `⚔️ NEXT MATCH` : Z ? `REMATCH (LOBBY)` : r && !e ? `↻ BACK TO ROUND 1` : `REMATCH`, QM(a), Uj(i, e), chapterRun && paintChapterResult(e), Du(e && !Z), jj?.showResult(Z ? null : Y), TA(`result`);
+    l(`#result-sub`).textContent = `${(e ? u : d) ?? fighterProfiles[t.winner].name} WINS! ` + (e ? `${fighterProfiles[Y].name} rules the Sansad!` : `Better luck next election, ${u ?? fighterProfiles[Y].name}.`), Jj(u, d), l(`#select-btn`).textContent = a ? `MAIN MENU` : Z ? `LEAVE ROOM` : `CHARACTER SELECT`, l(`#rematch-btn`).textContent = a ? `⚔️ NEXT MATCH` : Z ? `REMATCH (LOBBY)` : r && !e ? `↻ BACK TO ROUND 1` : `REMATCH`, QM(a), Uj(i, e), Du(e && !Z), jj?.showResult(Z ? null : Y), TA(`result`);
   };
 }
 function Uj(e, t) {
@@ -1095,12 +1090,6 @@ window.addEventListener(`pagehide`, e => {
   })), Q && !e.persisted && _N(), Z && (e.persisted ? Z.setAway(!0) : Z.leave());
 }), gk.onKey = e => {
   if (qs() || dT()) return;
-  if (chaptersOpen()) {
-    e === `Escape` && (J.uiBack(), hideChapters());
-    return;
-  }
-  // Enter on this button opens it; it must not also start a quick match.
-  if (e === `Enter` && Rk === `select` && document.activeElement?.id === `chapters-btn`) return;
   e === `KeyN` && (J.toggleMute(), sM()), e === `KeyM` && uM(), e === `KeyB` && X?.callBudget();
   let t = !!document.querySelector(`.support-overlay`) || !!document.activeElement?.closest(`#title-signin, #account-btn`);
   if (Rk === `title` && FN && !t && (e === `Enter` || e === `Space`)) J.unlock(), J.uiConfirm(), J.setTrack(`background`), TA(`select`), WA();else if (Rk === `ranked` && e === `Escape`) q(`#rk-back`).click();else if (Rk === `select` && Z) (e === `ArrowLeft` || e === `KeyA`) && FA(NA(Y, -1, $.friendPick)), (e === `ArrowRight` || e === `KeyD`) && FA(NA(Y, 1, $.friendPick)), WA(), e === `Enter` && ij(), e === `Escape` && HM();else if (Rk === `select` && !QA.classList.contains(`hidden`)) (e === `Escape` || e === `Enter`) && $A(!1);else if (Rk === `select`) {
@@ -1320,12 +1309,13 @@ function BM(e) {
 async function VM(e) {
   let t = s(e);
   if (!t) wM(`That room code looks wrong: it should be 4 letters/numbers.`);else {
-    CM(`on-connecting`), q(`#on-connecting-text`).textContent = `Joining room ${t}…`, A(`room_join_attempt`, {
+    Jk?.abort(), Jk = new AbortController(), CM(`on-connecting`), q(`#on-connecting-text`).textContent = `Joining room ${t}…`, A(`room_join_attempt`, {
       via: new URLSearchParams(location.search).has(`room`) ? `link` : `code`
     });
     try {
-      RM(await XC.join(t, TM, DM));
+      RM(await XC.join(t, TM, DM, Jk.signal));
     } catch (e) {
+      if (Jk?.signal.aborted) return;
       A(`room_join_failed`, {
         reason: BM(e)
       }), wM(e instanceof Error ? e.message : String(e));

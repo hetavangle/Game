@@ -96,7 +96,8 @@ function poolWater(clock) {
         for (int n = 0; n < ${N ? 2 : 4}; n++) {
           float a = t * (1.0 - 3.5 / float(n + 1));
           i = p + vec2(cos(a - i.x) + sin(a + i.y), sin(a - i.y) + cos(a + i.x));
-          c += 1.0 / length(vec2(p.x * .005 / sin(i.x + a), p.y * .005 / cos(i.y + a)));
+          float sx = sin(i.x + a), cy = cos(i.y + a);
+          c += 1.0 / max(length(vec2(p.x * .005 / (sx == 0.0 ? 1e-3 : sx), p.y * .005 / (cy == 0.0 ? 1e-3 : cy))), 1e-3);
         }
         c = 1.17 - pow(c / ${N ? 2 : 4}.0, 1.4);
         return clamp(pow(abs(c), 8.0), 0.0, 1.0);
@@ -119,6 +120,25 @@ function poolWater(clock) {
   };
   return water;
 }
+// One instanced mesh per shape. Entries are [x, y, z, w, h, d, color, rx, ry, rz].
+function arenaBatch(group, geometry, entries, material = fn({ roughness: .8 })) {
+  const mesh = new _(geometry, material, entries.length),
+    item = new v(),
+    tint = new Xe();
+  entries.forEach(([x, y, z, w, h, d, color, rx, ry, rz], i) => {
+    item.position.set(x, y, z);
+    item.rotation.set(rx, ry, rz);
+    item.scale.set(w, h, d);
+    item.updateMatrix();
+    mesh.setMatrixAt(i, item.matrix);
+    mesh.setColorAt(i, tint.setHex(color));
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  mesh.computeBoundingSphere();
+  mesh.receiveShadow = true;
+  group.add(mesh);
+}
 const POOL_LANE = 1.95;
 function poolArena(group) {
   group.name = 'Swimming pool';
@@ -131,22 +151,6 @@ function poolArena(group) {
   const box = (x, y, z, w, h, d, color, ry = 0) => boxes.push([x, y, z, w, h, d, color, 0, ry, 0]);
   const rod = (x, y, z, r, height, color, rz = 0, rx = 0) => rods.push([x, y, z, r, height, r, color, rx, 0, rz]);
   const blob = (x, y, z, w, h, d, color) => blobs.push([x, y, z, w, h, d, color, 0, 0, 0]);
-  function batch(geometry, entries) {
-    const mesh = new _(geometry, fn({
-        roughness: .8
-      }), entries.length),
-      item = new v();
-    entries.forEach(([x, y, z, w, h, d, color, rx, ry, rz], i) => {
-      item.position.set(x, y, z);
-      item.rotation.set(rx, ry, rz);
-      item.scale.set(w, h, d);
-      item.updateMatrix();
-      mesh.setMatrixAt(i, item.matrix);
-      mesh.setColorAt(i, new Xe(color));
-    });
-    mesh.receiveShadow = true;
-    group.add(mesh);
-  }
   function panel(x, y, z, w, h, texture) {
     const mesh = new C(new S(w, h), fn({
       map: texture,
@@ -340,11 +344,11 @@ function poolArena(group) {
   }
   for (const side of [-1, 1]) for (let i = 0; i < 16; i++) blob(side * (15 + random() * 5), -.05, -24 + i * 1.3, .7 + random() * .5, .5 + random() * .3, .7, [0x3f7a43, 0x5a8f42][i % 2]);
 
-  batch(new T(1, 1, 1), boxes);
-  batch(new D(1, 1, 1, 8), rods);
-  batch(new D(1, 1, 1, N ? 6 : 8), beads);
-  batch(new D(.03, 1, 1, 10), cones);
-  batch(new w(1, 8, 6), blobs);
+  arenaBatch(group, new T(1, 1, 1), boxes);
+  arenaBatch(group, new D(1, 1, 1, 8), rods);
+  arenaBatch(group, new D(1, 1, 1, N ? 6 : 8), beads);
+  arenaBatch(group, new D(.03, 1, 1, 10), cones);
+  arenaBatch(group, new w(1, 8, 6), blobs);
   const cloth = new we();
   cloth.setAttribute('position', new Ee(new Float32Array(vertices), 3));
   cloth.setAttribute('color', new Ee(new Float32Array(colors), 3));

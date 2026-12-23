@@ -674,6 +674,7 @@ var Fa = Pa(Ma),
   Ia = Pa(Na),
   La = [`ui_tap`, `ui_select`, `ui_confirm`, `ui_back`, `jingle_win`, `jingle_lose`, `hit_1`, `hit_2`, `hit_3`, `block`, `whoosh`, `thud`, `boom`, `slap`, `moo`, `cow_bell`, `chai_ting`, `cup_break`, `news_sting`, `aloolelo`, `charkha`],
   Ra = {
+    dhiraj: [`bell`],
     modi: [`charge_chakra`, `bed_chakra`, `release_chakra`],
     rahul: [`bed_tariff`, `release_tariff`, `eye_zing`, `poof`, `plop`, `horn_short`, `engine_loop`, `drumroll`, `kaching`, `coins`],
     didi: [`bed_jadu`, `release_jadu`, `thunder`, `poof`, `frog`, `snap`, `plop`],
@@ -2443,16 +2444,28 @@ var ro = class {
       }
     },
     siddhant: {
-      id:"siddhant", name:"Siddhant", fullName:"Siddhant", party:"Team Denim", accent:"#7fb2e6",
+      id:"siddhant", name:"Siddhant", fullName:"Siddhant", party:"Team Builder Club", accent:"#4c8bf5",
       look:{...io,scale:1,glasses:false,beardStyle:"none",hair:2368291,top:9417414,pants:2434341,shoes:15263971},
       modelHeight:1,headScale:1,walkFwd:2.26,walkBack:1.78,jumpV:7.60,jumpVx:2.52,damageMul:1,fightClips:true,
-      moveNames:{jab:"QUICK FLASH!",cross:"STRAIGHT SHOT!",kick:"STAR KICK!",uppercut:"LIFT OFF!"},
-      superName:"SHOOTING STAR",
-      superDesc:"Siddhant gathers light into a star between both hands and throws it across the arena.",
-      introLine:"Ready when you are.",
-      winLine:"Good fight.",
+      moveNames:{jab:"MIC CHECK!",cross:"NEXT SLIDE!",kick:"LANYARD SWING!",uppercut:"SHIP IT!",special1:"LIVE CODING!",special2:"LIGHTNING TALK!"},
+      superName:"DEMO DAY KEYNOTE",
+      superDesc:"Siddhant frames the rival in GDG code brackets, stacks three demo cards overhead and fires a Claude Builder beam.",
+      introLine:"Welcome, builders. Badges on?",
+      winLine:"Slides are in the group. Go build something.",
       facePhoto:"faces/siddhant.webp?v=siddhant-portrait-v1",
-      dance:{label:"STAR TURN!",colors:[8368870,16053503,14895155]}
+      dance:{label:"DEMO DAY DONE!",colors:[0x4285f4,0xfbbc04,0xd97757]}
+    },
+    dhiraj: {
+      id:"dhiraj", name:"Dhiraj", fullName:"Dhiraj", party:"Team Red Corner", accent:"#e2473f",
+      look:{...io,scale:1,glasses:false,beardStyle:"none",hair:2039583,top:13220784,pants:2303021,shoes:11627333},
+      modelHeight:1,headScale:1,walkFwd:2.30,walkBack:1.82,jumpV:7.56,jumpVx:2.50,damageMul:1,fightClips:true,
+      moveNames:{jab:"SEEDHA JAB!",cross:"EK-DO!",kick:"LAAT BHI HAI!",uppercut:"THODI PE!",special1:"PET PE PUNCH!",special2:"IDHAR-UDHAR!"},
+      superName:"KNOCKOUT ROUND",
+      superDesc:"The gloves go on and a boxing ring goes up. Dhiraj steps in with jabs, a cross and two hooks, then ends the round with an uppercut.",
+      introLine:"Chal, shuru karein?",
+      winLine:"Ghanti baj gayi, bhai.",
+      facePhoto:"faces/dhiraj.webp?v=dhiraj-portrait-v1",
+      dance:{label:"JEET GAYA!",colors:[0xe2473f,0xf4f1ea,0x2b62c9]}
     },
     shaurya: {
       id:"shaurya", name:"Shaurya", fullName:"Shaurya", party:"Team Terminal", accent:"#e0a971",

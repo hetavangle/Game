@@ -45,10 +45,6 @@ function ah(e) {
 }
 var oh = 1.5,
   sh = .8;
-// Clip seconds per arena unit. The recorded feet cover about .8 units a second
-// going forward and .6 going back, but fighters walk faster than that. This
-// follows the ground as far as it can before the steps look rushed.
-const walkPace = Object.freeze({forward: .84, back: 1.08});
 function ch(e, t, n, phase) {
   let r = e.stateFrames * st,
     i = rh(e.char.id);
@@ -60,11 +56,14 @@ function ch(e, t, n, phase) {
         fade: .08
       } : e.moveRel < 0 ? {
         name: `walk_back`,
-        time: e.walkDistance * walkPace.back,
+        time: t,
+        // Feet follow the ground covered, so they stop skating.
+        cycle: e.walkDistance,
         loop: !0
       } : {
         name: `walk_fwd`,
-        time: e.walkDistance * walkPace.forward,
+        time: t,
+        cycle: e.walkDistance / 1.25,
         loop: !0
       };
     case `crouch`:
@@ -421,6 +420,7 @@ function Th(e, t) {
   return wh = Ch(e, t), wh;
 }
 var fighterDisplayNames = {
+    dhiraj: `DHIRAJ`,
     siddhant: `SIDDHANT`,
     shaurya: `SHAURYA`,
     hrushikesh: `HRUSHIKESH`,
@@ -458,6 +458,7 @@ var fighterDisplayNames = {
     ...Da(e => e.nameplate)
   },
   fighterShortNames = {
+    dhiraj: `Dhiraj`,
     siddhant: `Siddhant`,
     shaurya: `Shaurya`,
     hrushikesh: `Hrushikesh`,
@@ -507,20 +508,20 @@ function Nh(e, t, n, r, i) {
   return a[e] = t, a[jh(e)] = n, a;
 }
 var Ph = {
-    godi: [`{AN} lands {M}!`, `That one woke up the whole campus!`, `Straight out of the sports-day highlight reel.`],
+    godi: [`{AN} lands {M}!`, `That one woke up the whole courtyard!`, `Straight out of the sports-day highlight reel.`],
     troll: [`{AN} put {M} on the syllabus!`, `Camera club, tell me you got that!`, `That replay is going in the fest reel.`]
   },
   Fh = {
     godi: [`{DN} is still on their feet!`, `Plenty of time left on the board.`, `The front row felt that one.`],
     troll: [`{DN} did not revise for that!`, `No extra time on this practical.`, `Save that replay for the group chat.`]
   },
-  Ih = [`MATCH UPDATE: {A} lands {M}.`, `HIGHLIGHT REEL: {M} by {A}.`, `The campus erupts after {A}'s {M}.`],
-  Lh = [`CANTEEN WATCH: Last batch of samosas just dropped.`, `LAB UPDATE: Group project due at midnight. Yes, tonight.`, `CAMPUS FEST: Sound check by the campus.`, `LIBRARY DESK: Quiet zone starts indoors, thankfully.`, `SPORTS CLUB: Replay booth open after the match.`, `ATTENDANCE: The front row is present and very loud.`, `CAMPUS RADIO: Taking song requests between rounds.`];
+  Ih = [`MATCH UPDATE: {A} lands {M}.`, `HIGHLIGHT REEL: {M} by {A}.`, `The courtyard erupts after {A}'s {M}.`],
+  Lh = [`CANTEEN WATCH: Last batch of samosas just dropped.`, `LAB UPDATE: Group project due at midnight. Yes, tonight.`, `CAMPUS FEST: Sound check by the courtyard.`, `LIBRARY DESK: Quiet zone starts indoors, thankfully.`, `SPORTS CLUB: Replay booth open after the match.`, `ATTENDANCE: The front row is present and very loud.`, `CAMPUS RADIO: Taking song requests between rounds.`];
 function zh(e, t = Math.random) {
   switch (e.kind) {
     case `roundStart`:
       return {
-        godi: e.final ? `FINAL ROUND! The campus is on its feet!` : `Round ${e.round}! ${fighterShortNames[wh.godi]} is READY!`,
+        godi: e.final ? `FINAL ROUND! The courtyard is on its feet!` : `Round ${e.round}! ${fighterShortNames[wh.godi]} is READY!`,
         troll: e.final ? `Final round. Save me a canteen seat!` : `Round ${e.round}! ${fighterShortNames[wh.troll]} warming up!`,
         ticker: e.final ? `COURTYARD COURT: The deciding round is underway.` : `COURTYARD COURT: Round ${e.round} is underway.`,
         priority: !0
@@ -545,7 +546,7 @@ function zh(e, t = Math.random) {
     case `super`:
       {
         let t = Ah(e.caster),
-          n = superCommentary[e.caster] ?? {hype: e.superName, spin: `That lit up the campus!`, ticker: ``};
+          n = superCommentary[e.caster] ?? {hype: e.superName, spin: `That lit up the courtyard!`, ticker: ``};
         return Nh(t, n.hype, n.spin, `SUPER SPOTLIGHT: ${e.superName}! ${n.ticker}`, !0);
       }
     case `ko`:
@@ -553,12 +554,12 @@ function zh(e, t = Math.random) {
         if (e.timeUp || !e.winner) return {
           godi: `Time up! ${fighterShortNames[wh.godi]} made it to the final bell!`,
           troll: `Final bell! Check the scoreboard.`,
-          ticker: `FINAL BELL: Time is up in the campus.`,
+          ticker: `FINAL BELL: Time is up in the courtyard.`,
           priority: !0
         };
         let t = Ah(e.winner);
         return Nh(t, {
-          godi: `K.O.! The campus goes wild!`,
+          godi: `K.O.! The courtyard goes wild!`,
           troll: `K.O.! Get that in the fest reel!`
         }[t], {
           godi: `That one goes on the highlight reel.`,
@@ -603,7 +604,8 @@ function zh(e, t = Math.random) {
   }
 }
 var superCommentary = {
-    siddhant: { hype: `SHOOTING STAR!`, spin: `Straight off the shirt.`, ticker: `Campus Desk: a shooting star has been spotted over PCCE Goa.` },
+    dhiraj: { hype: `KNOCKOUT ROUND!`, spin: `Ek, do, teen... good night!`, ticker: `Campus Desk: a boxing ring has appeared at PCCE Goa. Nobody signed for it.` },
+    siddhant: { hype: `DEMO DAY KEYNOTE!`, spin: `The live demo worked. First try.`, ticker: `Campus Desk: GDG and the Claude Builder Club booked the same stage.` },
     shaurya: { hype: `MERE PAAS CLAUDE PRO MAX HAI!`, spin: `Prompt sent.`, ticker: `Team Terminal: Shaurya hit Enter before anyone could close the lid.` },
     hrushikesh: { hype: `COMPLAINT ESCALATION!`, spin: `He skipped straight to the principal.`, ticker: `Campus Desk: the complaint has reached the principal’s office.` },
     shishir: { hype: `DUMBBELL THROW!`, spin: `That counts as a rep.`, ticker: `The campus gym is missing a 50 kg dumbbell.` },
@@ -611,7 +613,7 @@ var superCommentary = {
     akash: { hype: `BOWLED OVER!`, spin: `There go the bails!`, ticker: `Campus XI: Akash loses his wicket and his temper.` },
     rishi: { hype: `LITTI CHOKHA EXPRESS!`, spin: `He’s still plating it.`, ticker: `Canteen counter: order 001 is ready.` },
     ayush: { hype: `TRUST ME BRO!`, spin: `He snoozed the deadline again.`, ticker: `Campus portal update: the late submissions are coming down fast.` },
-    nikhil: { hype: `CANTEEN CHAOS!`, spin: `He actually finished the chai first.`, ticker: `Chai Club turns the campus into an express canteen.` },
+    nikhil: { hype: `CANTEEN CHAOS!`, spin: `He actually finished the chai first.`, ticker: `Chai Club turns the courtyard into an express canteen.` },
     sarthak: { hype: `THE 800 IS ON THE COURT!`, spin: `That is one way to catch a ride.`, ticker: `Sarthak brings a Maruti 800 to the campus clash.` },
     dhruv_singer: {
       hype: `HIGH NOTE ENCORE!`,
@@ -732,7 +734,8 @@ var superCommentary = {
     ...Da(e => e.superLines)
   },
   Vh = {
-    siddhant: [`Good fight.`, `Best of three?`],
+    dhiraj: [`Ghanti baj gayi, bhai.`, `Ek round aur?`],
+    siddhant: [`Slides are in the group.`, `Go build something.`],
     shaurya: [`Prompt complete.`, `Should I start a new chat?`],
     hrushikesh: [`I CC’d the principal.`, `No further action needed.`],
     shishir: [`Personal best.`, `Spot me next time?`],
@@ -780,7 +783,8 @@ function Hh(e, t, n, r = Math.random) {
       yogi: `DOZER DADA FLATTENS SANSAD!`,
       nitin: `TOLL MAN PAVES OVER SANSAD!`,
       mbapu: `MBAPU CALMS THE SANSAD!`,
-      siddhant: `SIDDHANT SHINES!`,
+      dhiraj: `DHIRAJ BY KNOCKOUT!`,
+      siddhant: `SIDDHANT SHIPS IT!`,
       shaurya: `SHAURYA HITS ENTER!`,
       hrushikesh: `HRUSHIKESH CLOSES THE CASE!`,
       shishir: `SHISHIR SETS A PERSONAL BEST!`,
@@ -817,7 +821,8 @@ function Hh(e, t, n, r = Math.random) {
       yogi: `DOZER DADA WINS BY A WHISKER!`,
       nitin: `TOLL MAN WINS IN THE FAST LANE!`,
       mbapu: `MBAPU WINS WITH SABAR & SHANTI!`,
-      siddhant: `SIDDHANT WINS AT THE BELL!`,
+      dhiraj: `DHIRAJ WINS ON POINTS!`,
+      siddhant: `SIDDHANT WINS IN THE Q&A!`,
       shaurya: `SHAURYA WINS ON THE LAST PROMPT!`,
       hrushikesh: `HRUSHIKESH FILES THE FINAL APPEAL!`,
       shishir: `SHISHIR CUTS IT CLOSE!`,
@@ -849,12 +854,13 @@ function Hh(e, t, n, r = Math.random) {
   return {
     masthead: `THE CAMPUS CHRONICLE`,
     headline: o ? s[e] : c[e],
-    sub: o ? `LANDSLIDE ${i}–${a} · Campus crowd on its feet` : `NAIL-BITER ${i}–${a} · Decided at the final bell`,
+    sub: o ? `LANDSLIDE ${i}–${a} · Courtyard crowd on its feet` : `NAIL-BITER ${i}–${a} · Decided at the final bell`,
     excuse: Oh(Vh[t], r)
   };
 }
 var Uh = {
-  siddhant: [`Ready when you are.`, `Let’s go.`],
+  dhiraj: [`Chal, shuru karein?`, `Ring mein milte hain.`],
+  siddhant: [`Badges on, laptops open.`, `Any questions so far?`],
   shaurya: [`Mere paas Claude Pro Max hai.`, `Give me one prompt.`],
   hrushikesh: [`I’d like to file a complaint.`, `Do you have the HOD’s number?`],
   shishir: [`Just one rep.`, `Okay. Ready.`],

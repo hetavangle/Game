@@ -20,6 +20,6 @@ test('Sarthak GLB keeps the Meshy maps, rig, and fight animations', () => {
     const image = g.images[idx];
     assert.ok(image && g.bufferViews[image.bufferView].byteLength > 0);
   }
-  assert.equal(g.skins[0].joints.length, 22);
+  assert.equal(g.skins[0].joints.length, 32);
   assert.equal(g.animations.length, 26);
 });

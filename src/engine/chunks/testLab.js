@@ -1,4 +1,4 @@
-import "./rooms-gTsKdpkn.js";
+import "./rooms-peerjs-v2.js";
 import { r as e, t } from "./types-BcWGTVRW.js";
 import { C as n, S as r, T as i, a, b as o, w as s, x as c, y as l } from "./main-_enmwo5C.js?v=2";
 var u = `ss-lab:story-backup`,

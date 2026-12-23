@@ -15,7 +15,7 @@ test("menu previews and selection share a pending fighter download",async()=>{
   assert.deepEqual(await Promise.all([first,second]),[true,true]);
   assert.deepEqual(progress,[0,38]); assert.equal(loading.size,0);
 });
-const roster=["deepam_schoolboy","shade","hetav","kenneth","abhishek","aryan","tushar","dwayne","dhruv_singer","sarthak","nikhil","ayush","rishi","akash","taksh","shishir","hrushikesh","shaurya","siddhant"];
+const roster=["deepam_schoolboy","shade","hetav","kenneth","abhishek","aryan","tushar","dwayne","dhruv_singer","sarthak","nikhil","ayush","rishi","akash","taksh","shishir","hrushikesh","shaurya","siddhant","dhiraj"];
 const sharedModels=roster.filter(id=>id!=="shade");
 const assets=[...roster,"mobile/shade"];
 for(const file of assets){
@@ -43,8 +43,8 @@ for(const file of assets){
 
 test("default preloads match selection and all roster portraits fit in one small request",()=>{
   const html=readFileSync(new URL("src/engine/document.html",root),"utf8");
-  assert.match(html,/models\/hetav\.glb\?v=rig-fix-v1/);
-  assert.match(html,/models\/kenneth\.glb\?v=rig-fix-v1/);
+  assert.match(html,/models\/hetav\.glb\?v=mended-v1/);
+  assert.match(html,/models\/kenneth\.glb\?v=mended-v1/);
   assert.doesNotMatch(html,/hetav\.glb\?v=2026/);
   assert.match(html,/roster-thumbs\.webp\?v=roster-fast-v2/);
   assert.ok(statSync(new URL("public/faces/roster-thumbs.webp",root)).size<40_000);

@@ -243,7 +243,9 @@ function vN(e, t, n, r) {
 function bN(e) {
   return `${location.origin}${location.pathname}?room=${e}${n.forceRelay ? `&relay=1` : ``}`;
 }
-q(`#on-host`).addEventListener(`click`, () => void zM()), q(`#on-join-form`).addEventListener(`submit`, e => {
+q(`#online-btn`).addEventListener(`click`, e => {
+  e.stopPropagation(), J.unlock(), J.uiConfirm(), J.setTrack(`background`), N && !jt() && Pt(), CM(`on-home`);
+}), q(`#on-host`).addEventListener(`click`, () => void zM()), q(`#on-join-form`).addEventListener(`submit`, e => {
   e.preventDefault(), q(`#on-code`).blur(), VM(q(`#on-code`).value);
 }), q(`#on-back`).addEventListener(`click`, () => {
   J.uiBack();
@@ -303,14 +305,22 @@ EN = Qu({
   friendTag: () => Yk(Q ? `Opponent` : `Friend`),
   tap: () => J.uiTap(),
   track: (e, t) => A(e, t)
-}), setInterval(() => {
-  if (!EN) return;
-  EN.refresh();
-  let e = document.querySelector(`#account-btn`),
-    t = Rk !== `battle` && e && !e.hidden ? e.getBoundingClientRect() : null,
-    n = document.querySelector(`#chat-btn`);
-  t && t.width && n ? EN.placeButton(Math.round(innerWidth - t.left + 8), Math.round(t.top + (t.height - n.offsetHeight) / 2)) : EN.placeButton(null, null);
-}, 300);
+}), (() => {
+  let accBtn = null,
+    chatBtn = null,
+    wasActive = !1;
+  setInterval(() => {
+    if (!EN) return;
+    const isActive = !!Z && (Rk === `select` || Rk === `battle` || Rk === `result`);
+    if (!isActive && !wasActive) return;
+    wasActive = isActive;
+    EN.refresh();
+    if (!accBtn || !accBtn.isConnected) accBtn = document.querySelector(`#account-btn`);
+    if (!chatBtn || !chatBtn.isConnected) chatBtn = document.querySelector(`#chat-btn`);
+    const t = isActive && Rk !== `battle` && accBtn && !accBtn.hidden ? accBtn.getBoundingClientRect() : null;
+    t && t.width && chatBtn ? EN.placeButton(Math.round(innerWidth - t.left + 8), Math.round(t.top + (t.height - chatBtn.offsetHeight) / 2)) : EN.placeButton(null, null);
+  }, 300);
+})();
 var DN = {
     lan: `same Wi-Fi`,
     direct: `direct`,
@@ -380,7 +390,6 @@ async function LN() {
   NN(.72, .97);
   const warmInitialMatch = () => cj(e).catch(error => console.warn(`[perf] prewarm failed`, error));
   let n = new URLSearchParams(location.search).get(`room`);
-  if (n) await warmInitialMatch();
   for (let e of xa) if (!Ea[e].facePhoto && qp(e)) try {
     fighterPortraits[e] = Lk(e, void 0);
   } catch (t) {
@@ -401,8 +410,11 @@ async function LN() {
     return e && e !== `Player` ? e : null;
   });
   TA(`title`);
-  if (n) { await IN; q(`#on-code`).value = n.toUpperCase(); VM(n); }
-  else {
+  if (n) {
+    await IN;
+    q(`#on-code`).value = n.toUpperCase();
+    void VM(n);
+  } else {
     // Shader warm-up is shared with the fight preflight but should not block the menu.
     const onIdle = () => { if (!document.hidden && (Rk === `title` || Rk === `select`)) void warmInitialMatch(); };
     if (typeof requestIdleCallback === `function`) requestIdleCallback(onIdle,{timeout:1500});
@@ -426,7 +438,7 @@ function HN(e) {
     let r = hA[t];
     if (!r || !r.root.visible) return;
     let i = Rk === `select` && t === Y;
-    r.blendTo(i ? ql(zN, t) : nu(zN + n * 1.9, t), 6, e);
+    r.blendTo(i ? ql(zN, t) : nu(zN + n * 1.9, t), 6, e), r.wear?.update(e);
     if (t === "kenneth") KennethFinishRig(r);
   });
   let t = Math.sin(zN * .25) * (Rk === `select` ? .12 : .3),
@@ -444,7 +456,7 @@ for (let e of [`pointerdown`, `keydown`, `touchstart`, `wheel`]) window.addEvent
   passive: !0
 });
 var qN = 1e4,
-  JN = `#legal, .support-overlay, .cs-help:not(.hidden), .chapters:not(.hidden), .st-modal, .st-banner`,
+  JN = `#legal, .support-overlay, .cs-help:not(.hidden), .st-modal, .st-banner`,
   YN = !1,
   XN = 0;
 function ZN(e, t) {

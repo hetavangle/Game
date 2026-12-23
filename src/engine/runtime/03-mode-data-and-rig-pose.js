@@ -444,7 +444,7 @@ function Ss(e) {
   Array.isArray(n) && n.length && hs(n);
 }
 function Cs(e = !1) {
-  return _s || (!e && Date.now() - vs < 2e4 ? Promise.resolve() : (vs = Date.now(), _s = xs(`${cs}?action=sync`, `POST`, {}).then(Ss).catch(() => void 0).finally(() => {
+  return !globalThis.__enableCloudApi ? (ps = !0, Promise.resolve()) : _s || (!e && Date.now() - vs < 2e4 ? Promise.resolve() : (vs = Date.now(), _s = xs(`${cs}?action=sync`, `POST`, {}).then(Ss).catch(() => void 0).finally(() => {
     _s = null;
   }), _s));
 }
@@ -460,7 +460,7 @@ function Ts() {
   ds = null, fs = !1, gs = null, vs = 0, bs();
 }
 function Es(e) {
-  gs = null, !(ps && !fs || !ho.includes(e)) && (gs = {
+  gs = null, !(!globalThis.__enableCloudApi || ps && !fs || !ho.includes(e)) && (gs = {
     feats: new Set(),
     ticket: xs(`${cs}?action=start`, `POST`, {
       kind: e

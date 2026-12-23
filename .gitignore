@@ -19,6 +19,8 @@ dist/
 /public/assets/naamBadlo-7yY1XCkq.js
 /public/assets/rideRocket-DQsh5TfF.js
 /public/assets/rooms-gTsKdpkn.js
+/public/assets/rooms-peerjs-v1.js
+/public/assets/rooms-peerjs-v2.js
 /public/assets/royalSalute-BrZ1CS2A.js
 /public/assets/safeDeposit-D1slaO21.js
 /public/assets/samosa-C0sI-McJ.js
@@ -32,9 +34,9 @@ dist/
 /public/assets/main-DMmy6fBF.css
 /public/assets/*.js.map
 /public/assets/attack-rules.js
-/public/assets/campus-chapters.js
 /public/assets/hud-writes.js
 /public/assets/local-lineup.js
+/public/models/motion-pack.bin
 
 # Local debug/smoke outputs
 *.tmp

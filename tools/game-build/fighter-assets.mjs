@@ -24,9 +24,9 @@ export function verifyModel(data, source, checkRig = false) {
   }
   if (!checkRig) return;
   const json = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)));
-  if (json.skins?.[0]?.joints?.length !== 22 || json.animations?.length !== 26 ||
+  if (json.skins?.[0]?.joints?.length !== 32 || json.animations?.length !== 26 ||
       !json.materials?.some(m => m.pbrMetallicRoughness?.baseColorTexture)) {
-    throw new Error('Expected a textured 22-joint rig with 26 clips: ' + source);
+    throw new Error('Expected a textured 32-joint rig with 26 clips: ' + source);
   }
 }
 

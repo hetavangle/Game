@@ -50,7 +50,7 @@ for(const dir of [-1,1]) for(const parry of [false,true]) test("Ayush deadline d
 test("Ayush asset has the complete fight rig",()=>{
  const glb=readFileSync(new URL("../public/models/ayush.glb",import.meta.url));
  const n=glb.readUInt32LE(12), data=JSON.parse(glb.subarray(20,n+20));
- assert.equal(data.skins[0].joints.length,22);
+ assert.equal(data.skins[0].joints.length,32);
  assert.equal(data.animations.length,26);
  const front=data.meshes[0].primitives.find(p=>data.materials[p.material].pbrMetallicRoughness.baseColorTexture);
  assert.ok(front?.attributes.TEXCOORD_0!==undefined&&front?.attributes.JOINTS_0!==undefined);

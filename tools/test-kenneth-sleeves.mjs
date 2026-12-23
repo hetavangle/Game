@@ -42,8 +42,8 @@ async function probe(file){
   return {vertices:pos.length,clips:g.listAnimations().length,checked,spill,maxSpill,p99:distortion[Math.floor(distortion.length*.99)]};
 }
 const prior=await probe('../characters/kenneth/kenneth.glb'), latest=await probe('../public/models/kenneth.glb');
-// Draco may split an otherwise identical vertex at an attribute seam.
-assert(Math.abs(latest.vertices-prior.vertices)<=Math.max(2,prior.vertices*.001));
+// Mending drops only the slivers left by closed cracks.
+assert(latest.vertices<=prior.vertices+2 && latest.vertices>prior.vertices*.85);
 assert.equal(latest.clips,26);
 assert(prior.spill>100 && latest.checked>1000);
 assert.equal(latest.spill,0);
@@ -52,8 +52,8 @@ console.log(JSON.stringify({character:'Kenneth',prior,latest}));
 
 {
 const prior=await probe('../characters/abhishek/abhishek.glb'), latest=await probe('../public/models/abhishek.glb');
-// Draco may split an otherwise identical vertex at an attribute seam.
-assert(Math.abs(latest.vertices-prior.vertices)<=Math.max(2,prior.vertices*.001));
+// Mending drops only the slivers left by closed cracks.
+assert(latest.vertices<=prior.vertices+2 && latest.vertices>prior.vertices*.85);
 assert.equal(latest.clips,26);
 assert(prior.spill>100 && latest.checked>1000);
 assert.equal(latest.spill,0);

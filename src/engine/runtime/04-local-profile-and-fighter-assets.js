@@ -94,7 +94,7 @@ var kd = e => typeof e.username == `string` && typeof e.avatar == `string` ? {
   jd,
   Md = () => null;
 function Nd(e = 0) {
-  return window.clearTimeout(jd), jd = void 0, xd ?? (xd = Od(`start`, `POST`, {
+  return !globalThis.__enableCloudApi ? Promise.resolve() : (window.clearTimeout(jd), jd = void 0, xd ?? (xd = Od(`start`, `POST`, {
     avatar: yd?.avatar,
     first: Md() ?? void 0
   }).then(({
@@ -102,7 +102,7 @@ function Nd(e = 0) {
     data: t
   }) => (e === 200 && Cd(kd(t)), e === 200)).catch(() => !1).then(t => {
     xd = null, !t && e < Ad.length ? jd = window.setTimeout(() => void Nd(e + 1), Ad[e]) : t || window.dispatchEvent(new Event(`profile-change`));
-  })), xd;
+  })), xd);
 }
 function Pd() {
   return Nd();
@@ -884,25 +884,26 @@ var bp = `/`,
     nitin: xp(`nitin.glb`),
     mbapu: xp(`mbapu.glb`),
     ravi: xp(`ravi.glb`),
-    rishi: up(bp, `rishi.glb`).split("?")[0] + "?v=rishi-1249-v1",
-    akash: up(bp, `akash.glb`).split("?")[0] + "?v=akash-1449-v1",
-    taksh: up(bp, `taksh.glb`).split("?")[0] + "?v=taksh-1546-v1",
-    shishir: up(bp, `shishir.glb`).split("?")[0] + "?v=shishir-1606-v1",
-    hrushikesh: up(bp, `hrushikesh.glb`).split("?")[0] + "?v=hrushikesh-2147-v1",
-    siddhant: up(bp, `siddhant.glb`).split("?")[0] + "?v=siddhant-1449-v1",
-    shaurya: up(bp, `shaurya.glb`).split("?")[0] + "?v=shaurya-2202-v1",
-    ayush: up(bp, `ayush.glb`).split("?")[0] + "?v=rig-fix-v1",
-    nikhil: up(bp, `nikhil.glb`).split("?")[0] + "?v=rig-fix-v1",
-    sarthak: up(bp, `sarthak.glb`).split("?")[0] + "?v=rig-fix-v1",
-    dhruv_singer: up(bp, `dhruv_singer.glb`).split("?")[0] + "?v=rig-fix-v1",
-    dwayne: up(bp, `dwayne.glb`).split("?")[0] + "?v=rig-fix-v1",
-    tushar: up(bp, `tushar.glb`).split("?")[0] + "?v=rig-fix-v1",
-    aryan: up(bp, `aryan.glb`).split("?")[0] + "?v=rig-fix-v1",
-    abhishek: up(bp, `abhishek.glb`).split("?")[0] + "?v=rig-fix-v1",
-    kenneth: up(bp, `kenneth.glb`).split("?")[0] + "?v=rig-fix-v1",
-    hetav: up(bp, `hetav.glb`).split(`?`)[0] + "?v=rig-fix-v1",
+    rishi: up(bp, `rishi.glb`).split("?")[0] + "?v=mended-v1",
+    akash: up(bp, `akash.glb`).split("?")[0] + "?v=mended-v1",
+    taksh: up(bp, `taksh.glb`).split("?")[0] + "?v=mended-v1",
+    shishir: up(bp, `shishir.glb`).split("?")[0] + "?v=mended-v1",
+    hrushikesh: up(bp, `hrushikesh.glb`).split("?")[0] + "?v=mended-v1",
+    shaurya: up(bp, `shaurya.glb`).split("?")[0] + "?v=mended-v1",
+    siddhant: up(bp, `siddhant.glb`).split("?")[0] + "?v=mended-v1",
+    dhiraj: up(bp, `dhiraj.glb`).split("?")[0] + "?v=mended-v1",
+    ayush: up(bp, `ayush.glb`).split("?")[0] + "?v=mended-v1",
+    nikhil: up(bp, `nikhil.glb`).split("?")[0] + "?v=mended-v1",
+    sarthak: up(bp, `sarthak.glb`).split("?")[0] + "?v=mended-v1",
+    dhruv_singer: up(bp, `dhruv_singer.glb`).split("?")[0] + "?v=mended-v1",
+    dwayne: up(bp, `dwayne.glb`).split("?")[0] + "?v=mended-v1",
+    tushar: up(bp, `tushar.glb`).split("?")[0] + "?v=mended-v1",
+    aryan: up(bp, `aryan.glb`).split("?")[0] + "?v=mended-v1",
+    abhishek: up(bp, `abhishek.glb`).split("?")[0] + "?v=mended-v1",
+    kenneth: up(bp, `kenneth.glb`).split("?")[0] + "?v=mended-v1",
+    hetav: up(bp, `hetav.glb`).split(`?`)[0] + "?v=mended-v1",
     shade: xp(`shade.glb`).split("?")[0] + "?v=rig-fix-v1",
-    deepam_schoolboy: up(bp, `deepam_schoolboy.glb`).split("?")[0] + "?v=roster-fast-v1",
+    deepam_schoolboy: up(bp, `deepam_schoolboy.glb`).split("?")[0] + "?v=mended-v1",
     lalu: xp(`lalu.glb`),
     amit: xp(`amit.glb`),
     dhruv: xp(`dhruv.glb`),
@@ -921,25 +922,26 @@ var bp = `/`,
     nitin: up(bp, `nitin.glb`),
     mbapu: up(bp, `mbapu.glb`),
     ravi: up(bp, `ravi.glb`),
-    rishi: up(bp, `rishi.glb`).split("?")[0] + "?v=rishi-1249-v1",
-    akash: up(bp, `akash.glb`).split("?")[0] + "?v=akash-1449-v1",
-    taksh: up(bp, `taksh.glb`).split("?")[0] + "?v=taksh-1546-v1",
-    shishir: up(bp, `shishir.glb`).split("?")[0] + "?v=shishir-1606-v1",
-    hrushikesh: up(bp, `hrushikesh.glb`).split("?")[0] + "?v=hrushikesh-2147-v1",
-    siddhant: up(bp, `siddhant.glb`).split("?")[0] + "?v=siddhant-1449-v1",
-    shaurya: up(bp, `shaurya.glb`).split("?")[0] + "?v=shaurya-2202-v1",
-    ayush: up(bp, `ayush.glb`).split("?")[0] + "?v=rig-fix-v1",
-    nikhil: up(bp, `nikhil.glb`).split("?")[0] + "?v=rig-fix-v1",
-    sarthak: up(bp, `sarthak.glb`).split("?")[0] + "?v=rig-fix-v1",
-    dhruv_singer: up(bp, `dhruv_singer.glb`).split("?")[0] + "?v=rig-fix-v1",
-    dwayne: up(bp, `dwayne.glb`).split("?")[0] + "?v=rig-fix-v1",
-    tushar: up(bp, `tushar.glb`).split("?")[0] + "?v=rig-fix-v1",
-    aryan: up(bp, `aryan.glb`).split("?")[0] + "?v=rig-fix-v1",
-    abhishek: up(bp, `abhishek.glb`).split("?")[0] + "?v=rig-fix-v1",
-    kenneth: up(bp, `kenneth.glb`).split("?")[0] + "?v=rig-fix-v1",
-    hetav: up(bp, `hetav.glb`).split(`?`)[0] + "?v=rig-fix-v1",
+    rishi: up(bp, `rishi.glb`).split("?")[0] + "?v=mended-v1",
+    akash: up(bp, `akash.glb`).split("?")[0] + "?v=mended-v1",
+    taksh: up(bp, `taksh.glb`).split("?")[0] + "?v=mended-v1",
+    shishir: up(bp, `shishir.glb`).split("?")[0] + "?v=mended-v1",
+    hrushikesh: up(bp, `hrushikesh.glb`).split("?")[0] + "?v=mended-v1",
+    shaurya: up(bp, `shaurya.glb`).split("?")[0] + "?v=mended-v1",
+    siddhant: up(bp, `siddhant.glb`).split("?")[0] + "?v=mended-v1",
+    dhiraj: up(bp, `dhiraj.glb`).split("?")[0] + "?v=mended-v1",
+    ayush: up(bp, `ayush.glb`).split("?")[0] + "?v=mended-v1",
+    nikhil: up(bp, `nikhil.glb`).split("?")[0] + "?v=mended-v1",
+    sarthak: up(bp, `sarthak.glb`).split("?")[0] + "?v=mended-v1",
+    dhruv_singer: up(bp, `dhruv_singer.glb`).split("?")[0] + "?v=mended-v1",
+    dwayne: up(bp, `dwayne.glb`).split("?")[0] + "?v=mended-v1",
+    tushar: up(bp, `tushar.glb`).split("?")[0] + "?v=mended-v1",
+    aryan: up(bp, `aryan.glb`).split("?")[0] + "?v=mended-v1",
+    abhishek: up(bp, `abhishek.glb`).split("?")[0] + "?v=mended-v1",
+    kenneth: up(bp, `kenneth.glb`).split("?")[0] + "?v=mended-v1",
+    hetav: up(bp, `hetav.glb`).split(`?`)[0] + "?v=mended-v1",
     shade: up(bp, `shade.glb`).split("?")[0] + "?v=rig-fix-v1",
-    deepam_schoolboy: up(bp, `deepam_schoolboy.glb`).split("?")[0] + "?v=roster-fast-v1",
+    deepam_schoolboy: up(bp, `deepam_schoolboy.glb`).split("?")[0] + "?v=mended-v1",
     lalu: up(bp, `lalu.glb`),
     amit: up(bp, `amit.glb`),
     dhruv: up(bp, `dhruv.glb`),
@@ -1390,6 +1392,7 @@ var lm = new Ve(),
         for (let e of t.clips) this.clipActions.set(e.name, this.mixer.clipAction(e));
       }
       this.contact = new C(new ge(.42, 32), sm()), this.contact.rotation.x = -Math.PI / 2, this.contact.renderOrder = -1, this.root.add(this.contact), Ta(e.id) && gp(this.root, this.model, Ea[e.id], e.modelHeight ?? 1), this.applyPose(this.current);
+      this.wear = e.id === `siddhant` ? siddhantLanyards(this) : e.id === `dhiraj` ? dhirajGloves(this) : null, this.wear?.update(0);
     }
     updateContact() {
       let e = this.root.position.y;
@@ -1404,7 +1407,7 @@ var lm = new Ve(),
       return lm.setFromEuler(fm.set(e * r, t * r, n * r, `XYZ`));
     }
     applyPose(e) {
-      restoreRigPose(this);
+      restoreLocalStrikeRig(this);
       let t = this.j,
         n = this.scale,
         r = Math.sin(this.breathT * 2.1) * .018;
@@ -1423,16 +1426,25 @@ var lm = new Ve(),
       }
       for (let e = 0; e < t.length; e++) {
         let n = (1 - i) * [.55, .5, .4][e] + i * .05;
+        // Campus hands have a two-bone thumb: fold it across the knuckles.
+        if (t.length === 2) {
+          dm.setFromAxisAngle(Pp, (1 - i) * [.9, .3][e]), um.setFromAxisAngle(Fp, -r * (1 - i) * [.7, .6][e]), this.set(t[e], um.multiply(dm));
+          continue;
+        }
         dm.setFromAxisAngle(Pp, n), um.setFromAxisAngle(Fp, r * (1 - i) * (e === 0 ? .35 : 0)), this.set(t[e], dm.multiply(um));
       }
     }
     blendTo(e, t, n) {
+      beginMotion(this);
+      // Coming out of a clip, `current` is stale. Aim straight at the new pose
+      // and let the motion layer ease over from what is on screen.
+      if (this.clipLast) this.clipLast = !1, Object.assign(this.current, e);
       let r = 1 - Math.exp(-t * n);
       for (let t of kl) this.current[t] += (e[t] - this.current[t]) * r;
-      this.tickLife(n), this.applyPose(this.current);
+      this.tickLife(n), this.applyPose(this.current), finishMotion(this, `pose`, 0, !0, .16, n);
     }
     snapTo(e) {
-      Object.assign(this.current, jl(e)), this.applyPose(this.current);
+      Object.assign(this.current, jl(e)), this.applyPose(this.current), resetMotion(this);
     }
     tickLife(e) {
       this.breathT += e, this.blinkIn -= e, this.blinkIn <= 0 && (this.blink = .14, this.blinkIn = 2.2 + Math.random() * 3.5);
@@ -1544,16 +1556,17 @@ var lm = new Ve(),
     }
     setFacePhoto() {}
     dispose() {
-      this.root.removeFromParent(), this.mixer?.stopAllAction(), this.model.traverse(e => e.skeleton?.dispose()), this.contact.geometry.dispose(), this.root.getObjectByName(`boss-aura`)?.traverse(e => {
+      this.wear?.dispose(), this.root.removeFromParent(), this.mixer?.stopAllAction(), this.model.traverse(e => e.skeleton?.dispose()), this.contact.geometry.dispose(), this.root.getObjectByName(`boss-aura`)?.traverse(e => {
         e.isMesh && e.geometry.dispose();
       });
     }
     playClip(e, t) {
-      restoreRigPose(this);
       let n = this.clipActions.get(e.name);
       if (!n || !this.mixer) return !1;
-      this.danceAction?.isRunning() && this.danceAction.stop(), n !== this.activeClip && (this.activeClip && this.fading.set(this.activeClip, this.activeClip.getEffectiveWeight()), this.fading.delete(n), this.activeClip = n, n.enabled = !0, n.paused = !0, n.play());
-      let r = e.fade ?? .14,
+      const smooth = !!motionState(this);
+      beginMotion(this), restoreLocalStrikeRig(this), this.clipLast = !0;
+      this.danceAction?.isRunning() && this.danceAction.stop(), n !== this.activeClip && (this.activeClip && this.fading.set(this.activeClip, 1), this.fading.delete(n), this.activeClip = n, n.enabled = !0, n.paused = !0, n.play());
+      let r = smooth ? 0 : e.fade ?? .14,
         i = r > 0 ? t / r : 1,
         a = 0;
       for (let [e, t] of this.fading) {
@@ -1562,31 +1575,31 @@ var lm = new Ve(),
       }
       n.setEffectiveWeight(Math.max(0, 1 - a));
       let o = n.getClip().duration;
-      return n.time = e.loop ? e.time % o : Math.min(e.time, o), this.mixer.update(0), this.applyHand(this.fingers.l, this.fingers.lThumb, e.open ?? 0, -1), this.applyHand(this.fingers.r, this.fingers.rThumb, e.open ?? 0, 1), poseLocalStrikeRig(this,e.attackMotion), !0;
+      return n.time = e.cycle !== void 0 ? e.cycle % 1 * o : e.loop ? e.time % o : Math.min(e.time, o), this.mixer.update(0), this.applyHand(this.fingers.l, this.fingers.lThumb, e.open ?? 0, -1), this.applyHand(this.fingers.r, this.fingers.rThumb, e.open ?? 0, 1), poseLocalStrikeRig(this,e.attackMotion), finishMotion(this, e.name, n.time, e.loop, e.attackMotion ? .085 : Math.max(.13, e.fade ?? .18), t), !0;
     }
     setMirror(e) {
       this.body.scale.x = Math.abs(this.body.scale.x) * (e ? -1 : 1);
     }
     stopClip() {
-      restoreRigPose(this);
       if (this.activeClip) {
+        beginMotion(this), restoreLocalStrikeRig(this);
         for (let e of this.fading.keys()) e.stop();
         this.fading.clear(), this.activeClip.stop(), this.activeClip = null, this.restoreBones(), this.applyPose(this.current);
       }
     }
     playDance(e) {
-      restoreRigPose(this);
       let t = this.danceAction;
       if (!t || !this.mixer) return !1;
+      beginMotion(this), restoreLocalStrikeRig(this), this.clipLast = !0;
       if (!t.isRunning()) {
         for (let e of this.fading.keys()) e.stop();
         this.fading.clear(), this.activeClip?.stop(), this.activeClip = null, t.reset().play();
       }
-      return this.mixer.update(e), !0;
+      return this.mixer.update(e), finishMotion(this, `dance`, 0, !0, .3, e), !0;
     }
     stopDance() {
       let e = this.danceAction;
-      e && e.isRunning() && (e.stop(), this.restoreBones(), this.applyPose(this.current));
+      e && e.isRunning() && (beginMotion(this), e.stop(), this.restoreBones(), this.applyPose(this.current));
     }
     restoreBones() {
       for (let e of this.boneRest) e.bone.quaternion.copy(e.q), e.bone.position.copy(e.p), e.bone.scale.copy(e.s);

@@ -47,11 +47,6 @@ export function HowToPlayPage() {
             <kbd>Enter</kbd>
             {" starts."}
           </li>
-          <li>
-            {"Want a story? Press "}
-            <strong>CHAPTERS</strong>
-            {" to play six campus chapters in order. Each win is saved in your browser."}
-          </li>
         </ul>
         <h2>Keyboard controls</h2>
         <table>
